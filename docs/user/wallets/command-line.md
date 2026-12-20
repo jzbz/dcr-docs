@@ -31,6 +31,9 @@ The command-line download (the `decred` archive) contains:
 
 Its sample config files (`sample-dcrd.conf`, `sample-dcrwallet.conf`, `sample-dcrctl.conf` and others) list the most common options, commented out with `;`. The full lists are in [dcrd configuration](../../dev/reference/dcrd-config.md) and [dcrwallet configuration](../../dev/reference/dcrwallet-config.md).
 
+!!! note "Community Rust alternatives"
+    Two independent, pre-release and unaudited Rust daemons target drop-in compatibility with this suite: [`dcroxide`](../../dev/operate/rust-stack.md#dcroxide) (replaces `dcrd`) and [`dcr-purse`](../../dev/operate/rust-stack.md#dcr-purse) (replaces `dcrwallet` and works with `dcrctl`). Both use separate `redb` data directories (`~/.dcroxide` and `~/.dcr-purse`) and cannot open Go `dcrd` or `dcrwallet` databases directly. See [Run the Rust stack](../../dev/operate/rust-stack.md) for testing builds and caveats.
+
 ### How the programs fit together
 
 `dcrctl` talks to both daemons over remote procedure calls (RPC) encrypted with Transport Layer Security (TLS). `dcrwallet` gets the chain either from your own `dcrd` or, as a light wallet (SPV, simplified payment verification; see [step 4](#4-run-dcrwallet)), directly from network peers.
@@ -413,6 +416,7 @@ It found some config files in a group but not others, for example a `dcrd.conf` 
 - [Back up and restore your wallet](back-up-and-restore.md): what to back up besides the seed, and how to restore.
 - [Upgrading and mandatory releases](../run/upgrades.md): keep the suite current, which matters for staying in consensus.
 - [dcrwallet JSON-RPC API](../../dev/api/dcrwallet-json-rpc.md): every wallet command, for scripting.
+- [Run the Rust stack](../../dev/operate/rust-stack.md): build and test community Rust replacements (`dcroxide` and `dcr-purse`).
 
 *[RPC]: remote procedure call
 *[SPV]: simplified payment verification

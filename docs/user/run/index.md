@@ -20,6 +20,8 @@ Effort, roughly: **Low** is a spare computer that mostly runs unattended; **Medi
 | DCRDEX server | Host markets for Bison Wallet traders | Linux or macOS, PostgreSQL, a full node with `txindex` for each coin such as DCR or BTC, and RPC endpoints for Ethereum and Polygon assets | Very high | [Run a DCRDEX server](../../dev/operate/dex-server.md) |
 | Block explorer (`dcrdata`) | Your own copy of dcrdata and its API | `dcrd` with `txindex`, and PostgreSQL on an SSD | High | [dcrdata API](../../dev/api/dcrdata-api.md) |
 | Lightning node (`dcrlnd`) | Route payments and run your own channels | `dcrd` (recommended for an always-on node) or light (SPV) mode, where its wallet syncs from peers instead; uptime while channels are open; channel backups | Medium to high | [Run a dcrlnd Lightning node](../../dev/operate/lightning-node.md) |
+| Home server stack ([Decred Pulse](decred-pulse.md)) | Full node, watch-only or full wallet, database-free explorer and (in v2.0.0) optional Lightning, DCRDEX, Bison Relay and Tor behind a web dashboard | Docker, Umbrel, ZimaOS or TrueNAS with 30–50+ GB disk and 4 GB RAM. Check the Umbrel App Store version warning before installing there | Low | [Decred Pulse](decred-pulse.md) |
+| Pure-Rust infrastructure stack | Community pre-release Rust replacements for `dcrd` (`dcroxide`), `dcrwallet` (`dcr-purse`), `dcrdata` (`dcrdata-rs`, no `dcrd` or PostgreSQL) and `dcrtime` (`dcrtime-rs`) | Rust 1.100.0 to build from source; pre-release and unaudited | Medium | [Run the Rust stack](../../dev/operate/rust-stack.md) |
 
 Most of these build on a full node, so start there. Only a miner in someone else's pool and a Lightning node in light mode can do without one:
 
@@ -49,6 +51,12 @@ To pay with Lightning from a desktop, no standalone node is needed: Decrediton s
 
     Requirements, setup, connectivity, Tor and running `dcrd` unattended.
 
+-   **[Decred Pulse (Umbrel and Docker)](decred-pulse.md)**
+
+    ---
+
+    Turnkey self-hosted dashboard, node, wallet and database-free explorer.
+
 -   **[Upgrading and mandatory releases](upgrades.md)**
 
     ---
@@ -69,6 +77,7 @@ The service guides in the table assume system administration experience. Two mor
 
 - [Operating Decred infrastructure](../../dev/operate/index.md): release channels, monitoring, and which guide covers which service.
 - [Run dcrd in production](../../dev/operate/production-node.md): sizing, indexes, exposing RPC safely, and recovery.
+- [Run the Rust stack](../../dev/operate/rust-stack.md): build and test community pure-Rust replacements (`dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`).
 
 ## Keeping up with releases
 
@@ -83,3 +92,5 @@ Infrastructure has to stay current: Decred 2.1.6 was mandatory, and its notes sa
 
 *[VSP]: voting service provider
 *[SPV]: simplified payment verification
+*[RAM]: random-access memory
+*[DCRDEX]: Decred's decentralized exchange protocol and server network

@@ -626,6 +626,26 @@ PostgreSQL must also accept the container's connection. By default it listens on
 
 From dcrdata 3.x on, a new build upgrades the database schema automatically on start (README). Because there are no tagged releases for current code, update by pulling `master`, rebuilding both the web assets and the binary, and restarting. Test a new build against a copy of the database first if downtime matters. Keep `dcrd` current as well; [Upgrading and mandatory releases](../../user/run/upgrades.md) covers mandatory node releases.
 
+## dcrdata-rs: Pure-Rust alternative
+
+[`dcrdata-rs`](https://github.com/jzbz/dcrdata-rs) (`0.1.0`, untagged `master`, ISC license, Rust 1.100) is an independent, single-binary pure-Rust block explorer, Web-SPV/StakeShuffle relay and IPv4/IPv6 + Tor v3 `.onion` P2P network mapper, live on mainnet at [data.dcr.pw](https://data.dcr.pw/). It syncs directly over Decred P2P into embedded `redb` storage and LZ4-compressed block segments with **no `dcrd`, no PostgreSQL and no Node.js** (~25–35 GB on disk; default listen `127.0.0.1:8888`, configured via CLI flags or `DCRDATA_*` environment variables).
+
+| Surface | Endpoints | Notes |
+|---|---|---|
+| Native REST (`/api/v1/*`) | `/status`, `/blocks`, `/block/{id}`, `/tx/{txid}`, `/address/{addr}`, `/mempool`, `/staking`, `/treasury`, `/agendas`, `/charts`, `/map/summary`, `/map/nodes`, `POST /tools/{decode\|broadcast\|verify-message}`, `GET /download/address/{addr}.csv` | Primary API for `dcrdata-rs` |
+| Web-SPV and CORS forwarders | `GET /api/v1/spv/headers.bin` (raw 180-byte headers, up to 50,000 per request), `GET /api/v1/spv/block/{id}`, `POST /api/v1/dcrtime/{timestamp\|verify}`, `/api/v1/politeia/{records/v1/*\|ticketvote/v1/*}` | Used by browser light wallets such as [Decred Koban Web](../../user/wallets/decred-koban.md) |
+| WebSockets | `GET /ws` (JSON `hello`, `new_block`, `mempool_tx`), `GET /ws/p2p` (allowlisted binary Decred P2P relay for GCS v2 SPV and StakeShuffle `mix*` messages) | `/ws/p2p` blocks bloom filters and peer-control messages |
+| Go `dcrdata` compat (`/api/*`) | `/api/block/best/{height\|hash}`, `/api/block/{idx}/{header\|verbose\|tx}`, `/api/block/hash/{blockhash}/{header\|verbose\|tx}`, `/api/tx/{txid}[?spends=true]` | Focused subset only |
+| Insight compat (`/insight/api/*`) | `/addr/{address}`, `/addr/{address}/{utxo\|balance\|totalReceived\|totalSent\|unconfirmedBalance}`, `/tx/{txid}`, `/rawtx/{txid}`, `POST /tx/send`, `/utils/estimatefee` | Returns static `0.0001` DCR/kB for `estimatefee` |
+
+Key differences compared with Go `dcrdata`:
+
+- **No `/ps` WebSocket hub:** live push events are served on `/ws` instead.
+- **Missing Go `/api/*` routes:** does **not** implement `/api/tx/{txid}/out` (so online `dcrtime_checker` and `dcrtimed fsck` require Go `dcrdata` or `-offline`), nor Go `/api/stake/*`, `/api/address/*`, `/api/chart/*`, `/api/treasury/*`, `/api/mempool/*` or `POST /api/txs` (use `/api/v1/*` instead).
+- **Unconfirmed Insight balances:** `/insight/api/addr/{address}` and `/unconfirmedBalance` currently return `0` for unconfirmed amounts.
+
+See [Run the Rust stack](../operate/rust-stack.md#dcrdata-rs) for build commands, subcommands and operational limits.
+
 ## Next steps
 
 - [Use the block explorer](../../user/wallets/block-explorer.md): what the same data means, page by page, on dcrdata's web interface.
@@ -652,3 +672,8 @@ From dcrdata 3.x on, a new build upgrades the database schema automatically on s
 *[NVMe]: Non-Volatile Memory Express
 *[RFC]: Request for Comments
 *[MD5]: Message-Digest Algorithm 5
+*[CLI]: command-line interface
+*[GCS]: Golomb-coded set
+*[LZ4]: lossless fast compression algorithm
+*[P2P]: peer-to-peer
+*[SPV]: simplified payment verification

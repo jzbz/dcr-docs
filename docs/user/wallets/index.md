@@ -42,6 +42,12 @@ Agendas are consensus rule votes, treasury spends (TSPENDs) are payments from th
 
 Cryptopower 2.1.1 (August 2025) is built on `dcrwallet` 2.0.6 and its last maintenance proposal was rejected on Politeia, so check its [releases](https://github.com/crypto-power/cryptopower/releases) before relying on it.
 
+### Community Rust and self-hosted options
+
+- **[Decred Koban](decred-koban.md)** (`dcr-koban`, pre-release 0.1.0, unaudited): independent pure-Rust desktop wallet built on `dcr-purse` and `dcroxide`, with light (SPV) or managed full-node sync, built-in Arti Tor, StakeShuffle mixing, Auto-VSP staking, Politeia/agenda/treasury voting, Trezor/Ledger spending and `dcrtime` file timestamping (no Lightning or DCRDEX). A companion WebAssembly web wallet runs at [koban.dcr.pw/w/](https://koban.dcr.pw/w/).
+- **`dcr-purse`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcr-purse), pre-release 0.1.0, unaudited): pure-Rust drop-in daemon replacement for `dcrwallet`, compatible with `dcrctl` and Decrediton (`--custombinpath`), with in-process StakeShuffle mixing.
+- **[Decred Pulse](../run/decred-pulse.md)** (`karamble/dcrpulse`): self-hosted web dashboard and Docker stack for Umbrel, ZimaOS, TrueNAS SCALE and Docker Compose. Upstream v2.0.0 runs `dcrd` and `dcrwallet` 2.1.7 with optional Lightning, Bison Wallet, Bison Relay and Tor (check the Umbrel App Store version warning on that page before installing from the store).
+
 ### Third-party wallets
 
 These are also listed on [decred.org/wallets](https://decred.org/wallets/). Each row repeats only what the vendor says about DCR (checked November 2026); none documents ticket buying, mixing or voting.
@@ -57,7 +63,7 @@ These are also listed on [decred.org/wallets](https://decred.org/wallets/). Each
 
 The official wallets are open source, and their release manifests are signed by the Decred release key, which you can [verify](../security/verify-downloads.md). A third-party wallet adds its vendor's code, release schedule and often servers, which can then see your addresses and balances. A vendor can also drop DCR.
 
-Seeds do not always carry across. Decrediton and `dcrwallet` use a 33-word seed, and Bison Wallet uses its own **app seed**. Cake Wallet uses BIP39 for Decred wallets created since v6.4.2 and a 15-word seed for older ones. To switch wallets, create the new one and send your funds to it.
+Seeds do not always carry across. Decrediton and `dcrwallet` use a 33-word seed, and Bison Wallet uses its own **app seed**. Cake Wallet uses BIP39 for Decred wallets created since v6.4.2 and a 15-word seed for older ones. [Decred Koban](decred-koban.md) defaults to 24-word BIP39 seeds and also supports creating and restoring 33-word Decred seeds. To switch wallets when seed formats differ, create the new wallet and send your funds to it.
 
 ## An exchange balance is not a wallet
 
@@ -99,6 +105,12 @@ On an exchange, the exchange holds the keys. It can freeze withdrawals, be hacke
     ---
 
     `dcrd`, `dcrwallet` and `dcrctl` with config files.
+
+-   **[Decred Koban](decred-koban.md)**
+
+    ---
+
+    Community pre-release pure-Rust desktop and WebAssembly wallet.
 
 -   **[Use a hardware wallet](hardware-wallets.md)**
 

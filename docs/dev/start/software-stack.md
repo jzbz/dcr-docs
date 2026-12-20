@@ -7,7 +7,7 @@ description: "Every maintained Decred program, how they connect over P2P, JSON-R
 This page maps every maintained Decred program: what it does, what it talks to over which protocol and port, and how the repositories, Go modules and release bundles are organized. Read it before you choose what to run, what to build against, or where to send a change.
 
 !!! abstract "In short"
-    - `dcrd` is the only full node and defines the protocol. Everything else reaches the chain through it, over JSON-RPC or as a peer on the peer-to-peer network.
+    - `dcrd` is the reference full node and defines the protocol. Everything else reaches the chain through it, over JSON-RPC or as a peer on the peer-to-peer network.
     - `dcrwallet` is the wallet engine. Decrediton drives it over gRPC, Bison Wallet's built-in wallet compiles its packages in, and `dcrctl` controls it from the command line.
     - Services (`vspd`, `dcrdata`, Politeia, the DCRDEX server, `dcrlnd`, `dcrpool`) are separate programs with their own release cycles. None adds consensus rules.
     - Version numbers differ by layer: dcrd 2.1.7 is the Go module `github.com/decred/dcrd` v1.10.9.
@@ -234,6 +234,21 @@ Elsewhere:
 - dcrdex release pages carry `bisonw` archives and `bisonw-desktop` installers, but stop at v1.0.5; Bison Wallet 1.0.6 is only in decred-binaries.
 - `vspd`, `dcrdata`, Politeia's servers, the DCRDEX server, `dcrpool` and `gominer` are source only. See [Build from source](../environment/build-from-source.md).
 
+## Community Rust, TypeScript and self-hosted ecosystem
+
+Outside the official `github.com/decred` release bundles, several community-maintained projects reimplement parts of the Decred stack in Rust and TypeScript or package the Go daemons for home servers (checked December 2026):
+
+| Project | Repository | Role | Version / maturity | Toolchain | License | Guide |
+|---|---|---|---|---|---|---|
+| `dcroxide` | [jzbz/dcroxide](https://github.com/jzbz/dcroxide) | Rust full node targeting `dcrd` 2.2.0-pre parity (`redb` + `blocks_ffldb`, P2P v12, JSON-RPC 8.3.0) | `0.1.0` (untagged, pre-alpha, unaudited) | Rust 1.100.0 | ISC (one crate ISC/MIT) | [Run the Rust stack](../operate/rust-stack.md#dcroxide) |
+| `dcr-purse` | [jzbz/dcr-purse](https://github.com/jzbz/dcr-purse) | Pure-Rust wallet daemon targeting `dcrwallet` 2.2.0-pre parity (`wallet.redb`, JSON-RPC 11.0.0, gRPC 10.0.0, SPV, in-process StakeShuffle) | `0.1.0` (untagged, pre-release, unaudited) | Rust 1.100.0 | ISC | [Run the Rust stack](../operate/rust-stack.md#dcr-purse) |
+| `dcrdata-rs` | [jzbz/dcrdata-rs](https://github.com/jzbz/dcrdata-rs) | Single-binary pure-Rust explorer, `/ws/p2p` relay and P2P network map (live at [data.dcr.pw](https://data.dcr.pw/)); no `dcrd` or PostgreSQL | `0.1.0` (untagged, pre-release) | Rust 1.100 | ISC | [Run the Rust stack](../operate/rust-stack.md#dcrdata-rs), [dcrdata API](../api/dcrdata-api.md#dcrdata-rs-pure-rust-alternative) |
+| `dcrtime-rs` | [jzbz/dcrtime-rs](https://github.com/jzbz/dcrtime-rs) | Pure-Rust `dcrtimed`, `dcrtime` and `dcrtime_checker` (wire-compatible REST v1/v2, `redb`, optional embedded SPV wallet) | `0.1.0` (untagged, pre-release) | Rust 1.100.0 | ISC | [Run the Rust stack](../operate/rust-stack.md#dcrtime-rs) |
+| Decred Koban | [jzbz/dcr-koban](https://github.com/jzbz/dcr-koban) | Pure-Rust Slint desktop wallet on `dcr-purse` + `dcroxide`, plus WebAssembly web wallet at [koban.dcr.pw/w/](https://koban.dcr.pw/w/) | `0.1.0` (untagged, pre-release, unaudited) | Rust 1.100.0 | ISC (Slint Royalty-Free Desktop License) | [Decred Koban](../../user/wallets/decred-koban.md) |
+| `dcr-rs` | [jzbz/dcr-rs](https://github.com/jzbz/dcr-rs) | `#![no_std]` + `alloc` Rust primitives, HD keys, ECDSA P2PKH signing and CBOR v3 `airgap` | `0.6.3` on crates.io (unaudited) | Rust 1.85+ | ISC | [Rust and TypeScript libraries](../libraries/rust-and-typescript.md#dcr-rs-rust) |
+| `dcr-ts` | [jzbz/dcr-ts](https://github.com/jzbz/dcr-ts) | TypeScript / JavaScript primitives, all 7 v0 address types, WIF, HD keys and ECDSA signing | `0.6.1` on npm (unaudited) | Node.js `>=20.19.0`, ES2022 | ISC | [Rust and TypeScript libraries](../libraries/rust-and-typescript.md#dcr-ts-typescript-and-javascript) |
+| Decred Pulse | [karamble/dcrpulse](https://github.com/karamble/dcrpulse) | Self-hosted Docker, Umbrel, ZimaOS and TrueNAS web dashboard and daemon stack | Upstream `v2.0.0` (`2.1.7` daemons); live Umbrel store `1.0.3-patch.1` still pins outdated `2.1.3` | Docker, Go 1.26, React 18 | ISC | [Decred Pulse](../../user/run/decred-pulse.md) |
+
 ## Retired and replaced projects
 
 Old guides still point at these. None of the repositories is marked archived on GitHub, so check this list before you build on one.
@@ -270,14 +285,19 @@ Old guides still point at these. None of the repositories is marked archived on 
 - [Choosing an API](../api/index.md): which interface in the tables above fits your job.
 - [Build from source](../environment/build-from-source.md): toolchains for each repository and multi-module workspaces.
 - [dcrd Go modules](../go/index.md): the libraries you import instead of the application module.
+- [Rust and TypeScript libraries](../libraries/rust-and-typescript.md): `dcr-rs` and `dcr-ts` for non-Go applications.
+- [Run the Rust stack](../operate/rust-stack.md): build and test `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`.
 
 *[API]: application programming interface
+*[CBOR]: Concise Binary Object Representation
 *[CLI]: command-line interface
 *[DEX]: decentralized exchange
 *[DCRDEX]: Decred's decentralized exchange protocol and servers
+*[ECDSA]: Elliptic Curve Digital Signature Algorithm
 *[gRPC]: a remote procedure call framework from Google, using Protocol Buffers over HTTP/2
 *[HD]: hierarchical deterministic
 *[P2P]: peer-to-peer
+*[P2PKH]: pay-to-pubkey-hash
 *[PPLNS]: pay per last N shares
 *[PPS]: pay per share
 *[REST]: representational state transfer
@@ -286,3 +306,4 @@ Old guides still point at these. None of the repositories is marked archived on 
 *[TLS]: Transport Layer Security
 *[UTXO]: unspent transaction output
 *[VSP]: voting service provider
+*[WIF]: Wallet Import Format

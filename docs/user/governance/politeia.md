@@ -93,7 +93,7 @@ Each vote is a message signed with the key of the ticket's **commitment address*
 - Politeia votes are not set in advance like agenda or treasury choices. You cast them during each vote's window.
 - If your tickets' funds come from a separate wallet, for example a cold wallet with a hot voting wallet, the vote must be signed by the wallet that holds the commitment address keys.
 
-You can vote from Decrediton 2.1.7 (**Governance** > **Proposals**) or with the command-line tool `politeiavoter`. Bison Wallet 1.0.6 cannot vote on Politeia proposals. [Vote with your tickets](vote.md) walks through each method.
+You can vote from Decrediton 2.1.7 (**Governance** > **Proposals**) or with the command-line tool `politeiavoter`. The community pre-release desktop wallet [Decred Koban](../wallets/decred-koban.md) also supports Politeia proposal voting. Bison Wallet 1.0.6 cannot vote on Politeia proposals. [Vote with your tickets](vote.md) walks through the official methods.
 
 ## How long a vote runs and what it takes to pass
 
@@ -131,7 +131,7 @@ A proposal can be censored before it is made public, or later if an edit adds co
 
 ### Checking it yourself
 
-The proposal page offers downloads of the proposal, its comments and its votes, each with its timestamps. The `politeiaverify` tool, included in the Decred command-line bundle, checks censorship records, receipts, user signatures and chain timestamps in those files. Votes can be audited the same way: the eligible ticket list, each signed vote and each ticket's commitment address are public, so anyone can recount the result. dcrtime itself is open source ([decred/dcrtime](https://github.com/decred/dcrtime)).
+The proposal page offers downloads of the proposal, its comments and its votes, each with its timestamps. The `politeiaverify` tool, included in the Decred command-line bundle, checks censorship records, receipts, user signatures and chain timestamps in those files. Votes can be audited the same way: the eligible ticket list, each signed vote and each ticket's commitment address are public, so anyone can recount the result. dcrtime itself is open source ([decred/dcrtime](https://github.com/decred/dcrtime)); operators can also run [`dcrtime-rs`](../../dev/operate/rust-stack.md#dcrtime-rs), a pure-Rust, wire-compatible reimplementation with an optional embedded SPV wallet, and [Decred Koban](../wallets/decred-koban.md) includes built-in `dcrtime` file timestamping and verification.
 
 ## What a yes vote binds
 
@@ -180,3 +180,4 @@ The main risks are covered above: you must vote by hand in each window, a VSP ca
 *[VSP]: voting service provider
 *[RFP]: request for proposals
 *[TSPEND]: treasury spend
+*[SPV]: simplified payment verification

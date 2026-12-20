@@ -34,6 +34,11 @@ flowchart LR
 
 Decrediton can run its own `dcrd` instead of working as a light wallet (**Settings** > **Connectivity**, **SPV** set to **Disabled**; [Install and use Decrediton](../wallets/decrediton.md) walks through it). That node verifies the chain for your wallet, but it runs only while Decrediton is open and accepts no inbound connections, because Decrediton starts it with `--nolisten`. The rest of this page is about the standalone `dcrd` from the command-line suite.
 
+### Other ways to run a full node
+
+- **[Decred Pulse](decred-pulse.md)** packages `dcrd` (`--txindex`) with a web dashboard and database-free explorer for Docker, Umbrel, ZimaOS and TrueNAS (use upstream v2.0.0 with `dcrd` 2.1.7; avoid the live Umbrel App Store 1.0.3-patch.1 build until it upgrades past `dcrd` 2.1.3).
+- **`dcroxide`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcroxide)) is an independent, pre-alpha, unaudited pure-Rust full node targeting `dcrd` parity, with a Linux systemd testing installer at `https://node.dcr.pw/dcroxide.sh` (which also compiles Rust Arti Tor for dual clearnet + `.onion` P2P). For production mainnet use, run Go `dcrd`.
+
 ## Before you start
 
 - **The command-line suite, verified.** [Set up the command-line wallet](../wallets/command-line.md) shows how to download it (or use dcrinstall), and [Verify your download](../security/verify-downloads.md) how to check it. Only `dcrd` and `dcrctl` are needed here; a wallet is optional.
@@ -343,3 +348,4 @@ Read the end of the log (on macOS also `stderr.log`, if you used the agent above
 *[SSD]: solid-state drive
 *[WAN]: wide area network
 *[DHCP]: Dynamic Host Configuration Protocol
+*[P2P]: peer-to-peer

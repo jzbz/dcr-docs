@@ -46,6 +46,7 @@ What the table does not show:
 - **By default, a dcrwallet started by Decrediton does not use 9110 or 9111.** Its gRPC server listens on a random 127.0.0.1 port, and its JSON-RPC server is off unless the wallet's DEX is turned on (which enables JSON-RPC on `127.0.0.1:9110`, or `19110` on testnet). The [Decrediton](#decrediton) file table shows where its certificate and log go.
 - **dcrctl picks the port from its flags**: 9109 by default, 9110 with `--wallet`, and the testnet or simnet equivalents with `--testnet` or `--simnet`. It has no regnet flag; use `-s 127.0.0.1:18656`.
 - **Forward only the P2P port.** dcrd's `docs/default_ports.md` says to open only the P2P port to the internet unless remote RPC access is specifically needed. An RPC port with admin credentials gives full control of the node or wallet.
+- **Rust drop-in daemons use the same ports.** [`dcroxide`](../operate/rust-stack.md#dcroxide) uses `dcrd`'s default ports across all four networks, and [`dcr-purse`](../operate/rust-stack.md#dcr-purse) uses `dcrwallet`'s default ports on mainnet, testnet3 and simnet.
 
 ### Other programs
 
@@ -66,6 +67,9 @@ The ports in this table are the same on every network unless the row says otherw
 | `dcrlnd` | 8080 | REST API | localhost | same |
 | `dcrlnd` | 9911 | Watchtower, only when `watchtower.active` is set | All interfaces | `watchtower/config.go` (v0.8.1) |
 | `dcrdata` | 7777 mainnet, 17778 testnet, 17779 simnet | Web explorer, REST, Insight and websocket APIs (plain HTTP) | localhost | `cmd/dcrdata/config.go` (master) |
+| `dcrdata-rs` (`dcrdata`) | 8888 | Pure-Rust explorer, `/api/v1/*`, `/ws`, `/ws/p2p` relay and P2P network map (plain HTTP) | 127.0.0.1 | `jzbz/dcrdata-rs` (`--listen` / `DCRDATA_LISTEN`) |
+| `dcrtime` / `dcrtime-rs` (`dcrtimed`) | 49152 mainnet, 59152 testnet3 and simnet | Timestamping Store/Proxy HTTPS REST API v1 and v2 | All interfaces (`0.0.0.0`) | `decred/dcrtime`, `jzbz/dcrtime-rs` |
+| Decred Pulse (`dcrpulse`) | 8080 (Docker Compose), 8735 (Umbrel / ZimaOS), 30735 (TrueNAS) | Self-hosted dashboard and database-free explorer (plain HTTP; opt-in MCP ports 8090/8891 or 8750/8751) | 127.0.0.1 (Docker Compose) or platform proxy | `karamble/dcrpulse` v2.0.0 |
 
 Outbound connections:
 
@@ -73,8 +77,8 @@ Outbound connections:
 - **Bison Wallet's built-in DCRDEX servers** are `dex.decred.org:7232` on mainnet and `bison.exchange:17232` on testnet (`client/core/core.go`). A server address entered without a port gets 7232. The testnet server did not resolve in November 2026; [Networks](../environment/index.md) records the state of testnet services.
 - **`vspd`** connects to `dcrd` and its voting wallets at the ports in the first table (9109 and 9110 on mainnet).
 
-!!! warning "Two programs default to port 8080"
-    `dcrpool`'s web interface and `dcrlnd`'s REST API both default to 8080. On a host that runs both, move one with `guilisten` (dcrpool) or `restlisten` (dcrlnd), or turn off the REST API with `norest`.
+!!! warning "Programs that default to port 8080"
+    `dcrpool`'s web interface, `dcrlnd`'s REST API and standalone Docker Compose Decred Pulse (`DASHBOARD_PORT`) all default to port 8080. On a host that runs more than one, move the extra listeners (`guilisten` in `dcrpool`, `restlisten` or `norest` in `dcrlnd`, `DASHBOARD_PORT` in Decred Pulse).
 
 ## Data directories
 
@@ -102,6 +106,12 @@ Decrediton is an Electron app and sets its own path in `app/main_dev/paths.js`.
 | DCRDEX server (`dcrdex`) | `~/.dcrdex` | `~/Library/Application Support/Dcrdex` | `%LOCALAPPDATA%\Dcrdex` | `--appdata` (`-A`) |
 | `dcrdata` | `~/.dcrdata` | `~/Library/Application Support/Dcrdata` | `%LOCALAPPDATA%\Dcrdata` | `--appdata` (`-A`) |
 | `politeiavoter` | `~/.politeiavoter` | `~/Library/Application Support/Politeiavoter` | `%LOCALAPPDATA%\Politeiavoter` | `--appdata` (`-A`) |
+| `dcroxide` (community Rust) | `~/.dcroxide` | `~/Library/Application Support/Dcroxide` | `%LOCALAPPDATA%\Dcroxide` | `--appdata` (`-A`), `DCROXIDE_APPDATA` |
+| `dcr-purse` (community Rust) | `~/.dcr-purse` | `~/Library/Application Support/Dcr-purse` | `%LOCALAPPDATA%\Dcr-purse` | `--appdata` (`-A`) |
+| `dcrdata-rs` (`dcrdata`, community Rust) | `./data` | `./data` | `.\data` | `--data-dir`, `DCRDATA_DATA_DIR` |
+| `dcrtime-rs` (`dcrtimed`, community Rust) | `~/.dcrtimed` | `~/Library/Application Support/Dcrtimed` | `%LOCALAPPDATA%\Dcrtimed` | `--appdata` (`-A`) |
+| Decred Koban (`dcr-koban`, community Rust) | `$XDG_DATA_HOME/dcr-koban` (`~/.local/share/dcr-koban`) | `$XDG_DATA_HOME/dcr-koban` (`~/.local/share/dcr-koban`) | `%APPDATA%\dcr-koban` | `KOBAN_DATA_DIR` |
+| Decred Pulse (`dcrpulse`, community) | Docker volumes (`dcrpulse_*`) or Umbrel `${APP_DATA_DIR}/data` | Docker volumes | Docker volumes | `.env` (`APP_DATA_DIR`, `DASHBOARD_DATA_DIR`, …) |
 
 Two programs share directories with others:
 
@@ -308,3 +318,4 @@ These still turn up in old guides and old installations.
 *[DEX]: decentralized exchange
 *[REST]: representational state transfer
 *[API]: application programming interface
+*[MCP]: Model Context Protocol

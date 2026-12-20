@@ -68,8 +68,11 @@ Ask `dcrd` about the chain, ask `dcrwallet` about your own coins, and use a serv
 | Proposals, comments, vote results | Politeia (`politeiawww`) | HTTPS JSON | None for reads and ticket votes; a login to submit proposals or comment | [Politeia API](politeia-api.md) |
 | Scripting Bison Wallet: orders, bonds, wallets | Bison Wallet RPC (`bwctl`) | HTTPS POST, websocket `/ws`; DCRDEX messages, not JSON-RPC; off unless `bisonw --rpc` | Basic auth (`rpcuser`/`rpcpass`) | [Building on DCRDEX](../integrate/dcrdex.md) |
 | Lightning payments and channels | `dcrlnd` | gRPC, REST | Macaroons | [Run a dcrlnd Lightning node](../operate/lightning-node.md) |
+| Hourly SHA-256 chain timestamping and proof verification | `dcrtime` / `dcrtime-rs` | HTTPS REST v1/v2 (port `49152` mainnet, `59152` testnet) | None for timestamp/verify; `apitoken` for `/balance` | [Politeia API](politeia-api.md#timestamps-and-dcrtime-anchors), [Run the Rust stack](../operate/rust-stack.md#dcrtime-rs) |
 
 `dcrd` keeps no address history: it records only whether an address has been used, and finds any transaction by hash only with `txindex=1` (off by default). dcrdata fills that gap. Each query to the public dcrdata instance tells its operator which addresses interest you; self-host it when that matters.
+
+**Community pure-Rust servers** implement the same wire interfaces as drop-in replacements (all pre-release and unaudited): [`dcroxide`](../operate/rust-stack.md#dcroxide) serves `dcrd`'s JSON-RPC 8.3.0 and `/ws` on port `9109`, [`dcr-purse`](../operate/rust-stack.md#dcr-purse) serves `dcrwallet`'s JSON-RPC 11.0.0 (plus `backupwallet`) and gRPC 10.0.0 on ports `9110` and `9111`, [`dcrdata-rs`](dcrdata-api.md#dcrdata-rs-pure-rust-alternative) serves `/api/v1/*`, `/ws`, `/ws/p2p` and focused `/api/*` and `/insight/api/*` subsets on `127.0.0.1:8888` (live at [data.dcr.pw](https://data.dcr.pw/)), and [`dcrtime-rs`](../operate/rust-stack.md#dcrtime-rs) serves `dcrtime` HTTPS REST v1/v2 (`49152`/`59152`).
 
 ## TLS and authentication basics
 

@@ -15,6 +15,7 @@ This guide is for teams adding DCR to a software wallet, a multi-coin wallet or 
 - Have a private [simnet](../environment/simnet.md) ready for the final checks.
 - Decide which features you need. Receiving and sending are the minimum. Staking, mixing and governance votes are optional, and each adds a long-running process to your wallet.
 - In Go, use dcrd's modules (`wire`, `txscript/v4`, `hdkeychain/v3`, `gcs/v4`, `blockchain/stake/v5`), not ports of Bitcoin libraries.
+- In Rust or TypeScript / JavaScript, see [Rust and TypeScript libraries](../libraries/rust-and-typescript.md) for the community `dcr-rs` (`0.6.3`, `#![no_std]` + `alloc` with optional CBOR v3 `airgap` signing) and `dcr-ts` (`0.6.1`) packages (both pre-1.0 and unaudited).
 
 ## 1. Choose an architecture
 
@@ -30,7 +31,7 @@ The first decision is how much of Decred's wallet logic you reuse:
 
 **Embed `dcrwallet` as a library.** Bison Wallet's native Decred wallet ([`client/asset/dcr/spv.go`](https://github.com/decred/dcrdex/blob/v1.0.6/client/asset/dcr/spv.go) at v1.0.6) imports `decred.org/dcrwallet/v5` (v5.0.3). It creates the wallet with `wallet.CreateDB` and `wallet.Create`, opens it with `wallet.Open`, moves it to coin type 42 with `UpgradeToSLIP0044CoinType`, and attaches an `spv.NewSyncer` light-client syncer through `SetNetworkBackend`. The Go API of `dcrwallet` is not documented as stable: pin a release and retest on every upgrade.
 
-**Write your own** when `dcrwallet` cannot run where you do: a hardware device, a wallet not written in Go, or a multi-coin engine with its own key store. You then implement steps 2 to 6 yourself, and usually skip staking and mixing.
+**Write your own** when `dcrwallet` cannot run where you do: a hardware device, a wallet not written in Go, or a multi-coin engine with its own key store. You then implement steps 2 to 6 yourself, and usually skip staking and mixing. For pure-Rust wallet references that do implement SPV, VSP staking, StakeShuffle mixing and hardware wallet signing, see [`dcr-purse`](../operate/rust-stack.md#dcr-purse) and [Decred Koban](../../user/wallets/decred-koban.md) (both pre-release and unaudited).
 
 ## 2. Derive keys and addresses
 
@@ -239,11 +240,13 @@ The node does not have enough fee history yet, for example after starting with a
 
 - [Blocks, confirmations and reorganizations](../protocol/blocks-and-confirmations.md): the confirmation policy and the block-watching code behind step 4.
 - [Build and sign transactions in Go](../go/build-and-sign-transactions.md): steps 2 and 3 as a runnable program.
+- [Rust and TypeScript libraries](../libraries/rust-and-typescript.md): `dcr-rs` and `dcr-ts` for Rust, embedded signers, Node.js and browsers.
 - [vspd API](../api/vspd-api.md): every request and response of the staking flow.
 - [Set up a private simnet](../environment/simnet.md): the network for the final checks.
 - [Integrate DCR into an exchange or service](exchange.md): the server-side counterpart to this guide.
 
 *[BIP]: Bitcoin Improvement Proposal
+*[CBOR]: Concise Binary Object Representation
 *[DCP]: Decred Change Proposal
 *[HD]: hierarchical deterministic
 *[IPC]: inter-process communication

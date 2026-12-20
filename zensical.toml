@@ -27,6 +27,7 @@ nav = [
       "user/wallets/decrediton.md",
       "user/wallets/bison-wallet.md",
       "user/wallets/command-line.md",
+      "user/wallets/decred-koban.md",
       "user/wallets/hardware-wallets.md",
       "user/wallets/send-and-receive.md",
       "user/wallets/accounts-and-passphrases.md",
@@ -76,6 +77,7 @@ nav = [
     { "Run your own" = [
       "user/run/index.md",
       "user/run/full-node.md",
+      "user/run/decred-pulse.md",
       "user/run/upgrades.md",
       "user/run/mining.md",
     ] },
@@ -118,10 +120,11 @@ nav = [
       "dev/api/dcrdata-api.md",
       "dev/api/politeia-api.md",
     ] },
-    { "Go libraries" = [
+    { "Libraries" = [
       "dev/go/index.md",
       "dev/go/rpc-clients.md",
       "dev/go/build-and-sign-transactions.md",
+      "dev/libraries/rust-and-typescript.md",
     ] },
     { "Integration guides" = [
       "dev/integrate/index.md",
@@ -132,6 +135,7 @@ nav = [
     { "Run infrastructure" = [
       "dev/operate/index.md",
       "dev/operate/production-node.md",
+      "dev/operate/rust-stack.md",
       "dev/operate/vsp.md",
       "dev/operate/mining.md",
       "dev/operate/dex-server.md",

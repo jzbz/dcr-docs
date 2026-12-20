@@ -15,6 +15,11 @@ Every Decred block and transaction is public. [dcrdata](https://github.com/decre
 
 Two public instances run the same software: [dcrdata.decred.org](https://dcrdata.decred.org/), which Decrediton links to, and [explorer.dcrdata.org](https://explorer.dcrdata.org/), which Bison Wallet links to. The menu's **Switch To Testnet** link leads to the testnet explorer, which was unavailable when this page was checked.
 
+Two community-maintained alternatives are also available:
+
+- **[data.dcr.pw](https://data.dcr.pw/)** runs [`dcrdata-rs`](../../dev/operate/rust-stack.md#dcrdata-rs), an independent pure-Rust single-binary explorer that syncs directly over Decred P2P without `dcrd` or PostgreSQL and adds a live IPv4/IPv6 and Tor v3 `.onion` P2P network map (see [dcrdata API](../../dev/api/dcrdata-api.md#dcrdata-rs-pure-rust-alternative)).
+- **[Decred Pulse](../run/decred-pulse.md)** includes a self-hosted, database-free block explorer backed directly by your own `dcrd` node on Umbrel, Docker, ZimaOS or TrueNAS.
+
 !!! warning "Your lookups are not private"
     The explorer's operator sees your IP address and everything you open. Looking up all your own addresses in one session tells the operator they belong together. To limit this, use Tor Browser, or run your own dcrdata (see [dcrdata API](../../dev/api/dcrdata-api.md)). [Privacy beyond mixing](../privacy/privacy-practices.md) covers the wider trade-offs.
 
@@ -202,3 +207,4 @@ Check its **Rate** against others in **Mempool**. [Wallet troubleshooting](troub
 *[DCP]: Decred Change Proposal
 *[PoW]: proof of work
 *[PoS]: proof of stake
+*[P2P]: peer-to-peer

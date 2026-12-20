@@ -40,9 +40,15 @@ These guides are for system administrators running Decred services that others d
 
     Channels, backups, watchtowers, and the gRPC and REST APIs.
 
+-   **[Run the Rust stack](rust-stack.md)**
+
+    ---
+
+    Community pre-release pure-Rust daemons: `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`.
+
 </div>
 
-Self-hosting dcrdata is covered on the [dcrdata API](../api/dcrdata-api.md) page, and voting your own tickets on [Vote without a VSP](../../user/staking/solo-voting.md).
+Self-hosting dcrdata is covered on the [dcrdata API](../api/dcrdata-api.md) page, voting your own tickets on [Vote without a VSP](../../user/staking/solo-voting.md), and turnkey Docker, Umbrel, ZimaOS and TrueNAS deployment on [Decred Pulse](../../user/run/decred-pulse.md) (check the Umbrel App Store version warning on that page before installing from the store).
 
 ## What runs on what
 
@@ -108,6 +114,8 @@ Monitor `dcrd` first; every service inherits its view of the chain. Run these fr
 - [Upgrading and mandatory releases](../../user/run/upgrades.md): before your next upgrade.
 - [dcrd JSON-RPC API](../api/dcrd-json-rpc.md): every method the health checks use.
 - [Ports, paths and prefixes](../reference/index.md): default ports and data directories for every program.
+- [Run the Rust stack](rust-stack.md): build and test community pure-Rust replacements for `dcrd`, `dcrwallet`, `dcrdata` and `dcrtime`.
+- [Decred Pulse](../../user/run/decred-pulse.md): turnkey Docker and Umbrel deployment of the Go daemon stack.
 
 *[RPC]: remote procedure call
 *[VSP]: voting service provider

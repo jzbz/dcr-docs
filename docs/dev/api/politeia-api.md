@@ -440,6 +440,8 @@ dcrctl getrawtransaction <TXID> 1
 
 `<TXID>` is the timestamp's `txid`. One output must have `"type": "nulldata"` and a `hex` of `6a20` followed by the timestamp's `merkleroot`: `OP_RETURN`, a 32-byte push, and the root. The data existed in that form no later than the block that mined the transaction. dcrdata's transaction page shows the same output. The whitepaper's [dcrtime section](../../whitepaper/19-ecosystem.md#sec:ecosystem-dcrtime) explains the aggregation and what a timestamp does and does not prove.
 
+For operators who want a non-Go timestamping backend, [`dcrtime-rs`](../operate/rust-stack.md#dcrtime-rs) (`0.1.0`, pre-release, ISC) is a 100% pure-Rust rewrite of `decred/dcrtime` (`dcrtimed`, `dcrtime`, `dcrtime_checker`) that is wire-compatible with Go `dcrtime` REST API v1 and v2 (making it a drop-in backend for `politeiad`), uses `redb` storage, imports Go `dcrtime_dumpdb` NDJSON dumps and can anchor hourly roots using either an external `dcrwallet`/`dcr-purse` gRPC wallet or an embedded `dcr-purse` SPV wallet with no `dcrd` required. Online `dcrtime_checker` and `dcrtimed fsck` still require Go `dcrdata`'s `/api/tx/{txid}/out` endpoint (or `-offline`).
+
 ### Recount a vote
 
 Rebuild the result from the chain and the public votes without trusting either Politeia or dcrdata:
@@ -477,10 +479,12 @@ A private instance is the only way to test proposal submission, vote starts and 
 *[IP]: Internet Protocol
 *[JSON]: JavaScript Object Notation
 *[P2PKH]: pay-to-pubkey-hash
+*[REST]: representational state transfer
 *[RFP]: request for proposals
 *[RPC]: remote procedure call
 *[RPCs]: remote procedure calls
 *[SOCKS]: Socket Secure, a proxy protocol
+*[SPV]: simplified payment verification
 *[TLS]: Transport Layer Security
 *[TOTP]: time-based one-time password
 *[TSPEND]: treasury spend

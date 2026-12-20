@@ -25,6 +25,12 @@ The `dcrd` repository publishes its building blocks as 29 separately versioned G
 
     Decode addresses, build, size, sign and broadcast a transaction with `wire`, `stdaddr` and `txscript/sign`.
 
+-   **[Rust and TypeScript libraries](../libraries/rust-and-typescript.md)**
+
+    ---
+
+    Community `dcr-rs` (`0.6.3`, `#![no_std]` Rust) and `dcr-ts` (`0.6.1`, Node.js and browsers) for non-Go projects.
+
 </div>
 
 ## Modules by job
@@ -247,6 +253,7 @@ Three rules keep code built on them correct:
 - [Build and sign transactions in Go](build-and-sign-transactions.md): put `wire`, `stdaddr` and `txscript/sign` to work.
 - [Build from source](../environment/build-from-source.md): Go workspaces for changes that span several modules or repositories.
 - [A tour of the dcrd and dcrwallet code](../contributing/codebase-tour.md): the `internal/` packages behind these modules.
+- [Rust and TypeScript libraries](../libraries/rust-and-typescript.md): community primitives and signers outside Go (`dcr-rs` and `dcr-ts`).
 
 *[API]: application programming interface
 *[ASERT]: absolutely scheduled exponentially rising targets

@@ -44,6 +44,8 @@ Builds for other systems (32-bit, RISC-V, FreeBSD, OpenBSD) are on the same page
 
 Alternatively, **dcrinstall** from the [decred-release v2.1.7 release](https://github.com/decred/decred-release/releases/tag/v2.1.7) installs `bisonw` and `bwctl` into `~/decred` (`%USERPROFILE%\decred` on Windows) with the [command-line suite](command-line.md) and checks the signature and hashes for you. The desktop installers in the [Bison Wallet download guide](https://github.com/decred/dcrdex/wiki/Download-and-Install) were still at 1.0.5 when this page was checked. To compile it yourself, see [Build from source](../../dev/environment/build-from-source.md).
 
+For home servers, Bison Wallet is also listed on the Umbrel App Store as `dcrdex` (port `5758`, version `1.0.5-patch.1` when checked in December 2026), and upstream [Decred Pulse](../run/decred-pulse.md) v2.0.0 bundles Bison Wallet 1.0.6 inside its self-hosted Docker stack.
+
 !!! warning "Download only from GitHub"
     Fake wallet apps are a common way to steal coins. Use the release linked above, never a link from a chat message, an advertisement or a search result. The Bison Wallet entry on the [official wallet list](https://decred.org/wallets/) links to the dcrdex source tag, which has no download files; the 1.0.6 files are on the decred-binaries release.
 

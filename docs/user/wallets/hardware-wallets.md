@@ -143,6 +143,11 @@ Your DCR is on the blockchain, not on the device. The Decrediton wallet file hol
 !!! warning "Plan for the device you can replace"
     Trezor's Safe models do not support Decred, so a Model One or Model T may get harder to replace. If you could not obtain a compatible device, move the DCR to a software wallet with a 33-word seed.
 
+## Community wallets and air-gapped signers
+
+- **[Decred Koban](decred-koban.md)** (pre-release, unaudited pure-Rust desktop wallet) also pairs with Trezor (over Trezor Bridge or direct USB HID) and Ledger (over USB HID), adding on-device receive-address verification, `OP_RETURN` spending and Ledger message signing. The same hardware limits apply: hardware-paired wallets cannot stake or mix, and Trezor Safe 3, Safe 5 and Safe 7 remain unsupported by official Trezor firmware.
+- **Air-gapped signers:** for developers integrating air-gapped hardware signers such as KeyOS / Keystone, the Rust library [`dcr-rs`](../../dev/libraries/rust-and-typescript.md#dcr-rs-rust) implements a CBOR v3 offline signing envelope behind its `airgap` feature.
+
 ## Troubleshooting
 
 ### "No Trezor is detected"
@@ -173,7 +178,9 @@ The device is not the one this wallet was created from, or a different Trezor pa
 - [Keep your DCR safe](../security/index.md): the attacks a hardware wallet does and does not stop.
 
 *[BIP-39]: Bitcoin Improvement Proposal 39, the recovery phrase standard most hardware wallets use
+*[CBOR]: Concise Binary Object Representation
 *[DEX]: decentralized exchange
+*[HID]: human interface device
 *[PIN]: personal identification number
 *[SLIP-39]: SatoshiLabs Improvement Proposal 39, the Shamir backup standard
 *[SPV]: simplified payment verification
