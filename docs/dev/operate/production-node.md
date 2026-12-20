@@ -16,7 +16,7 @@ This guide turns a working `dcrd` into a node that other software depends on: th
 - **A list of the programs that will call the node, and from where.** It decides the indexes, RPC listeners and authentication below.
 
 !!! note "Other node deployments"
-    For a turnkey home-server container stack with a dashboard and database-free explorer, see [Decred Pulse](../../user/run/decred-pulse.md) (use upstream v2.0.0 with `dcrd` 2.1.7; avoid the live Umbrel App Store 1.0.3-patch.1 package, which still pins outdated `dcrd` 2.1.3). For testing the community pure-Rust full node, see [`dcroxide`](rust-stack.md#dcroxide) — keep Go `dcrd` for production mainnet services until `dcroxide` is audited and released.
+    For a turnkey home-server container stack with a dashboard and database-free explorer, see [Decred Pulse](../../user/run/decred-pulse.md) (use upstream v2.0.0 with `dcrd` 2.1.7; avoid the live Umbrel App Store 1.0.3-patch.1 package, which still pins outdated `dcrd` 2.1.3). For the community pure-Rust full node (beta, unaudited), see [`dcroxide`](rust-stack.md#dcroxide) — keep Go `dcrd` for audited production mainnet services until `dcroxide` has an audited release.
 
 ## The deployment this page builds
 

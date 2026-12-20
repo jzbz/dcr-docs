@@ -44,7 +44,7 @@ These guides are for system administrators running Decred services that others d
 
     ---
 
-    Community pre-release pure-Rust daemons: `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`.
+    Community pure-Rust daemons (beta / pre-release): `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`.
 
 </div>
 

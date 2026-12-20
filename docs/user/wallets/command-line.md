@@ -32,7 +32,7 @@ The command-line download (the `decred` archive) contains:
 Its sample config files (`sample-dcrd.conf`, `sample-dcrwallet.conf`, `sample-dcrctl.conf` and others) list the most common options, commented out with `;`. The full lists are in [dcrd configuration](../../dev/reference/dcrd-config.md) and [dcrwallet configuration](../../dev/reference/dcrwallet-config.md).
 
 !!! note "Community Rust alternatives"
-    Two independent, pre-release and unaudited Rust daemons target drop-in compatibility with this suite: [`dcroxide`](../../dev/operate/rust-stack.md#dcroxide) (replaces `dcrd`) and [`dcr-purse`](../../dev/operate/rust-stack.md#dcr-purse) (replaces `dcrwallet` and works with `dcrctl`). Both use separate `redb` data directories (`~/.dcroxide` and `~/.dcr-purse`) and cannot open Go `dcrd` or `dcrwallet` databases directly. See [Run the Rust stack](../../dev/operate/rust-stack.md) for testing builds and caveats.
+    Two independent, unaudited Rust daemons target drop-in compatibility with this suite: [`dcroxide`](../../dev/operate/rust-stack.md#dcroxide) (beta; replaces `dcrd`) and [`dcr-purse`](../../dev/operate/rust-stack.md#dcr-purse) (pre-release; replaces `dcrwallet` and works with `dcrctl`). Both use separate `redb` data directories (`~/.dcroxide` and `~/.dcr-purse`) and cannot open Go `dcrd` or `dcrwallet` databases directly. See [Run the Rust stack](../../dev/operate/rust-stack.md) for builds and caveats.
 
 ### How the programs fit together
 

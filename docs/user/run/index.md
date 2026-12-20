@@ -21,7 +21,7 @@ Effort, roughly: **Low** is a spare computer that mostly runs unattended; **Medi
 | Block explorer (`dcrdata`) | Your own copy of dcrdata and its API | `dcrd` with `txindex`, and PostgreSQL on an SSD | High | [dcrdata API](../../dev/api/dcrdata-api.md) |
 | Lightning node (`dcrlnd`) | Route payments and run your own channels | `dcrd` (recommended for an always-on node) or light (SPV) mode, where its wallet syncs from peers instead; uptime while channels are open; channel backups | Medium to high | [Run a dcrlnd Lightning node](../../dev/operate/lightning-node.md) |
 | Home server stack ([Decred Pulse](decred-pulse.md)) | Full node, watch-only or full wallet, database-free explorer and (in v2.0.0) optional Lightning, DCRDEX, Bison Relay and Tor behind a web dashboard | Docker, Umbrel, ZimaOS or TrueNAS with 30–50+ GB disk and 4 GB RAM. Check the Umbrel App Store version warning before installing there | Low | [Decred Pulse](decred-pulse.md) |
-| Pure-Rust infrastructure stack | Community pre-release Rust replacements for `dcrd` (`dcroxide`), `dcrwallet` (`dcr-purse`), `dcrdata` (`dcrdata-rs`, no `dcrd` or PostgreSQL) and `dcrtime` (`dcrtime-rs`) | Rust 1.100.0 to build from source; pre-release and unaudited | Medium | [Run the Rust stack](../../dev/operate/rust-stack.md) |
+| Pure-Rust infrastructure stack | Community Rust replacements for `dcrd` (`dcroxide`, beta), `dcrwallet` (`dcr-purse`), `dcrdata` (`dcrdata-rs`, no `dcrd` or PostgreSQL) and `dcrtime` (`dcrtime-rs`) | Rust 1.100.0 to build from source; beta / pre-release, unaudited | Medium | [Run the Rust stack](../../dev/operate/rust-stack.md) |
 
 Most of these build on a full node, so start there. Only a miner in someone else's pool and a Lightning node in light mode can do without one:
 

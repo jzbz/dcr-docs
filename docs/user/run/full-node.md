@@ -37,7 +37,7 @@ Decrediton can run its own `dcrd` instead of working as a light wallet (**Settin
 ### Other ways to run a full node
 
 - **[Decred Pulse](decred-pulse.md)** packages `dcrd` (`--txindex`) with a web dashboard and database-free explorer for Docker, Umbrel, ZimaOS and TrueNAS (use upstream v2.0.0 with `dcrd` 2.1.7; avoid the live Umbrel App Store 1.0.3-patch.1 build until it upgrades past `dcrd` 2.1.3).
-- **`dcroxide`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcroxide)) is an independent, pre-alpha, unaudited pure-Rust full node targeting `dcrd` parity, with a Linux systemd testing installer at `https://node.dcr.pw/dcroxide.sh` (which also compiles Rust Arti Tor for dual clearnet + `.onion` P2P). For production mainnet use, run Go `dcrd`.
+- **`dcroxide`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcroxide)) is an independent, beta (unaudited) pure-Rust full node targeting `dcrd` 2.2 parity, running on mainnet with a Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` (which also compiles Rust Arti Tor for dual clearnet + `.onion` P2P). For audited production mainnet deployments, run Go `dcrd`.
 
 ## Before you start
 

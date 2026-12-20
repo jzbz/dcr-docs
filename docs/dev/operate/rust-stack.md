@@ -8,7 +8,7 @@ Four community-maintained Rust projects reimplement Decred's core Go daemons fro
 
 | Daemon | Replaces | Storage | Default ports (mainnet) | Live / installer |
 |---|---|---|---|---|
-| [`dcroxide`](https://github.com/jzbz/dcroxide) | `dcrd` | `redb` 5.0 + `blocks_ffldb` | P2P `9108`, RPC/WS `9109` | Testing installer at `https://node.dcr.pw/dcroxide.sh` |
+| [`dcroxide`](https://github.com/jzbz/dcroxide) | `dcrd` | `redb` 5.0 + `blocks_ffldb` | P2P `9108`, RPC/WS `9109` | Beta; Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` |
 | [`dcr-purse`](https://github.com/jzbz/dcr-purse) | `dcrwallet` | `redb` 5.0 (`wallet.redb`) | JSON-RPC `9110`, gRPC `9111` | Drop-in for `dcrctl` and Decrediton (`--custombinpath`) |
 | [`dcrdata-rs`](https://github.com/jzbz/dcrdata-rs) | `dcrdata` | `redb` 5.0 + LZ4 block segments | HTTP/WS `127.0.0.1:8888` | Live mainnet instance at [data.dcr.pw](https://data.dcr.pw/) |
 | [`dcrtime-rs`](https://github.com/jzbz/dcrtime-rs) | `dcrtime` | `redb` 5.0 (`dcrtime.redb`) | HTTPS `49152` (testnet `59152`) | Drop-in REST API v1/v2 for `dcrtime` clients and Politeia |
@@ -16,12 +16,12 @@ Four community-maintained Rust projects reimplement Decred's core Go daemons fro
 !!! info "Applies to"
     Untagged `master` (crate version `0.1.0`) of `jzbz/dcroxide`, `jzbz/dcr-purse`, `jzbz/dcrdata-rs` and `jzbz/dcrtime-rs`. Checked December 2026.
 
-!!! warning "Pre-release and unaudited"
-    None of these four repositories have tagged releases or external security audits yet. Both `dcroxide` and `dcr-purse` explicitly warn in their READMEs not to hold mainnet funds (and `dcroxide` warns not to expose it to the public internet in production). Release builds of `dcroxide` and `dcr-purse` set `panic = "abort"`, so always run persistent instances under a supervisor such as systemd (`Restart=on-failure`).
+!!! warning "Beta / pre-release and unaudited"
+    None of these four repositories have formal tagged releases or independent third-party security audits yet. `dcroxide` is in **beta** (running on mainnet and verified across Decred's consensus, staking, mixing, mining and RPC workflows), while `dcr-purse` remains pre-release and explicitly warns against holding mainnet funds. Release builds of `dcroxide` and `dcr-purse` set `panic = "abort"`, so always run persistent instances under a supervisor such as systemd (`Restart=on-failure`).
 
 ## dcroxide
 
-`dcroxide` is a 36-crate Rust full-node daemon targeting parity with `dcrd` 2.2.0-pre (P2P wire protocol 12 including `addrv2` Tor v3 and StakeShuffle mixpool relay; JSON-RPC 8.3.0 with all 77 handlers and WebSocket notifications; Decrediton pipe IPC). It ships four binaries: `dcroxide`, `addblock`, `promptsecret` and `gencerts`.
+`dcroxide` is a 36-crate pure-Rust full-node daemon (**beta**) targeting parity with `dcrd` 2.2.0-pre (pinned to master `fb1f4b70`: P2P wire protocol 12 including `addrv2` Tor v3 and StakeShuffle mixpool relay; JSON-RPC 8.3.0 with all 77 handlers and WebSocket notifications; Decrediton pipe IPC; 3,570 tests across 505 suites and 30 `cargo-fuzz` targets). It ships four binaries (`dcroxide`, `addblock`, `promptsecret` and `gencerts`), a Nix flake (`flake.nix`), and Arch AUR / Homebrew packaging templates (`packaging/`).
 
 ### Build and run
 
@@ -34,8 +34,8 @@ cargo build --locked --profile dist -p dcroxide-node
 
 - **Ports and home directory:** uses the exact same default ports as `dcrd` (`9108`/`9109` mainnet, `19108`/`19109` testnet3, `18555`/`19556` simnet, `18655`/`18656` regnet), with its own home directory (`~/.dcroxide` on Linux/BSD, `~/Library/Application Support/Dcroxide` on macOS, `%LOCALAPPDATA%\Dcroxide` on Windows) and `dcroxide.conf`. It reads `DCROXIDE_*` environment variables (`DCROXIDE_APPDATA`, `DCROXIDE_ALT_DNSNAMES`, `DCROXIDE_DB_CACHE` default 1024 MiB, `DCROXIDE_DB_OVERLAY` default 300 MiB, `DCROXIDE_BLOCK_WINDOW`, `DCROXIDE_PREVERIFY`) and ignores `DCRD_*`.
 - **Database incompatibility:** never point `dcroxide` at a Go `dcrd` data directory; it refuses existing LevelDB `blocks_ffldb/metadata/` directories at startup and uses `metadata.redb` (chain DB version 15) alongside flat block files.
-- **Operational differences from `dcrd`:** accepts the same `go-flags` CLI/INI options (86 cross-platform options plus Windows service flags), refuses RSA and P-224 `rpc.key` files (pure-Rust `dcroxide-tlscrypto` signs with ECDSA P-256/P-384/P-521, Ed25519 and TLS 1.3 ML-DSA), runs no Go `pprof` server (`startprofiler` returns an unsupported error), and currently serializes WebSocket RPC calls per connection rather than running up to `rpcmaxconcurrentreqs` concurrently. In full-sync benchmarks against `dcrd` 2.1.7, `dcroxide` syncs significantly faster with a slightly larger peak memory and disk footprint (~2.5 GiB peak RAM, ~28 GiB on disk at ~1.12M blocks).
-- **Tor and Arti testing installer:** `dcroxide` supports external SOCKS5 proxies (`--proxy`, `--onion`, `--torisolation`) just like `dcrd`. For Linux systemd testing, `https://node.dcr.pw/dcroxide.sh` compiles `dcroxide` and the Rust `arti` Tor daemon (2.9.0) from source for dual clearnet + Tor v3 `.onion` P2P (`banduration=1s` and `maxsameip=32` because inbound Arti onion peers arrive from `127.0.0.1`). For production Go `dcrd`, use [node.dcr.pw](https://node.dcr.pw/) instead.
+- **Operational differences from `dcrd`:** accepts the same `go-flags` CLI/INI options (86 cross-platform options plus Windows service flags; `--tlscurve` and `gencerts` default to `P-521`, with `P-256` and `P-384` supported), refuses RSA and P-224 `rpc.key` files (pure-Rust `dcroxide-tlscrypto` signs with ECDSA P-256/P-384/P-521, Ed25519 and TLS 1.3 ML-DSA), runs no Go `pprof` server (`startprofiler` returns an unsupported error), and currently serializes WebSocket RPC calls per connection rather than running up to `rpcmaxconcurrentreqs` concurrently. In full-sync benchmarks against `dcrd` 2.1.7, `dcroxide` synced ~11.9x faster (~4.2 minutes vs ~50 minutes to 1.12M blocks over a LAN link) with a slightly larger peak memory and disk footprint (~2.5 GiB peak RAM, ~28 GiB on disk at ~1.12M blocks).
+- **Tor and Arti installer:** `dcroxide` supports external SOCKS5 proxies (`--proxy`, `--onion`, `--torisolation`) just like `dcrd`. For Linux systemd deployments, `https://node.dcr.pw/dcroxide.sh` compiles `dcroxide` and the Rust `arti` Tor daemon (2.9.0) from source for dual clearnet + Tor v3 `.onion` P2P (`banduration=1s` and `maxsameip=32` because inbound Arti onion peers arrive from `127.0.0.1`). For audited Go `dcrd` releases, use [node.dcr.pw](https://node.dcr.pw/).
 
 ## dcr-purse
 
