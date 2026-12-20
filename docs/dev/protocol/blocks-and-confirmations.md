@@ -189,7 +189,7 @@ Subscribe to block events on a websocket connection to `dcrd` with `notifyblocks
 
 - `blockconnected` with the serialized header (hex) for each block added to the main chain;
 - `blockdisconnected` with the header of each block removed during a reorganization;
-- `reorganization` with the old and new tip hash and height, once a switch to a competing branch is complete. It is not listed in the JSON-RPC API document but is sent to the same subscribers; `rpcclient` exposes it as `OnReorganization`.
+- `reorganization` with the old and new tip hash and height, once a switch to a competing branch is complete. It is not listed in `dcrd`'s upstream `docs/json_rpc_api.mediawiki`, but is sent to the same subscribers and documented on [dcrd JSON-RPC API](../api/dcrd-json-rpc.md); `rpcclient` exposes it as `OnReorganization`.
 
 The notifications carry headers, not block hashes. Read the approval bit and height straight from the header bytes:
 

@@ -235,10 +235,10 @@ How to read the tables:
 | `listreceivedbyaddress` | `(minconf=1 includeempty=false includewatchonly=false)` | array | The last two parameters are ignored. |
 | `listtransactions` | `("account" count=10 from=0 includewatchonly=false)` | array | Entries for the latest `count` transactions after skipping the newest `from` transactions, returned oldest first. One transaction can give several entries, and one output can appear under more than one category. `account` must be unset or `*`. |
 | `listalltransactions` | `("account")` | array | Like `listtransactions`, with no limit. |
-| `listaddresstransactions` | `["address",...] ("account")` | array | Wallet transactions involving these addresses. |
+| `listaddresstransactions` | `["address",...] ("account")` | array | Wallet transactions involving these addresses. `account` must be unset or `*`. |
 | `listsinceblock` | `("blockhash" targetconfirmations=1 includewatchonly=false)` | object | `transactions` in the given block, every later main-chain block and the mempool (all transactions if `blockhash` is unset), and `lastblock`, the block `targetconfirmations`−1 below the tip, to pass to the next call. Consecutive calls overlap, so deduplicate by `txid` and output. The polling pattern for deposits. |
 | `gettransaction` | `"txid" (includewatchonly=false)` | object | `amount` (credits minus debits), `fee` (negative for a send, omitted when it cannot be computed), `confirmations`, `blockhash`, `details` and `hex`. In 2.1.7 `type` is always empty and `ticketstatus` is never set, despite the help text; use `ticketinfo` for tickets. |
-| `listunspent` | `(minconf=1 maxconf=9999999 ["address",...] "account")` | array | Unspent outputs not locked with `lockunspent`, with `tree`, `txtype`, `account` and `spendable` (false for watch-only or partly controlled multisig outputs). |
+| `listunspent` | `(minconf=1 maxconf=9999999 ["address",...] "account")` | array | Unspent outputs not locked with `lockunspent`, with `tree`, `txtype`, `account` and `spendable` (in 2.1.7 `spendable` is `true` for standard P2PKH, P2PK, P2SH including P2SH multisig, and stake outputs even in watch-only wallets or accounts, and `false` only for bare multisig outputs missing a wallet key or undecodable/unsupported scripts). |
 | `lockunspent` | `unlock [{"amount":n.nnn,"txid":"value","vout":n,"tree":n},...]` | `true` | `false` locks the outputs so the wallet will not spend them; `true` with an empty array unlocks all. Locks are lost when `dcrwallet` restarts. |
 | `listlockunspent` | `("account")` | array | Outputs locked with `lockunspent`. |
 | `abandontransaction` | `"hash"` | none | Removes an unconfirmed transaction and the ones that depend on it from the wallet. If it was already broadcast it can still be mined. |
@@ -268,7 +268,7 @@ Confirmation counts are only one input to a deposit policy on Decred: a regular-
 | Method | Parameters | Result | Notes |
 |---|---|---|---|
 | `createrawtransaction` | `[{"amount":n.nnn,"txid":"value","vout":n,"tree":n},...] {"address":amount,...} (locktime expiry)` | hex string | Unsigned transaction. Each input needs its `amount` and `tree` (0 regular, 1 stake). Outputs must be pay-to-pubkey-hash (secp256k1) or pay-to-script-hash addresses. A non-zero `locktime` also sets the inputs' sequence so the lock time applies; `expiry` is the block height from which the transaction can no longer be mined. |
-| `fundrawtransaction` | `"hexstring" "fundaccount" ({"changeaddress":changeaddress,"feerate":feerate,"conf_target":conftarget})` | object: `hex`, `fee` | Adds inputs from `fundaccount` and a change output to a transaction that has outputs and no inputs. Does not sign. `feerate` is DCR per kB (default: the wallet fee); `conf_target` is the minimum confirmations of the selected outputs (default 1). |
+| `fundrawtransaction` | `"hexstring" "fundaccount" ({"changeaddress":changeaddress,"feerate":feerate,"conf_target":conftarget})` | object: `hex`, `fee` | Adds inputs from `fundaccount` and a change output to a transaction that has outputs and no inputs. Does not sign. `feerate` is DCR per kB (default: the wallet fee); `conf_target` is the minimum confirmations of the selected outputs (default 1). In 2.1.7 `fundaccount` must be a normal numbered account or `imported` (an `importxpub` account fails with `missing account`). |
 | `signrawtransaction` | `"rawtx" ([{"txid":"value","vout":n,"tree":n,"scriptpubkey":"value","redeemscript":"value"},...] ["privkey",...] flags="ALL")` | object: `hex`, `complete`, `errors` | Without `privkey`, signs every input the wallet's keys can sign. With `privkey`, signs only with those keys (wallet import format, WIF) and only with the `redeemscript` values given in `inputs`; wallet keys are not used. `inputs` describes outputs the wallet does not track; in RPC mode the wallet asks `dcrd` for the rest. For a pay-to-script-hash multisig input whose output script came from `inputs` or `dcrd`, `complete` is `true` even when signatures are missing; check the signature script with `decoderawtransaction`. **Unlock** when signing with wallet keys. |
 | `signrawtransactions` | `["rawtx",...] (send=true)` | object: `results` | Signs each transaction with `ALL` and, by default, publishes every one that is complete. Pass `false` to only sign. **Unlock.** |
 | `createsignature` | `"address" inputindex hashtype "previouspkscript" "serializedtransaction"` | object: `signature`, `publickey` | One signature for one input with the key of `address`. `hashtype` is the numeric signature hash type. **Unlock.** |
@@ -283,7 +283,7 @@ Confirmation counts are only one input to a deposit policy on Decred: a regular-
 | `getmasterpubkey` | `("account")` | string | The account's extended public key (`dpub...` on mainnet); default account `default`. |
 | `importxpub` | `"name" "xpub"` | none | Adds a watching-only account from an extended public key. If it already received funds, run `rescanwallet`. |
 | `importprivkey` | `"privkey" ("label" rescan=true scanfrom)` | none | Imports a WIF private key into the `imported` account. `label` must be unset or `imported`. The rescan runs in the background after the call returns. **Unlock.** |
-| `importpubkey` | `"pubkey" ("label" rescan=true scanfrom)` | none | Watches the pay-to-pubkey-hash address of a 33-byte compressed public key (hex). Rescan as above. |
+| `importpubkey` | `"pubkey" ("label" rescan=true scanfrom)` | none | Watching-only wallets only (regular wallets fail with `public keys may only be imported by watching-only wallets`). Watches the pay-to-pubkey-hash address of a 33-byte compressed public key (hex) in the `imported` account (`label` must be unset or `imported`). Rescan as above. |
 | `importscript` | `"hex" (rescan=true scanfrom)` | none | Imports a redeem script, such as a multisig script, so the wallet tracks its pay-to-script-hash address. Rescan as above. |
 | `dumpprivkey` | `"address"` | string | WIF private key of a wallet address. **Unlock.** |
 | `signmessage` | `"address" "message"` | string | Base64 signature. **Unlock.** |
@@ -299,7 +299,7 @@ A rescan requested by an import needs a network connection: without one the call
 | Method | Parameters | Result | Notes |
 |---|---|---|---|
 | `purchaseticket` | `"fromaccount" (minconf=1 numtickets=1 expiry "comment" dontsigntx)` | array of ticket hashes | Buys tickets at the current ticket price; there is no price-limit parameter. With `vsp.url` and `vsp.pubkey` set, it also pays each ticket's VSP fee, up to `vsp.maxfee`. With `mixing` on, it buys mixed tickets: voting rights go to the mixed account, change to `changeaccount`. `expiry` is the height from which the unmined ticket transactions can no longer be mined. With `dontsigntx` set to `true` it returns `{"unsignedtickets":[...],"splittx":"..."}` unsigned instead. **Unlock.** |
-| `gettickets` | `includeimmature` | object: `hashes` | Hashes of the wallet's live tickets, plus immature ones if `true`. |
+| `gettickets` | `includeimmature` | object: `hashes` | Hashes of the wallet's live tickets, plus immature ones if `true`. In light mode, cannot query the live pool and returns only immature tickets when `true` (use `ticketinfo` for mature tickets). |
 | `ticketinfo` | `(startheight=0)` | array | One entry per ticket from block height `startheight`: `hash`, `cost`, `votingaddress`, `status`, `blockheight`, the `vote` or `revocation` that spent it, `choices` and `vsphost`. |
 | `getstakeinfo` | none | object | Ticket counts (`ownmempooltix`, `immature`, `unspent`, `live`, `voted`, `missed`, `expired`, `revoked`), `poolsize`, `difficulty` (the current ticket price, also called stake difficulty) and `totalsubsidy` earned by votes. Light mode leaves `live`, `missed` and `expired` at 0, counts mature unspent tickets as `unspent` and revoked ones as `revoked`, and estimates `poolsize`. |
 | `processunmanagedticket` | `"tickethash"` | none | Registers a ticket with the VSP in `vsp.url` and pays its fee if unpaid. Error `-8` `vsphost must be set in options` without `vsp.url`. **Unlock.** |
@@ -358,7 +358,7 @@ Both mixing calls need `dcrwallet` started with `mixing`, `mixedaccount` and `ch
 | Method | Parameters | Result | Notes |
 |---|---|---|---|
 | `createmultisig` | `nrequired ["key",...]` | object: `address`, `redeemScript` | Builds an m-of-n pay-to-script-hash address without importing it. Each key is a hex public key or a wallet address whose public key the wallet knows. |
-| `addmultisigaddress` | `nrequired ["key",...] ("account")` | string | Same, and imports the script into the `imported` account. `account` must be unset or `imported`. |
+| `addmultisigaddress` | `nrequired ["key",...] ("account")` | `{}` (bug; intended: string) | Same, and imports the script into the `imported` account. `account` must be unset or `imported`. In 2.1.7 the handler omits `.String()` on the returned address struct, so it returns `{}` instead of the address string; use `createmultisig` to read the address. |
 | `sendtomultisig` | `"fromaccount" amount ["pubkey",...] (nrequired=1 minconf=1 "comment")` | object: `txhash`, `address`, `redeemscript` | Pays `amount` to a new multisig address. Always spends from the `default` account; `fromaccount` is ignored. **Unlock.** |
 | `getmultisigoutinfo` | `"hash" index` | object | Address, script, m and n, public keys, amount and spending status of a multisig output the wallet tracks. |
 | `redeemmultisigout` | `"hash" index tree ("address")` | object: `hex`, `complete`, `errors` | Builds a transaction spending one multisig output to `address`, or to a new change address of the `default` account, and adds this wallet's signature. In 2.1.7 the fee is sized for a 110-byte single-key signature script at the wallet fee rate, so at the default 0.0001 DCR/kB a spend from an address with two or more keys pays less than `dcrd`'s minimum relay fee and is rejected ([dcrwallet issue 2273](https://github.com/decred/dcrwallet/issues/2273)); `complete` can also be `true` while signatures are missing. Build the spend with `createrawtransaction` instead ([Scripts for builders](../protocol/scripts.md#with-dcrwallet)). **Unlock.** |
@@ -394,7 +394,7 @@ These chain queries answer from the wallet's view of the chain unless noted:
 | `gettxout` | `"txid" vout tree (includemempool=true)` | object | RPC mode: forwarded to `dcrd`, any unspent output. Light mode: only the wallet's own unspent outputs. |
 | `getcfilterv2` | `"blockhash"` | object: `blockhash`, `filter`, `key` | Version 2 committed filter of a block, from the wallet's store. |
 | `importcfiltersv2` | `startheight ["filter",...]` | none | Stores hex filters from `startheight` without validating them. |
-| `validatepredcp0005cf` | none | boolean | Checks the stored filters from before DCP-0005 activation against a hard-coded hash. |
+| `validatepredcp0005cf` | none | `true` (or error) | Checks the stored filters from before DCP-0005 activation against a hard-coded hash; returns `true` on match and a JSON-RPC error (never `false`) on mismatch. |
 
 ### Outside the handler table
 
@@ -407,18 +407,18 @@ Two methods are handled by the server itself and do not appear in `help`:
 
 ### Unimplemented Bitcoin methods
 
-These names stay in the handler table so that Bitcoin-style clients get a clear error instead of a forward to `dcrd`. All return error code `-1`.
+These names stay in the handler table so that Bitcoin-style clients do not get forwarded to `dcrd`. In 2.1.7 none of these eight methods are registered in `rpc/jsonrpc/types/methods.go`, so `dcrjson.ParseParams` rejects them before the `unimplemented` / `unsupported` handlers run, returning error code `-32600` (`Invalid request`) rather than `-1`:
 
-| Method | Message | Do this instead |
+| Method | Handler stub (unreachable in 2.1.7) | Do this instead |
 |---|---|---|
-| `backupwallet` | `Method unimplemented` | Back up the seed; see [Back up and restore your wallet](../../user/wallets/back-up-and-restore.md). |
-| `getwalletinfo` | `Method unimplemented` | `walletinfo` and `getbalance`. |
-| `importwallet` | `Method unimplemented` | Restore from the seed with `dcrwallet --create`; import single keys with `importprivkey`. |
-| `listaddressgroupings` | `Method unimplemented` | No equivalent; `listunspent` and `auditreuse` cover part of it. |
-| `dumpwallet` | `Request unsupported by dcrwallet` | The seed recovers every HD key; `dumpprivkey` exports one. |
-| `encryptwallet` | `Request unsupported by dcrwallet` | The private passphrase is set when the wallet is created; change it with `walletpassphrasechange`. |
-| `move` | `Request unsupported by dcrwallet` | Accounts hold coins, not ledger entries: send to an address of the other account. |
-| `setaccount` | `Request unsupported by dcrwallet` | An address belongs to the account it was derived from and cannot be moved. |
+| `backupwallet` | `unimplemented` | Back up the seed; see [Back up and restore your wallet](../../user/wallets/back-up-and-restore.md). |
+| `getwalletinfo` | `unimplemented` | `walletinfo` and `getbalance`. |
+| `importwallet` | `unimplemented` | Restore from the seed with `dcrwallet --create`; import single keys with `importprivkey`. |
+| `listaddressgroupings` | `unimplemented` | No equivalent; `listunspent` and `auditreuse` cover part of it. |
+| `dumpwallet` | `unsupported` | The seed recovers every HD key; `dumpprivkey` exports one. |
+| `encryptwallet` | `unsupported` | The private passphrase is set when the wallet is created; change it with `walletpassphrasechange`. |
+| `move` | `unsupported` | Accounts hold coins, not ledger entries: send to an address of the other account. |
+| `setaccount` | `unsupported` | An address belongs to the account it was derived from and cannot be moved. |
 
 ## Error codes
 
@@ -426,9 +426,9 @@ Errors come back in the `error` member as `{"code":n,"message":"..."}` (`interna
 
 | Code | Meaning | Typical messages |
 |---|---|---|
-| `-32600` | Invalid request: malformed JSON, a batch array, or parameters of the wrong number or type | `Invalid request` |
+| `-32600` | Invalid request: malformed JSON, a batch array, unregistered stub methods above, or parameters of the wrong number or type | `Invalid request` |
 | `-32603` | Internal error | |
-| `-1` | Miscellaneous; stubs; unsupported options | `Method unimplemented`, `Request unsupported by dcrwallet`, `transaction comments are unsupported` |
+| `-1` | Miscellaneous; unsupported options | `transaction comments are unsupported` |
 | `-4` | Wallet error: the default for failures without a more specific code, including the gap limit | `request requires a wallet but wallet has not loaded yet`, `address not found in wallet` |
 | `-5` | Invalid address or key | `invalid address ...: decode failed` |
 | `-6` | Insufficient funds | |

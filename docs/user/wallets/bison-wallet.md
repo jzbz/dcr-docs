@@ -131,7 +131,7 @@ If a wallet or server fails, click **Continue** and retry later: wallets from th
 
 The **External** tab of that dialog connects to a `dcrwallet` 2.1 that you already run. Enter its **RPC Username**, **RPC Password**, **RPC Address** (default `127.0.0.1:9110`), **TLS Certificate** (default: `rpc.cert` in the `dcrwallet` data folder) and private passphrase (**Wallet Password**), then click **Add**. Keep that `dcrwallet` running, and do not lock, unlock or spend from it directly while trades are active.
 
-The privacy switch works only with the native wallet; an external `dcrwallet` mixes through its own settings. The **Staking** panel does appear, but its VSP must be set with `vsp.url` in `dcrwallet`'s own configuration, and staking may be unavailable when that `dcrwallet` runs in light mode (**Staking unavailable for RPC wallets using SPV**).
+The privacy switch works only with the native wallet; an external `dcrwallet` mixes through its own settings. The **Staking** panel does appear, but its VSP must be set with `vsp.url` and `vsp.pubkey` in `dcrwallet`'s own configuration, and staking may be unavailable when that `dcrwallet` runs in light mode (**Staking unavailable for RPC wallets using SPV**).
 
 ## Step 6: Back up the app seed
 

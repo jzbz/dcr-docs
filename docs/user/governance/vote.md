@@ -35,10 +35,10 @@ For agendas and treasury spends, clicking sets a standing instruction rather tha
 
 A VSP holds your tickets' voting rights, so its wallet builds the votes ([Voting service providers](../staking/vsps.md) explains the arrangement). Your wallet keeps it informed:
 
-- **When the VSP fee is paid**, your wallet sends the choices it has at that moment.
+- **When the VSP fee is paid**, `dcrwallet` 2.1.7 (and Decrediton 2.1.7 and Bison Wallet 1.0.6) sends your wallet-wide consensus agenda choices automatically, but does not include wallet-wide treasury spend or Politeia key policies.
 - **Whenever you change a choice**, your wallet signs an update with the key of each ticket's commitment address (which the VSP does not have) and sends it to the VSP for every unspent ticket whose stored choice differs. That is why the wallet must be unlocked and online at that moment. The VSP accepts updates only for tickets whose fee it has received and that are unmined, immature or live.
 
-When a ticket is drawn, the VSP votes it with the choices it holds, even if your wallet is closed. Where you can, set your choices before you buy tickets, so the fee payment already carries them.
+When a ticket is drawn, the VSP votes it with the choices it holds, even if your wallet is closed. Set consensus agenda choices before you buy tickets so the fee payment already carries them, and update or re-apply treasury spend and Politeia key choices after buying new tickets so your wallet pushes them to the VSP.
 
 ## Vote on consensus agendas
 
@@ -109,7 +109,7 @@ Spends waiting for votes are listed on [dcrdata's treasury page](https://dcrdata
     3. In **Confirm Your Vote**, enter your private passphrase and click **Continue**.
     4. To set a policy for one spend: under **Tspends** (shown only while your wallet knows of spends waiting for votes), find the card with that spend's **Tx hash:**, select a choice, click **Update Preference**, and confirm in the same way.
 
-    Each confirmation saves that one choice and sends it to your VSPs.
+    Each confirmation saves that one choice and sends it to your VSPs — with one caveat in Decrediton 2.1.7: changing a Politeia key policy from `yes` or `no` back to `abstain` removes it in your local wallet, but does not clear the previous key policy already stored on your VSPs for existing tickets. To clear a key policy on a VSP, set per-spend choices or run `dcrctl --wallet settreasurypolicy <PI_KEY> abstain`.
 
 === "Bison Wallet"
 
@@ -147,9 +147,11 @@ dcrctl --wallet setvotechoice <AGENDA_ID> <CHOICE_ID> <TICKET_HASH>
 dcrctl --wallet settspendpolicy <TSPEND_HASH> <POLICY> <TICKET_HASH>
 dcrctl --wallet settreasurypolicy <PI_KEY> <POLICY> <TICKET_HASH>
 dcrctl --wallet getvotechoices <TICKET_HASH>
+dcrctl --wallet tspendpolicy "" <TICKET_HASH>
+dcrctl --wallet treasurypolicy <PI_KEY> <TICKET_HASH>
 ```
 
-`<TICKET_HASH>` is a ticket from `dcrctl --wallet gettickets true`, `<PI_KEY>` is one of the two Politeia keys above, and `<POLICY>` is `yes`, `no` or `abstain`. `getvotechoices <TICKET_HASH>` shows the choices that apply to that ticket. With a VSP, only that ticket's VSP is updated, and a later wallet-wide change to the same item overwrites the single-ticket choice there; run the single-ticket commands again afterwards.
+`<TICKET_HASH>` is a ticket from `dcrctl --wallet gettickets true` (or `dcrctl --wallet ticketinfo` in SPV mode), `<PI_KEY>` is one of the two Politeia keys above, and `<POLICY>` is `yes`, `no` or `abstain`. `getvotechoices <TICKET_HASH>` shows only the consensus agenda choices for that ticket; use `tspendpolicy` and `treasurypolicy` to inspect its treasury spend and Politeia key policies. With a VSP, only that ticket's VSP is updated, and a later wallet-wide change to the same item overwrites the single-ticket choice there; run the single-ticket commands again afterwards.
 
 ## Vote on Politeia proposals
 

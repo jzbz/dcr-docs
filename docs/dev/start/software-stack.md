@@ -173,7 +173,7 @@ The DCRDEX server (binary `dcrdex`, in decred/dcrdex) hosts order books and matc
 
 `dcrpool` is a stratum mining pool for BLAKE3 hardware, in solo-pool mode or public mode with PPS (pay per share) or PPLNS (pay per last N shares) payouts. It gets work from `dcrd` over JSON-RPC (`getwork`, `notifywork`) and in public mode pays miners through `dcrwallet`'s gRPC.
 
-`gominer` is a GPU miner (OpenCL and CUDA) for BLAKE3. It mines solo against `dcrd`'s RPC. The code has a `--pool` stratum option, but its README states that solo mining is the only supported method and that `dcrpool` support is planned. Master is 2.1.0-pre and was last changed in January 2024.
+`gominer` is a GPU miner (OpenCL and CUDA) for BLAKE3. It supports both solo mining against `dcrd`'s RPC and stratum pool mining against `dcrpool` (`--pool`); a stale paragraph near the top of its README still says solo mining is the only supported method, even though its opening summary and Stratum section document `dcrpool` usage. Tag `release-v2.0.0` dates from October 2023; master is 2.1.0-pre and was last changed in January 2024.
 
 See [Mining infrastructure](../operate/mining.md).
 
@@ -207,7 +207,7 @@ The maintained repositories, with the version these docs describe and the Go ver
 | [decred/politeia](https://github.com/decred/politeia) | `politeiad`, `politeiawww`, `politeiavoter`, `politeiaverify`, `pictl` | `github.com/decred/politeia` | tag v1.5.0 (2024-06-29); newest release page v1.4.0 (2022-08-22) | 1.19 |
 | [decred/dcrdata](https://github.com/decred/dcrdata) | `dcrdata` | `github.com/decred/dcrdata/v8` (master) | last tag release-v6.1.0 (2022-06-22); newest release page release-v6.0 (2021-09-03) | 1.21 (master) |
 | [decred/dcrpool](https://github.com/decred/dcrpool) | `dcrpool` | `github.com/decred/dcrpool` | release-v2.0.0 (2024-08-12) | 1.21 |
-| [decred/gominer](https://github.com/decred/gominer) | `gominer` | `github.com/decred/gominer` | no release page; master 2.1.0-pre | 1.18 (master) |
+| [decred/gominer](https://github.com/decred/gominer) | `gominer` | `github.com/decred/gominer` | tag release-v2.0.0 (2023-10-14), no release page; master 2.1.0-pre | 1.18 (release-v2.0.0 / master) |
 | [decred/decred-release](https://github.com/decred/decred-release) | `dcrinstall` | `github.com/decred/decred-release` | v2.1.7 (2026-10-14) | 1.17 |
 
 Release pages lag the tags: dcrlnd v0.8.1 and politeia v1.5.0 have no release pages, yet they are what the 2.1.7 command-line bundle builds, so check the tags and the bundle rather than the newest release page. The Go column is the `go` directive at that tag; the dcrwallet README asks for Go 1.26 or 1.27.

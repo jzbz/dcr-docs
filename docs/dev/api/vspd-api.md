@@ -205,12 +205,12 @@ stateDiagram-v2
     received --> error: broadcast rejected
     broadcast --> confirmed: fee tx reaches 6 confirmations
     broadcast --> error: fee tx no longer found
-    error --> received: new payfee
-    error --> broadcast: new payfee, ticket confirmed
+    error --> broadcast: new payfee
+    error --> error: new payfee, broadcast rejected
     confirmed --> [*]: ticket in voting wallets
 ```
 
-`error` usually means an input of the fee transaction was spent elsewhere. Send a new fee transaction with `payfee`; if the quote has expired by then, call `feeaddress` first. If a ticket is never mined and drops out of the VSP's mempool, `vspd` deletes its record, and later calls return error 6.
+`error` usually means an input of the fee transaction was spent elsewhere. Send a new fee transaction with `payfee`; if the quote has expired by then, call `feeaddress` first. If a ticket is never mined and drops out of the VSP's mempool, `vspd` deletes its record; later calls to `ticketstatus`, `payfee` or `setvotechoices` then fail in `vspAuth` with error 1 (`ErrInternalError`, HTTP 500) because `dcrd` no longer knows the ticket either (error 6 is returned only when `dcrd` knows the ticket but `vspd` has no database record for it).
 
 ### POST /api/v3/setvotechoices
 
@@ -338,12 +338,12 @@ Errors use HTTP 4xx or 5xx with a JSON body such as `{"code":9,"message":"invali
 | Code | Constant | HTTP | Default message | Typical cause | Client action |
 |---|---|---|---|---|---|
 | 0 | `ErrBadRequest` | 400 | bad request | Malformed JSON, missing or zero required field, bad hash, missing signature header, ticket hex not matching its hash, alternate address already set, more than three `tspendpolicy` or `treasurypolicy` entries | Fix the request; do not resend it unchanged |
-| 1 | `ErrInternalError` | 500 | internal error | VSP's `dcrd` or database unavailable, no voting wallet reachable, or a ticket its `dcrd` has never seen | Retry later with a delay |
+| 1 | `ErrInternalError` | 500 | internal error | VSP's `dcrd` or database unavailable, no voting wallet reachable, or a ticket its `dcrd` has never seen (including an unmined ticket dropped from the mempool and deleted from `vspd`'s database) | Retry later with a delay |
 | 2 | `ErrVspClosed` | 400 | vsp is closed | `setaltsignaddr`, `feeaddress` or `payfee` while closed | Use another VSP |
 | 3 | `ErrFeeAlreadyReceived` | 400 | fee tx already received for ticket | `feeaddress` or `payfee` after a fee was accepted | Treat as paid; poll `ticketstatus` |
 | 4 | `ErrInvalidFeeTx` | 400 | invalid fee tx | Undecodable, fails sanity checks, or no output to the fee address | Build a new fee transaction |
 | 5 | `ErrFeeTooSmall` | 400 | fee too small | Fee output below `feeamount` | Rebuild with at least `feeamount` |
-| 6 | `ErrUnknownTicket` | 400 | unknown ticket | No record: `feeaddress` never succeeded, or an unmined ticket was dropped | Start with `feeaddress`, or the ticket is not at this VSP |
+| 6 | `ErrUnknownTicket` | 400 | unknown ticket | Ticket is known to `dcrd` (on chain or in mempool), but `vspd` has no record (`feeaddress` never succeeded at this VSP, or a dropped ticket was later rebroadcast or mined) | Start with `feeaddress`, or the ticket is not at this VSP |
 | 7 | `ErrTicketCannotVote` | 400 | ticket not eligible to vote | Ticket voted, missed, expired or too old | Stop processing the ticket |
 | 8 | `ErrFeeExpired` | 400 | fee has expired | `payfee` after `expiration` | Abandon the fee transaction, call `feeaddress`, pay again |
 | 9 | `ErrInvalidVoteChoices` | 400 | invalid vote choices | Unknown agenda or choice, bad hash, key or policy value (`setvotechoices`) | Fix the preferences |

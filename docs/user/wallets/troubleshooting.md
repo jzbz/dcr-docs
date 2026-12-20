@@ -147,7 +147,7 @@ If progress stops for a long time:
 - **Check the peer count.** Zero peers means the wallet cannot reach the network. Check your internet connection and firewall. In Decrediton, check **Settings** > **Connectivity**: a wrong **Proxy Type** or **Proxy Location**, or a single unreachable peer in **SPV Connect**, stops the sync. Command line: `dcrctl --wallet getpeerinfo` lists the peers.
 - **Check your version.** Version 2.1.6 was a mandatory consensus fix, and older software risks being forked off the network. Install the current release; see [Upgrading and mandatory releases](../run/upgrades.md).
 - **Read the logs** for `[ERR]` lines, as described in [Where are the logs?](#where-are-the-logs)
-- **Damaged compact filters** (command line). If `dcrctl --wallet validatepredcp0005cf` returns `false`, the filters the wallet stored for blocks before block 431,488 (where the Decred Change Proposal DCP-0005 took effect) are wrong. Restoring the seed into a new, empty wallet downloads them again. The `repaircfilters` tool can instead import known-good filters into the existing wallet; see [Command-line repair tools](#command-line-repair-tools).
+- **Damaged compact filters** (command line). If `dcrctl --wallet validatepredcp0005cf` fails with an error (instead of returning `true`), the filters the wallet stored for blocks before block 431,488 (where the Decred Change Proposal DCP-0005 took effect) are wrong. Restoring the seed into a new, empty wallet downloads them again. The `repaircfilters` tool can instead import known-good filters into the existing wallet; see [Command-line repair tools](#command-line-repair-tools).
 
 ## Why does it say "Insufficient funds" when I have a balance?
 
@@ -155,7 +155,7 @@ Only the **spendable** part of the selected account can be sent. Check, in order
 
 - **Locked or immature coins.** Coins in tickets, or returned by a vote less than 256 blocks ago, cannot be spent yet (see [Where did part of my balance go?](#where-did-part-of-my-balance-go)).
 - **The fee.** A transaction must also pay its transaction fee, so you cannot send the exact balance. Use **Send all funds from selected account** in Decrediton, which subtracts the fee for you.
-- **The unmixed account is locked for sending.** Once mixing is set up, Decrediton offers only the mixed account in the **From** list, so unmixed coins are not spent by mistake. To send from them anyway, check **Allow sending from unmixed accounts** on **Privacy and Security** > **Privacy**, and type "I understand the risks" when asked. This is a Decrediton rule; `dcrwallet` has no such lock.
+- **The unmixed account is locked for sending.** Once mixing is set up, Decrediton offers only the mixed account in the account selector on the **Send** tab, so unmixed coins are not spent by mistake. To send from them anyway, check **Allow sending from unmixed accounts** on **Privacy and Security** > **Privacy**, and type "I understand the risks" when asked. This is a Decrediton rule; `dcrwallet` has no such lock.
 - **A background task is running.** Decrediton disables **Send** while the mixer, the automatic ticket buyer or a ticket purchase is running ("Privacy Mixer, Autobuyer or Purchase Ticket Attempt running, please shut them off before sending a transaction."). Stop it first.
 - **Bison Wallet with mixing on.** Unmixed coins are counted in the **Immature** balance, listed beneath it as **Unmixed**, until they are mixed. Only **Available** coins can be sent or traded.
 
@@ -174,19 +174,19 @@ If it stays pending:
 !!! warning "Abandoning does not cancel a payment"
     Abandoning only changes your wallet's records. If a copy of the transaction is still held by nodes on the network, it can still be mined. Sent transactions cannot be reversed.
 
-A transaction can carry an *expiry* height after which it can never be mined. Regular payments from Decrediton and `dcrwallet` have none, but tickets can. When a transaction expires, or a ticket's price window passes, the wallet removes it on its own and the coins become spendable again. The `dcrwallet` log then shows "Removing expired unmined transaction" or "Removing old unmined ticket purchase". See the whitepaper's [expiry rule](../../whitepaper/07-transactions.md#sec:transactions-expiry).
+A transaction can carry an *expiry* height at or after which it can never be mined. Regular payments from Decrediton and `dcrwallet` have none, but tickets can. When a transaction expires, or a ticket's price window passes, the wallet removes it on its own and the coins become spendable again. The `dcrwallet` log then shows "Removing expired unmined transaction" or "Removing old unmined ticket purchase". See the whitepaper's [expiry rule](../../whitepaper/07-transactions.md#sec:transactions-expiry).
 
 ## Ticket purchase or VSP fee payment failed
 
 ### My ticket disappeared before it was mined
 
-A ticket must pay at least the current ticket price (also called stake difficulty), which is recalculated every 144 blocks (about 12 hours), and at most 20 new tickets fit in each block. If the price changes before your ticket is mined, the wallet removes the unmined ticket and the coins return to your spendable balance. Buy again at the new price. For this reason the automatic ticket buyer sets each ticket to expire when its price window ends. See [Ticket price, rewards and costs](../staking/ticket-price-and-rewards.md).
+A ticket must pay at least the current ticket price (also called stake difficulty), which is recalculated every 144 blocks (about 12 hours), and at most 20 new tickets fit in each block. If the price rises before your ticket is mined (or an automatic-buyer ticket reaches its window expiry), nodes drop it and it can never be mined; your wallet removes it and the coins return to your spendable balance. If the price falls instead, `dcrwallet` still removes the unmined ticket locally (`Removing old unmined ticket purchase`), but a manual purchase without an expiry remains valid in network memory pools and can still be mined at the old higher price (if it is mined, relink it with your VSP). For this reason the automatic ticket buyer sets each ticket to expire when its price window ends. See [Ticket price, rewards and costs](../staking/ticket-price-and-rewards.md).
 
 Decrediton also refuses to start a purchase while the mixer or automatic ticket buyer is running ("Privacy Mixer or Autobuyer running, please shut them off before purchasing a ticket."). Mixed ticket purchases wait for a mix, which runs every 10 minutes and needs other participants.
 
 ### The fee status says Unpaid Fee or Fee Error
 
-After a purchase, the wallet pays the VSP fee in a separate transaction. The VSP broadcasts that fee only after the ticket has 6 confirmations (about 30 minutes), and starts voting the ticket only after the fee itself has 6 confirmations. So **Unpaid Fee** and **Paid Fee** can last about an hour. On **Staking** > **Ticket Status**, the filter menu above the list selects tickets by these four states; the **Fee Status** column of each ticket shows the short form (**Paid**, **Error** or **Confirmed**):
+After a purchase, the wallet pays the VSP fee in a separate transaction. The VSP broadcasts that fee only after the ticket has 6 confirmations (about 30 minutes), and starts voting the ticket only after the fee itself has 6 confirmations. So **Unpaid Fee** and **Paid Fee** can last about an hour. On **Staking** > **Ticket Status**, the filter menu above the list selects tickets by these four states; the **Fee Status** column of each ticket shows the short form (**Processing**, **Paid**, **Error** or **Confirmed**):
 
 | State in the filter menu | Meaning | What to do |
 |---|---|---|
@@ -243,7 +243,7 @@ The `dcrwallet` source includes three helper programs. They are not in the relea
 
 | Tool | What it does | When to use it |
 |---|---|---|
-| `repaircfilters` | Imports known-good compact filters for blocks before DCP-0005 from a data file (`--cfiltersfile`) | `validatepredcp0005cf` returns `false`. The file format is in the tool's [README](https://github.com/decred/dcrwallet/tree/release-v2.1.7/cmd/repaircfilters) |
+| `repaircfilters` | Imports known-good compact filters for blocks before DCP-0005 from a data file (`--cfiltersfile`) | `validatepredcp0005cf` fails with an error (does not return `true`). The file format is in the tool's [README](https://github.com/decred/dcrwallet/tree/release-v2.1.7/cmd/repaircfilters) |
 | `sweepaccount` | Moves all unspent outputs of an account (`--sourceacct`) or address to another account (`--destacct`) or address (`--destaddr`). Prompts for the passphrases; `--dryrun` shows what it would do | Emptying a compromised wallet, or consolidating an account |
 | `movefunds` | Builds an unsigned transaction from a `listunspent` export and writes a script to sign it on an offline machine | Moving funds out of an offline wallet; see [Cold storage with an offline wallet](../security/cold-storage.md) |
 

@@ -156,9 +156,9 @@ First, on a device you trust, create the new wallet, write down its seed, and co
 === "Decrediton"
 
     1. Create the new wallet from the launcher with **Create a New Wallet**, write down the seed, and copy an address from **On-chain Transactions** > **Receive**. Then use **Settings** > **Close Wallet** and open the old wallet.
-    2. In the old wallet, open **Privacy and Security** > **Privacy** and choose **Stop Mixer**. While the automatic ticket buyer runs, the button reads **Stop Auto Buyer** instead: choose it, then **Stop Mixer** if that appears. Decrediton refuses to send while either is running.
+    2. Stop the mixer or automatic ticket buyer if either is running (Decrediton refuses to send while either runs): if privacy is enabled, open **Privacy and Security** > **Privacy** and choose **Stop Mixer** (or **Stop Auto Buyer**); otherwise, open **Staking** > **Purchase Tickets** and switch off **Automatic Ticket Purchases**.
     3. If privacy is enabled, turn on **Allow sending from unmixed accounts** in the same **Privacy** tab so that every account can be emptied.
-    4. Open **On-chain Transactions** > **Send**. Choose an account in **From**, select **Send all funds from selected account**, paste the new address and check it, then choose **Send** and enter your private passphrase to confirm the transfer.
+    4. Open **On-chain Transactions** > **Send**. Choose an account from the account selector at the top, select **Send all funds from selected account**, paste the new address into **Send to** and check it, then choose **Send** and enter your private passphrase to confirm the transfer.
     5. Repeat for every account that still shows a balance.
 
 === "Bison Wallet"

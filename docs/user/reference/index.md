@@ -96,7 +96,7 @@ Search existing issues first; if you are not sure it is a bug, ask in `#support`
 
 Other software has its own repository under [github.com/decred](https://github.com/decred).
 
-Attach logs: Decrediton shows them under **Settings** > **Logs**, and `dcrd`, `dcrwallet` and Bison Wallet keep a `logs` folder in their data directories. Logs can contain addresses that tie you to your coins, so remove what you would not post publicly.
+Attach logs: Decrediton shows them under **Settings** > **Logs**; `dcrd` and `dcrwallet` keep logs in `logs/<network>/` inside their data directories, and Bison Wallet keeps them in `<network>/logs/` inside its data directory (for example, `mainnet/logs/dexc.log`). Logs can contain addresses that tie you to your coins, so remove what you would not post publicly.
 
 ## Report a security vulnerability
 

@@ -130,7 +130,7 @@ Stakeholders have voted on the limit three times. Each rule caps what spends may
 
 | Rule | Agenda | Mainnet blocks | Limit |
 |---|---|---|---|
-| DCP-0006 | `treasury` | 552,448 to 657,279 | 150% of the average spent per window over the six preceding windows, counting only those with spending (16,000 DCR assumed if none of the six had any) |
+| DCP-0006 | `treasury` | 552,448 to 657,279 | 150% of the average spent per window over the six preceding windows, counting only those with spending (using a 16,000 DCR bootstrap average — a 24,000 DCR limit — if none of the six had any) |
 | [DCP-0007](https://github.com/decred/dcps/blob/master/dcp-0007/dcp-0007.mediawiki) | `reverttreasurypolicy` | 657,280 to 1,052,415 | 150% of the treasury's income in the same window |
 | DCP-0013 | `maxtreasuryspend` | 1,052,416 onward | 4% of the balance (plus recent spends), with the floor, capped at the balance |
 
@@ -155,7 +155,7 @@ Your wallet abstains on every treasury spend unless you tell it otherwise. You c
 - **Per Politeia key:** a standing choice for every spend signed by that key, including spends that do not exist yet.
 - **Per treasury spend:** a choice for one spend, identified by its transaction hash. It overrides your key choice for that spend.
 
-Decrediton and dcrwallet support both kinds and offer yes, no or abstain. Bison Wallet 1.0.6 sets per-spend choices with only **Yes** and **No**, with no abstain option, and cannot add a choice for a key that has none yet. If a voting service provider (VSP) votes for your tickets, all three wallets send your updated choices to the VSP. [Vote with your tickets](vote.md) shows where to set the choices in each wallet and how to check that your votes counted.
+Decrediton and dcrwallet support both kinds and offer yes, no or abstain. Bison Wallet 1.0.6 sets per-spend choices with only **Yes** and **No**, with no abstain option, and cannot add a choice for a key that has none yet. If a voting service provider (VSP) votes for your tickets, all three wallets send your updated choices to the VSP (see [Vote with your tickets](vote.md) for where to set them, how to check that your votes counted, and the 2.1.7 caveats for newly bought tickets and resetting a Politeia key policy to abstain in Decrediton).
 
 Two things to weigh:
 

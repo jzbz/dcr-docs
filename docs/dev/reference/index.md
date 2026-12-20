@@ -43,7 +43,7 @@ What the table does not show:
 - **dcrd's RPC server is off without credentials.** Under the default `authtype=basic`, dcrd disables RPC unless `rpcuser` and `rpcpass` (or `rpclimituser` and `rpclimitpass`) are set. On its first start on mainnet or testnet, dcrd writes a `dcrd.conf` containing a random `rpcuser` and `rpcpass`. When started with `--simnet` or `--regnet` on the command line, it neither creates nor reads the `dcrd.conf` in its home directory; pass `--configfile` to name a config file, or use flags.
 - **dcrd stops listening for peers** when `proxy` or `connect` is set and `listen` is not.
 - **dcrwallet connects to dcrd** on `localhost` at the dcrd RPC port of its network (9109, 19109 or 19556) unless `rpcconnect` says otherwise. In light (SPV, simplified payment verification) mode it connects to peers' P2P ports instead.
-- **A dcrwallet started by Decrediton does not use 9110 or 9111.** Its gRPC server listens on a random 127.0.0.1 port, and its JSON-RPC server is off unless the wallet's DEX is turned on. The [Decrediton](#decrediton) file table shows where its certificate and log go.
+- **By default, a dcrwallet started by Decrediton does not use 9110 or 9111.** Its gRPC server listens on a random 127.0.0.1 port, and its JSON-RPC server is off unless the wallet's DEX is turned on (which enables JSON-RPC on `127.0.0.1:9110`, or `19110` on testnet). The [Decrediton](#decrediton) file table shows where its certificate and log go.
 - **dcrctl picks the port from its flags**: 9109 by default, 9110 with `--wallet`, and the testnet or simnet equivalents with `--testnet` or `--simnet`. It has no regnet flag; use `-s 127.0.0.1:18656`.
 - **Forward only the P2P port.** dcrd's `docs/default_ports.md` says to open only the P2P port to the internet unless remote RPC access is specifically needed. An RPC port with admin credentials gives full control of the node or wallet.
 
@@ -105,7 +105,7 @@ Decrediton is an Electron app and sets its own path in `app/main_dev/paths.js`.
 
 Two programs share directories with others:
 
-- **Decrediton in full-node mode runs `dcrd` with dcrd's own home directory**, so it shares the blockchain, `dcrd.conf` and `rpc.cert` with a standalone `dcrd` on the same account. Decrediton writes the macOS path as `~/Library/Application Support/dcrd`; on the default case-insensitive macOS file system that is the same folder as `Dcrd`. To point Decrediton at another folder, set **Settings** > **Connectivity** > **Adv. Daemon Startup** to **Enabled**. At the next start, turn on **Different Local Daemon Location** and enter the folder in **Daemon Data Directory**.
+- **Decrediton in full-node mode runs `dcrd` with `--appdata` set to dcrd's own home directory**, so it shares the blockchain data and logs with a standalone `dcrd` on the same account, while keeping its own `dcrd.conf`, `rpc.cert` and `rpc.key` inside Decrediton's home directory (unless a custom folder is set in advanced startup mode). Decrediton writes the macOS path as `~/Library/Application Support/dcrd`; on the default case-insensitive macOS file system that is the same folder as `Dcrd`. To point Decrediton at another folder, set **Settings** > **Connectivity** > **Adv. Daemon Startup** to **Enabled**. At the next start, turn on **Different Local Daemon Location** and enter the folder in **Daemon Data Directory**.
 - **Bison Wallet's folder keeps the app's former name**, `dexc`, and so do its config and log files.
 
 ### Network subfolder names
@@ -175,6 +175,7 @@ Source: `app/main_dev/paths.js`, `app/main_dev/launch.js`, `app/main_dev/logging
 | Path | What it is |
 |---|---|
 | `config.json` | Application settings |
+| `dcrd.conf`, `rpc.cert`, `rpc.key` | Config and RPC TLS certificate/key Decrediton passes to its local `dcrd` in standard full-node mode |
 | `decrediton.log` | Decrediton's own log |
 | `politeia/` | Cached lists of the tickets eligible to vote on each Politeia proposal |
 | `wallets/<NET>/<WALLET>/` | One folder per wallet, named after the wallet |
@@ -200,7 +201,7 @@ Source: `client/app/config.go`, `client/core/core.go` and `client/db/bolt/db.go`
 | `<NET>/backup/dexc.db` | Copy of the database written at shutdown | `--no-db-backup` turns it off |
 | `<NET>/logs/dexc.log` | Log | `--logpath` |
 | `<NET>/assetdb/<ASSET>/` | Built-in wallets, one folder per asset; the Decred wallet is in `assetdb/dcr/` | — |
-| `<NET>/mm_cfg.json`, `<NET>/eventlog.db` | Market-making bot settings and event log | — |
+| `<NET>/mm_cfg.json`, `<NET>/eventlog.db` | Market-making bot settings and event log | `--botConfigPath`, `--eventLogDBPath` |
 
 `bwctl` reads `rpc.cert` from its own folder and, when none is there, from Bison Wallet's folder.
 

@@ -133,7 +133,7 @@ Staking
 :   Tickets bought with DCR vote on blocks and earn part of each block's new coins. Staking needs DCR to begin: the ticket price (also called stake difficulty) is never below 2 DCR, and the funds stay locked until the ticket votes (about 28 days on average after it matures) or, if it misses or expires, is revoked, plus 256 blocks (about 21 hours) before the returned funds can be spent. See [How staking works](../staking/index.md).
 
 Mining
-:   Proof-of-work (PoW) miners receive 1% of each block's new coins. Mining needs dedicated BLAKE3 hardware; `dcrd` cannot mine on mainnet. See [Mining Decred](../run/mining.md) before spending anything on equipment.
+:   Proof-of-work (PoW) miners receive 1% of each block's new coins. Mainnet mining uses BLAKE3 hardware such as graphics cards (GPUs) running `gominer`; CPU mining with `dcrd` is practical only on test networks. See [Mining Decred](../run/mining.md) before spending anything on equipment.
 
 ## Privacy when acquiring coins
 
@@ -160,7 +160,7 @@ Scammers target people buying their first DCR. These rules have no exceptions:
 
 1. Your wallet shows the incoming transaction. In Decrediton it appears under **On-chain Transactions** > **History**.
 2. For an exchange withdrawal, look up the exchange's transaction ID on [dcrdata](https://dcrdata.decred.org). It should show your address as an output and a growing number of confirmations, one per block (about every 5 minutes).
-3. If you trade on DCRDEX, the order's status changes from **settling** to **executed**, each of its matches shows **Complete**, and the DCR appears in your Decred wallet balance.
+3. If you trade on DCRDEX, the order's status changes from **settling** to **executed**, each of its matches shows **Redemption Confirmed**, and the DCR appears in your Decred wallet balance.
 
 [Use the block explorer](../wallets/block-explorer.md) explains what dcrdata shows.
 
@@ -187,5 +187,6 @@ A bond must confirm on chain before you can trade, and new accounts have low lim
 
 *[DCRDEX]: Decred's decentralized exchange
 *[DEX]: decentralized exchange
+*[GPUs]: graphics processing units
 *[KYC]: know your customer
 *[PoW]: proof of work

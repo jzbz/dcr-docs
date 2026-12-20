@@ -177,14 +177,14 @@ Worth knowing:
 
 ### Settings
 
-Open **Settings** with the gear icon at the bottom of the sidebar or the **Settings** link on the launcher. From the launcher, only the **Connectivity**, **General** and **Privacy and Security** tabs appear; the other tabs, **Update Private Passphrase** and **Discover Address Usage** need an open wallet. Changes save as you make them, but changing **Network**, **SPV**, **Adv. Daemon Startup** or the proxy settings first asks you to confirm a restart (**Reset required**).
+Open **Settings** with the gear icon at the bottom of the sidebar or the **Settings** link on the launcher. From the launcher, only the **Connectivity**, **General** and **Privacy and Security** tabs appear; the other tabs, **Update Private Passphrase**, **Displayed Units** and **Discover Address Usage** need an open wallet. Changes save as you make them, but changing **Network**, **SPV**, **Adv. Daemon Startup** or the proxy settings first asks you to confirm a restart (**Reset required**).
 
 | Tab | What you find there |
 |---|---|
 | **Connectivity** | **Network** (**Mainnet** or **Testnet**), **SPV**, **Adv. Daemon Startup**, **SPV Connect**, **Proxy Type** and **Proxy Location** |
 | **General** | **Open wallet automatically**, **Displayed Units**, **Locale**, theme (**Tonality**), **UI Animations** and **Discover Address Usage** (under **Address Usage**) |
 | **Privacy and Security** | **Update Private Passphrase** and the five outside services from Step 3 |
-| **Sources**, **Tutorials** | Source code links; short illustrated lessons on Decred, staking, voting and Lightning |
+| **Sources**, **Tutorials** | Project resources, GitHub, About Decrediton and community links; short illustrated lessons on Decred, staking, voting and Lightning |
 | **Logs** | Live logs of `dcrd`, `dcrwallet`, Decrediton and, when running, `dcrlnd` |
 
 The **Trezor** tab works only with a Trezor wallet. Any proxy type covers Decrediton's own web requests, but only a **SOCKS5** proxy is also passed to the bundled `dcrd` and `dcrwallet`, so use SOCKS5 for Tor. [Privacy beyond mixing](../privacy/privacy-practices.md) covers Tor and what each service can learn.

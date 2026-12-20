@@ -358,7 +358,7 @@ dcrlncli bakemacaroon --root_key_id=10 --save_to=shop.macaroon invoices:read inv
 - `--timeout` (seconds) and `--ip_address` add restrictions.
 - `--root_key_id` groups macaroons: `dcrlncli deletemacaroonid 10` revokes all of that group at once. Deleting a `.macaroon` file does not revoke it.
 - `dcrlncli changepassword --new_mac_root_key` (embedded wallet) invalidates every existing macaroon, including the default ones.
-- `--stateless_init` on `create`, `unlock` and `changepassword` keeps the admin macaroon off the node's disk, returning it to the caller instead.
+- `--stateless_init` on `create` and `changepassword` keeps macaroon files off the node's disk and returns the admin macaroon to the caller instead (use `--save_to` to write it locally). Pass `--stateless_init` on every subsequent `unlock` as well so `dcrlnd` does not write macaroon files to disk; `dcrlncli unlock` does not return the macaroon (keep the one from `create` or `changepassword`; at the gRPC layer, only remote-wallet mode C populates `admin_macaroon` in `UnlockWalletResponse`).
 
 `dcrlncli` itself limits each call's macaroon to 60 seconds (`--macaroontimeout`), so clients with clocks more than a minute apart need a larger value.
 

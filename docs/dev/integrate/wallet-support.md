@@ -163,7 +163,7 @@ Decred transactions carry no type field. Classify them from their structure with
 - **Some outputs mature slowly.** A ticket locks the ticket price until a vote (price plus reward) or a revocation (price only) returns it. Vote, revocation, treasury spend and coinbase outputs need 256 blocks; ticket change and treasury add change need 1 block.
 - **VSP fees and StakeShuffle mixes are regular transactions.** Label a VSP fee from your own record of the fee address, and a mix by its many equal-value outputs.
 - **Revocations are automatic.** Since the `autorevocations` agenda (DCP-0009), miners create the revocation for every missed or expired ticket.
-- **`dcrwallet`'s own labels are incomplete.** In `listtransactions`, `txtype` is only `regular`, `ticket`, `vote` or `revocation`, and `category` is `immature` only for coinbase outputs, so a treasury spend shows as `regular` and an immature vote payout as `receive`. The gRPC `TransactionType` enum has no treasury types either. Apply the maturity rules yourself.
+- **`dcrwallet`'s own labels are incomplete.** In `listtransactions`, `txtype` is only `regular`, `ticket`, `vote` or `revocation` (so a treasury spend shows as `regular`), and `category` is `immature` then `generate` for coinbase and treasury spend outputs (via `compat.IsEitherCoinBaseTx`), while an immature vote or revocation payout shows as `receive`. The gRPC `TransactionType` enum has no treasury types either. Apply the maturity rules yourself.
 
 ## 7. Optional: Stake through a VSP
 

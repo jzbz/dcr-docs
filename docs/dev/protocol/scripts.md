@@ -119,7 +119,7 @@ Decrediton has no multisig screens; all of this is `dcrctl --wallet`.
     dcrctl --wallet addmultisigaddress 2 '["<PUBKEY_1>","<PUBKEY_2>","<PUBKEY_3>"]'
     ```
 
-    It returns the P2SH address (`Dc…` on mainnet), imports the redeem script into the `imported` account and watches the address from then on. `createmultisig` with the same arguments changes nothing and prints the address and redeem script:
+    It imports the redeem script into the `imported` account and watches the address from then on. In `dcrwallet` 2.1.7, `addmultisigaddress` prints `{}` instead of the address string (the handler omits `.String()` on the returned address struct), so run `createmultisig` with the same arguments to print the P2SH address (`Dc…` on mainnet) and redeem script to back up and fund:
 
     ```text title="Example output of createmultisig (testnet, publicly known keys)"
     {
@@ -261,7 +261,7 @@ dcrd recognizes the template (`stdscript.ExtractAtomicSwapDataPushesV0`) but it 
 
 A signature element is a signature plus one **hash type** byte with Bitcoin's values (`SigHashAll` 0x01, `SigHashNone` 0x02, `SigHashSingle` 0x03, each optionally with `SigHashAnyOneCanPay` 0x80); no other byte is valid. What is signed differs:
 
-- The signature hash is BLAKE-256 over the hash type and two BLAKE-256 hashes: one of the selected prefix (outpoints, sequences, outputs, lock time, expiry), one of the subscript. For `SigHashAll` without `SigHashAnyOneCanPay`, the prefix hash is the transaction ID, which `txscript.CalcSignatureHash` accepts as a cached value.
+- The signature hash is BLAKE-256 over the 4-byte little-endian hash type and two BLAKE-256 hashes: one of the selected prefix (version word with serialization type 1, outpoints, sequences, outputs, lock time, expiry), and one of a signing witness serialization (version word with serialization type 3, input count, the subscript at the signed input's index, and empty scripts for the other inputs, or only the single signed input under `SigHashAnyOneCanPay`). For `SigHashAll` without `SigHashAnyOneCanPay`, the prefix hash is the transaction ID, which `txscript.CalcSignatureHash` accepts as a cached value.
 - **The spent amount is not signed.** Hardware and offline signers must check input values against the previous transactions.
 - `SigHashSingle` with no output at the input's index has no hash: `OP_CHECKSIG` returns false and `OP_CHECKMULTISIG` fails. Bitcoin's "sign the number 1" case does not exist.
 - `OP_CODESEPARATOR` is disabled, so the subscript is always the whole current script.

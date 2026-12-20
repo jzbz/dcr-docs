@@ -95,9 +95,9 @@ flowchart LR
 
 ### Why a transaction can expire
 
-A Decred transaction can carry an **expiry**: a block height after which it can never be mined. If it is not mined by then, the coins it tried to spend stay in your wallet. This is a consensus rule; see the [whitepaper's expiry rules](../../whitepaper/07-transactions.md#sec:transactions-expiry).
+A Decred transaction can carry an **expiry**: a block height at or after which it can never be mined. If it is not mined before that height, the coins it tried to spend stay in your wallet. This is a consensus rule; see the [whitepaper's expiry rules](../../whitepaper/07-transactions.md#sec:transactions-expiry).
 
-Ordinary payments from `dcrwallet` and Decrediton carry no expiry. Automatic ticket purchases expire at the end of the current ticket price window, because a ticket is valid only at the ticket price (also called stake difficulty) of the window it is mined in. Mix transactions carry no expiry; a wallet's request to join a mix lapses within about an hour, so a mix that fails leaves the coins where they were. Outputs of a transaction that does carry an expiry can be spent only after 256 confirmations (about 21 hours).
+Ordinary payments from `dcrwallet` and Decrediton carry no expiry. Automatic ticket purchases expire at the end of the current ticket price window, so they are not mined in a later window after the ticket price (also called stake difficulty) changes. Mix transactions carry no expiry; a wallet's request to join a mix lapses within about an hour, so a mix that fails leaves the coins where they were. Outputs of a transaction that does carry an expiry can be spent only after 256 confirmations (about 21 hours).
 
 ## Three secrets and what each protects
 

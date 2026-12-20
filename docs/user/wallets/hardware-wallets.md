@@ -147,7 +147,7 @@ Your DCR is on the blockchain, not on the device. The Decrediton wallet file hol
 
 ### "No Trezor is detected"
 
-Reconnect with a data-capable USB cable, close other wallet apps, and click **Connect to Trezor**. Decrediton reaches the device through Trezor bridge (`trezord-go`). If it still fails, open **Settings** > **Logs**, expand **decrediton** and look for `trezord-go` errors such as "The trezord-go executable does not exist"; Decrediton's message asks you to check that Trezor bridge is installed and running.
+Reconnect with a data-capable USB cable, close other wallet apps, and click **Connect to Trezor**. Decrediton reaches the device through Trezor bridge (`trezord-go`). If it still fails, click **Logs** at the top of the launcher (or open **Settings** > **Logs** if a wallet is open), expand **decrediton** and look for `trezord-go` errors such as "The trezord-go executable does not exist"; Decrediton's message asks you to check that Trezor bridge is installed and running.
 
 ### "Udev Rules Error" on Linux
 

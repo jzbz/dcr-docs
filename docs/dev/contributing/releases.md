@@ -96,7 +96,7 @@ The `-X` flags give official builds a version that a source build cannot produce
 | `dcrwallet` | `decred.org/dcrwallet/v5/version.BuildMetadata=release`, `PreRelease` empty | `2.1.7+release` |
 | `dcrctl` | `main.Version` | `2.1.7+release` |
 | `dcrlnd`, `dcrlncli` | `github.com/decred/dcrlnd/build.BuildMetadata=release`, `PreRelease` empty | build metadata `release` |
-| `politeiavoter`, `politeiaverify` | `github.com/decred/politeia/util/version.Version` | `1.5.0+release` |
+| `politeiavoter` | `github.com/decred/politeia/util/version.Version` | `1.5.0+release` |
 | `bisonw`, `bwctl` | `main.Version` and `decred.org/dcrdex/client/app.Version` | `1.0.6+release` |
 | `dcrinstall` | `main.appBuild=release`, `main.dcrinstallManifestVersion=v2.1.7` | — |
 

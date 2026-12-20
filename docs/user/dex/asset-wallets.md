@@ -15,7 +15,7 @@ Every DCRDEX market pairs two assets, and Bison Wallet can only trade it once it
 - The market you want: in **Wallet**, each asset's markets section (for example **Bitcoin Markets**) lists what your servers offer.
 - For a full node or Electrum: that software installed and fully synced.
 - For Ethereum, Polygon or a token: an RPC endpoint, ideally with your own API key, and some ETH or POL for gas.
-- In Decrediton: open **DEX**, log in and click **Launch DEX Window**, which opens Bison Wallet.
+- In Decrediton: open **DEX**, click **Launch DEX Window**, and unlock inside that window with your DEX passphrase if prompted.
 
 ## Why every market needs two wallets
 
@@ -95,11 +95,13 @@ The steps use Bitcoin Core; the other full nodes follow the same pattern, with t
 
 2. Let the node sync fully, then start Bison Wallet.
 3. In **Wallet**, select the asset, click its **Create a ... Wallet** button and choose the **External** tab (**Litecoin Core (external)** or **Firo Core (external)** for those assets). Assets with one wallet type (Bitcoin Cash, Dash, DigiByte, Dogecoin, Zcash) show no tabs.
-4. If the node's configuration file is in its default location, Bison Wallet fills in the values and marks them **loaded from file**. Otherwise click **load from file**, or type them after clicking **show additional settings**:
+4. If the node's configuration file is in its default location, Bison Wallet loads the values automatically (under **show additional settings**, marked **loaded from file**). Otherwise click **load from file**, or type the required fields directly on the form:
     - **Wallet Name**: the wallet's name in the node.
     - **JSON-RPC Username** and **JSON-RPC Password**: your `rpcuser` and `rpcpassword`.
-    - **JSON-RPC Address**: default `127.0.0.1`.
-    - **JSON-RPC Port**: prefilled with the usual port, for example 8332 for Bitcoin and 9332 for Litecoin.
+
+    Click **show additional settings** if you need to inspect **loaded from file** values or override defaults such as:
+    - **JSON-RPC Address**: default `127.0.0.1` (shown directly on the form for Dogecoin and Zcash).
+    - **JSON-RPC Port**: prefilled with the usual port, for example 8332 for Bitcoin and 9332 for Litecoin (shown directly on the form for Dogecoin and Zcash).
 
     Dogecoin and Zcash have no **Wallet Name** field, and their **JSON-RPC Address** starts empty, which means `127.0.0.1`. For Bitcoin Cash, Dogecoin and Zcash the port field starts empty (leave it empty to use the node's default port, or enter the `rpcport` you set).
 
@@ -120,7 +122,7 @@ You should see **Wallet Type** with the tab's name (for example **External**) an
     `<PORT>` is any free port, such as 7777. Restart Electrum and leave it open with the wallet loaded.
 
 2. In Bison Wallet, choose the **Electrum (external)** tab (**Electrum-LTC (external)**, **Electrum-Firo (external)**).
-3. Click **show additional settings** and enter **JSON-RPC Username**, **JSON-RPC Password** and **JSON-RPC Port** (Bison Wallet has no default port for Electrum). **JSON-RPC Address** defaults to `127.0.0.1`, and an empty **Wallet File** means Electrum's `default_wallet`.
+3. Enter **JSON-RPC Username**, **JSON-RPC Password** and **JSON-RPC Port** (Bison Wallet has no default port for Electrum). Click **show additional settings** only if you need to change **JSON-RPC Address** (default `127.0.0.1`), **Wallet File** (empty means Electrum's `default_wallet`), or fee settings.
 4. Enter the Electrum wallet's password under **Wallet Password** and click **Add**.
 
 The [Bison Wallet wallet guide](https://github.com/decred/dcrdex/wiki/Wallet) walks through both options for Litecoin.
@@ -172,7 +174,7 @@ The approval has no limit: the swap contract may move any amount of that token f
 
 ## Decred-specific features
 
-Privacy (StakeShuffle mixing) is available only in the native Decred wallet. Staking through a VSP and vote preferences (**Set Votes**) appear in the Decred wallet panel for the native wallet and for an external `dcrwallet` connected to its own `dcrd` (not one running in SPV mode). Mix an external `dcrwallet` through its own settings. See [Mix your DCR](../privacy/mix-your-dcr.md) and [Stake with Decrediton or Bison Wallet](../staking/stake.md).
+Privacy (StakeShuffle mixing) and choosing a VSP inside Bison Wallet are available only in the native Decred wallet. For an external `dcrwallet` connected to its own `dcrd` (not one running in SPV mode), the Decred wallet panel still shows staking status, ticket purchasing (from the `default` account) and vote preferences (**Set Votes**), while any VSP (`vsp.url` and `vsp.pubkey`) and mixing must be configured in `dcrwallet` itself. See [Mix your DCR](../privacy/mix-your-dcr.md) and [Stake with Decrediton or Bison Wallet](../staking/stake.md).
 
 ## Back up: What the app seed restores
 

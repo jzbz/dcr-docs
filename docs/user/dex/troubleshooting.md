@@ -12,7 +12,7 @@ This page answers the questions DCRDEX traders ask when something does not go to
 !!! warning "Before you change anything"
     Most DEX problems fix themselves if the app keeps running, and many "fixes" make them worse. While any swap is unfinished:
 
-    - keep Bison Wallet (or Decrediton) running and unlocked, with its wallets connected (to unlock Bison Wallet, click **Unlock**; in Decrediton, open **DEX**, enter your **DEX Passphrase** and click **Login**);
+    - keep Bison Wallet (or Decrediton) running and unlocked, with its wallets connected (in Bison Wallet, enter your **Password** on the **Unlock** screen and click **Submit**, and click **Unlock** on any individually locked wallet under **Wallet**; in Decrediton, open **DEX**, click **Launch DEX Window**, and unlock inside that window if prompted);
     - do not delete, move or replace the app's data folder, and do not restore your app seed on another computer to "start fresh";
     - do not spend from, lock or reconfigure an external wallet that Bison Wallet trades through.
 
@@ -184,7 +184,7 @@ You can only enter a seed when the app is set up for the first time:
 
 If a restored native wallet shows a zero or wrong balance, first let **Block Sync** finish on the **Wallet** page; a light wallet finds its history only as it syncs. If funds are still missing, open the asset, click **Settings** and, under **Other Actions**, click **Rescan**. A rescan can take hours on a busy wallet.
 
-The Bitcoin, Litecoin and Bitcoin Cash native wallets also offer **Recover**. It moves the wallet's files to a backup folder and rebuilds the wallet from the seed. Use it when the log reports a corrupted or missing wallet. It does not appear for the native Decred wallet in 1.0.6, which offers **Rescan** only.
+The Bitcoin and Litecoin native wallets also offer **Recover**. It moves the wallet's files to a backup folder and rebuilds the wallet from the seed. Use it when the log reports a corrupted or missing wallet. It does not appear for the native Decred wallet in 1.0.6, which offers **Rescan** only.
 
 If the app warns "Wallet actively used!", the wallet is managing orders. Rescanning or recovering it then can make those trades fail. Wait until they settle unless the problem is urgent.
 
@@ -208,7 +208,7 @@ Requirements in Bison Wallet 1.0.6:
 | Bitcoin Core | Version 27.0 or later. Older nodes fail with "reported node version ... is less than minimum 270000". |
 | Electrum (Bitcoin) | Version 4.5.5 or later, with its RPC server configured. Electrum-LTC and other Electrum forks have their own minimums; see [Wallets for other assets in Bison Wallet](asset-wallets.md). |
 
-"... wallet has no network peers!" points to the wallet's own network connection; for the Bitcoin, Litecoin and Bitcoin Cash native wallets, **Manage Peers** lets you add peers. "Your ... wallet type is no longer supported" means you need to create a new wallet of a supported type. Ethereum and Polygon depend on RPC providers instead; [Wallets for other assets in Bison Wallet](asset-wallets.md) covers them and every other wallet type.
+"... wallet has no network peers!" points to the wallet's own network connection; for the Bitcoin and Litecoin native wallets, **Manage Peers** lets you add peers. "Your ... wallet type is no longer supported" means you need to create a new wallet of a supported type. Ethereum and Polygon depend on RPC providers instead; [Wallets for other assets in Bison Wallet](asset-wallets.md) covers them and every other wallet type.
 
 ### My order is refused because of a fee rate limit
 
@@ -225,7 +225,7 @@ Bison Wallet logs at debug level by default, which is usually what a helper need
 | Bison Wallet | `~/.dexc/mainnet/logs/dexc.log` | `~/Library/Application Support/Dexc/mainnet/logs/dexc.log` | `%LOCALAPPDATA%\Dexc\mainnet\logs\dexc.log` |
 | Decrediton's DEX client | `~/.config/decrediton/wallets/mainnet/<WALLET>/dexc/logs/dexc.log` | `~/Library/Application Support/decrediton/wallets/mainnet/<WALLET>/dexc/logs/dexc.log` | `%USERPROFILE%\AppData\Local\Decrediton\wallets\mainnet\<WALLET>\dexc\logs\dexc.log` |
 
-Bison Wallet's native wallets keep their own logs below the same `mainnet` folder: `assetdb/dcr/mainnet/spvlogs/neutrino.log` for Decred and `assetdb/btc/mainnet/logs/neutrino.log` for Bitcoin. For Bitcoin, Litecoin and Bitcoin Cash, the **Wallet Logs** button under the wallet's **Settings** saves them for you.
+Bison Wallet's native wallets keep their own logs below the same `mainnet` folder: `assetdb/dcr/mainnet/spvlogs/neutrino.log` for Decred and `assetdb/btc/mainnet/logs/neutrino.log` for Bitcoin. For Bitcoin and Litecoin, the **Wallet Logs** button under the wallet's **Settings** saves them for you.
 
 Search the log for `ERR` and `WRN` lines around the time of the problem. Logs do not hold your seed, but they do show addresses, amounts, transaction IDs and your trades, so share them only privately with someone you trust; [Where can I get help?](#where-can-i-get-help) lists where to ask.
 

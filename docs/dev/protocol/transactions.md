@@ -62,10 +62,10 @@ A Decred transaction has two halves:
 | Prefix | Input count (varint) | 1–9 |
 | Prefix | Per input: previous hash 32, index 4, tree 1, sequence 4 | 41 |
 | Prefix | Output count (varint) | 1–9 |
-| Prefix | Per output: value 8 (atoms, `int64`), script version 2, script length varint, script | 10 + script |
+| Prefix | Per output: value 8 (atoms, `int64`), script version 2, script length varint, script | 10 + varint + script |
 | Prefix | `LockTime`, `Expiry` | 4 + 4 |
 | Witness | Witness count (varint; equals the input count in a full serialization) | 1–9 |
-| Witness | Per input: `ValueIn` 8, `BlockHeight` 4, `BlockIndex` 4, script length varint, signature script | 16 + script |
+| Witness | Per input: `ValueIn` 8, `BlockHeight` 4, `BlockIndex` 4, script length varint, signature script | 16 + varint + script |
 
 The serialization type in the version word selects which halves follow:
 
@@ -151,7 +151,7 @@ The fee is the sum of the inputs minus the sum of the outputs. Consensus only re
 minimum fee (atoms) = size_in_bytes × 10000 / 1000   (integer division)
 ```
 
-Paying exactly the minimum is accepted. Operators can change the rate with dcrd's `minrelaytxfee` option (in DCR/kB). dcrwallet's `txfee` option defaults to the same rate. Votes and revocations are exempt, because both must be feeless.
+Paying exactly the minimum is accepted. Operators can change the rate with dcrd's `minrelaytxfee` option (in DCR/kB). dcrwallet's `txfee` option defaults to the same rate. Votes and revocations are exempt: version-2 revocations must be feeless by consensus, and votes normally pay no fee (consensus allows a vote fee only if the ticket commitment sets a vote fee limit, plus any rounding remainder on multi-commitment tickets).
 
 **Estimating size before signing.** The signed size is not known until the signatures exist. dcrwallet's `wallet/txsizes` package estimates the worst case:
 
@@ -205,7 +205,7 @@ A transaction can be valid by consensus and still not relay. Mainnet dcrd nodes 
 | Transaction size | ≤ 393,216 bytes (`MaxTxSize`) | ≤ 100,000 bytes (`MaxStandardTxSize`) |
 | Minimum fee | none | 0.0001 DCR/kB |
 | Signature scripts | any that execute | push-only, ≤ 1,650 bytes |
-| Output scripts | any, except that regular transactions may not use stake opcodes (`ErrRegTxCreateStakeOut`); unspendable if malformed | standard types only; bare multisig ≤ 3 keys |
+| Output scripts | any parseable script, except regular and coinbase transactions may not use stake opcodes (`ErrRegTxCreateStakeOut`) or fail script tokenization (`ErrScriptMalformed`); zero-value outputs, `OP_RETURN` outputs and scripts over 16,384 bytes (`MaxScriptSize`) are unspendable | standard types only; bare multisig ≤ 3 keys |
 | Null-data (`OP_RETURN`) outputs | any | one push of ≤ 256 bytes; ≤ 4 per regular transaction |
 | Dust outputs | allowed | not allowed in regular transactions |
 

@@ -265,7 +265,7 @@ OpenBSD (`rc.d`) and illumos or Solaris (`smf`) users will find service files in
 
 ## 5. Check on your node
 
-These read-only `dcrctl` commands answer the usual questions:
+These `dcrctl` commands check on your node (the first five are read-only; `stop` shuts `dcrd` down cleanly):
 
 | Command | What it tells you |
 |---|---|

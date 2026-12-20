@@ -14,7 +14,7 @@ The opening line of the Decred Constitution gives the pronunciation as /ˈdi:ˈk
 
 ### Who created Decred? Is there a company?
 
-Decred grew out of MemCoin2, a 2013 design for a hybrid proof-of-work and proof-of-stake currency by Adam Mackenzie (known online as tacotime).[^origins] It was built by the developers of btcsuite, the project behind the Go Bitcoin full node btcd, through their company Company 0, LLC, and its mainnet launched on 8 February 2016. Today no company owns or controls Decred. The software is open source under the ISC license, and most of the people who work on it are independent contractors, paid from the treasury for work that ticket holders approved. See [A short history of Decred](history.md).
+Decred grew out of MemCoin2, a 2013 design for a hybrid proof-of-work and proof-of-stake currency by Adam Mackenzie (known online as tacotime).[^origins] It was built by the developers of btcsuite, the project behind the Go Bitcoin full node btcd, through their company Company 0, LLC, and its mainnet launched on 8 February 2016. Today no company owns or controls Decred. The core software is open source under the ISC license (some ecosystem tools use other open-source licenses, such as the Blue Oak Model License 1.0.0 for DCRDEX and Bison Wallet, MIT for `dcrlnd`, and GPLv3 for `gominer`), and most of the people who work on it are independent contractors, paid from the treasury for work that ticket holders approved. See [A short history of Decred](history.md).
 
 ### Is Decred a fork of Bitcoin?
 
@@ -50,7 +50,7 @@ Only if you can afford one whole ticket. To stake you buy a *ticket*, and every 
 
 ### Can I mine DCR?
 
-Yes, but mining is a small part of Decred's economy: since 2023 the miner of a block gets 1% of its subsidy plus the transaction fees, while 89% goes to the five tickets that vote on it and 10% to the treasury. Proof of work has used the BLAKE3 hash since block 794,368 (August 2023). `dcrd`'s built-in CPU miner works only on test networks, and `gominer`, the project's graphics-card miner, has no ready-made downloads and must be built from source. For most holders, staking rather than mining is how to earn new DCR. See [Mining Decred](../run/mining.md).
+Yes, but mining is a small part of Decred's economy: since 2023 the miner of a block gets 1% of its subsidy plus the transaction fees (both scaled by the number of votes in the block), while 89% goes to the five tickets that vote on it and 10% to the treasury. Proof of work has used the BLAKE3 hash since block 794,368 (August 2023). `dcrd`'s built-in CPU miner is practical only on test networks (and mainnet disables the `generate` remote procedure call, RPC), and `gominer`, the project's graphics-card miner, has no ready-made downloads and must be built from source. For most holders, staking rather than mining is how to earn new DCR. See [Mining Decred](../run/mining.md).
 
 ## Wallets and getting DCR
 
@@ -94,3 +94,4 @@ See [What changed: Coming back to Decred](whats-changed.md).
 *[DCRDEX]: Decred's decentralized exchange protocol and server network
 *[DCP]: Decred Change Proposal
 *[CPU]: central processing unit
+*[RPC]: remote procedure call

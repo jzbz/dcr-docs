@@ -37,7 +37,10 @@ Your DCRDEX accounts and Bison Wallet's own wallets are derived from one **app s
 
     1. In the sidebar, click **DEX**, then click **Enable DEX**. Accept the **Wallet restart required** prompt; Decrediton restarts the wallet. Decrediton suggests using a separate wallet for trading and moving funds to your main wallet afterwards.
     2. Click **DEX** again. On **Set DEX Password**, click **Set DEX Passphrase** and choose a passphrase. This is the DEX client's equivalent of Bison Wallet's app password.
-    3. On **Confirm DEX Account Seed**, click **Click to reveal DEX Account Seed**. Write it on paper, check it, and click **I have copied the DEX Account Seed**.
+    3. On **Confirm DEX Account Seed**, click **I have copied the DEX Account Seed** to finish setup, then back up the seed from the DEX window as soon as it opens in Step 2 (open its menu > **Settings** > **View Application Seed**).
+
+        !!! warning "Decrediton 2.1.7 seed display bug"
+            Decrediton 2.1.7's **Confirm DEX Account Seed** screen corrupts or leaves blank the 15-word mnemonic returned by the embedded DCRDEX 1.0.6 client. Do not rely on the text shown on that screen — open **Launch DEX Window** in Step 2 and write down the 15 words from **Settings** > **View Application Seed** before creating native wallets or posting a bond.
 
 !!! danger "The seed is the key to your bonds and DEX wallets"
     Keep it on paper, offline. Never type it into a website or chat, and never give it to anyone claiming to be support. [Back up and restore your wallet](../wallets/back-up-and-restore.md) explains how to store it.

@@ -185,7 +185,7 @@ Every reply has the same four fields. On success `error` is `null`; on failure `
 {"jsonrpc":"1.0","result":"298e5cc3d985bfe7f81dc135f360abe089edd4396b86d2de66b0cef42b21d980","error":null,"id":1}
 ```
 
-That is the mainnet genesis block hash. HTTP replies use status 200 for JSON-RPC errors too, and end with a newline. Amounts are DCR as JSON numbers, except in `getcoinsupply`, `getblocksubsidy`, `gettreasurybalance`, the `stakedifficulty` field of `getmininginfo` and the `stakediff` of `newtickets`, which use atoms (1 DCR = 100,000,000 atoms).
+That is the mainnet genesis block hash. HTTP replies use status 200 for JSON-RPC errors too, and end with a newline. Amounts are DCR as JSON numbers, except in `getcoinsupply`, `getblocksubsidy`, `gettreasurybalance`, `createrawsstx`, the `totalamount` field of `gettxoutsetinfo`, the `stakedifficulty` field of `getmininginfo` and the `stakediff` of `newtickets`, which use atoms (1 DCR = 100,000,000 atoms).
 
 ### Batches
 
@@ -269,7 +269,7 @@ Four conventions recur:
 | `getdifficulty` | — | yes | Proof-of-work difficulty as a multiple of the minimum difficulty. |
 | `getheaders` | `["blocklocator",...] "hashstop"` | yes | Serialized headers after the first locator hash the node knows, up to `hashstop` (all zeros: as many as allowed, at most 2000 in 2.1.7). |
 | `gettxout` | `"txid" vout tree (includemempool=true)` | yes | One unspent output (value in DCR, script, confirmations); `null` when it is spent or unknown. `tree` is 0 (regular) or 1 (stake). |
-| `gettxoutsetinfo` | — | no | Statistics on the unspent output set: height, outputs, transactions, total amount, hash, disk size. |
+| `gettxoutsetinfo` | — | no | Statistics on the unspent output set: height, outputs, transactions, `totalamount` (in atoms), hash, disk size. |
 | `invalidateblock` | `"blockhash"` | no | Marks a block invalid as if it had broken a consensus rule, so the node reorganizes away from it. |
 | `reconsiderblock` | `"blockhash"` | no | Clears the invalid status of a block and its ancestors and makes them eligible for best chain selection again. |
 | `verifychain` | `(checklevel=3 checkdepth=288)` | no | Re-checks the chain database to `checklevel` over the last `checkdepth` blocks. |
@@ -318,7 +318,7 @@ The ticket price changes every 144 blocks; `getstakedifficulty` gives the curren
 | Method | Parameters | Limited user | Description |
 |---|---|---|---|
 | `createrawssrtx` | `[{"amount":n.nnn,"txid":"value","vout":n,"tree":n}] (fee)` | yes | Builds an unsigned ticket revocation. |
-| `createrawsstx` | `[{"txid":"value","vout":n,"tree":n,"amt":n},...] {"address":amount} [{"addr":"value","commitamt":n,"changeaddr":"value","changeamt":n},...]` | yes | Builds an unsigned ticket purchase. |
+| `createrawsstx` | `[{"txid":"value","vout":n,"tree":n,"amt":n},...] {"address":amount} [{"addr":"value","commitamt":n,"changeaddr":"value","changeamt":n},...]` | yes | Builds an unsigned ticket purchase (all amounts in atoms). |
 | `estimatestakediff` | `(tickets)` | yes | Minimum, maximum and expected ticket price for the next interval, and the price if `tickets` more tickets are bought. |
 | `existsliveticket` | `"txhash"` | yes | Whether a ticket is live. |
 | `existslivetickets` | `["txhash",...]` | yes | Which of the given tickets are live; returns a hex bitset. |

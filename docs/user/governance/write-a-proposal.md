@@ -183,7 +183,7 @@ To prove what you submitted, publish your Markdown file and Proposal Bundle in t
     Author signature verified!
     ```
 
-No graphical app verifies bundles. `politeiaverify` ships in the Decred command-line bundle; [Set up the command-line wallet](../wallets/command-line.md) covers installing it. You can resubmit at any time.
+No graphical app verifies bundles. `politeiaverify` ships in the manual Decred command-line release archive (Option B in [Set up the command-line wallet](../wallets/command-line.md); `dcrinstall` does not copy `politeiaverify` into `~/decred` or `%USERPROFILE%\decred`). You can resubmit at any time.
 
 ## Troubleshooting
 

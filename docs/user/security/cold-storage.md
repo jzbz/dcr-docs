@@ -134,13 +134,13 @@ On the online computer, use the key from the USB drive:
 
     Paste the key at `Enter HD wallet public key:`, answer the public data question, and look for `The watching only wallet has been created successfully.` Then start `dcrwallet` as usual (connected to `dcrd`, or with `--spv`); it has no private passphrase.
 
-    If this computer already runs a `dcrwallet` wallet, import the key (`<XPUB>`) into it as a separate watching-only account instead:
+    If this computer already runs a `dcrwallet` wallet, create a separate watching-only wallet in its own data directory (`--appdata`) so step 4's `fundrawtransaction` works unchanged. You can also import the key (`<XPUB>`) into an existing `dcrwallet` as a separate watching-only account:
 
     ```bash
     dcrctl --wallet importxpub cold <XPUB>
     ```
 
-    Then use the account name `cold` on the online computer wherever this page says `default` (`getnewaddress cold` to receive). If funds reached the account before the import, run `dcrctl --wallet rescanwallet`.
+    That lets you watch balances and generate addresses (`getnewaddress cold`, `accountaddressindex cold`, `listunspent`, and `rescanwallet` if funds arrived before the import), but in `dcrwallet` 2.1.7 `fundrawtransaction <HEX> cold` fails with `missing account` because `fundrawtransaction` only accepts normal numbered accounts and `imported`. Spending from an `importxpub` account requires passing inputs and a change address (`getrawchangeaddress cold`) manually to `createrawtransaction` instead of calling `fundrawtransaction`.
 
 ## Step 3: Receive funds
 
@@ -272,7 +272,7 @@ To stake part of your holdings, fund a separate staking wallet, with its own see
 An m-of-n multisignature address needs signatures from m of n keys to spend, for example 2-of-3 for shared custody or inheritance. On mainnet these addresses start with `Dc` ([pay-to-script-hash in the whitepaper](../../whitepaper/06-script.md#sec:script-p2sh)). Decrediton has no multisig screens; it is all done with `dcrctl`. In steps 1 to 3, type each command after `dcrctl --wallet`:
 
 1. Each participant shares the `"pubkey"` that `validateaddress <ADDRESS>` shows for an address in their own wallet.
-2. Every participant's wallet runs `addmultisigaddress <M> '["<PUBKEY_1>","<PUBKEY_2>","<PUBKEY_3>"]'`, with the same keys in the same order. It returns the address and watches it.
+2. Every participant's wallet runs `addmultisigaddress <M> '["<PUBKEY_1>","<PUBKEY_2>","<PUBKEY_3>"]'`, with the same keys in the same order, to import the redeem script and watch the address. Because `addmultisigaddress` prints `{}` instead of the address in `dcrwallet` 2.1.7, also run `createmultisig <M> '["<PUBKEY_1>","<PUBKEY_2>","<PUBKEY_3>"]'` to print the `Dc…` address and redeem script to back up.
 3. Fund the address from any wallet. If you use `sendtomultisig`, always give it the number of required signatures: it defaults to 1, and it always spends from the `default` account whatever account you name.
 4. To spend, one participant runs `dcrctl --wallet getmultisigoutinfo <TXID> <VOUT>` to see the coin's `amount`, then builds an unsigned transaction:
 

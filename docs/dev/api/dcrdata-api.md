@@ -65,10 +65,10 @@ curl -s 'https://dcrdata.decred.org/api/status?indent=true'
 
 ### Request and response conventions
 
-- **Methods.** Everything is `GET` except `POST /api/txs` and `POST /api/txs/trimmed`, and the Insight `POST` methods. Request bodies are limited to 2 MiB.
+- **Methods.** Everything is `GET` except `POST /api/txs` and `POST /api/txs/trimmed`, and the Insight `POST` methods. `/api` request bodies are limited to 2 MiB; Insight `POST` routes enforce a smaller `Content-Length` cap of `(MaxTxSize * 2) + 50` (786,482 bytes, about 768 KiB, on mainnet; 2,000,050 bytes on testnet and simnet). Both `/api` and Insight `POST` endpoints require an explicit `Content-Length` header.
 - **CORS.** The `/api` router allows any origin for `GET`, `POST` and `HEAD`, so browser applications can call it directly.
-- **JSON.** Responses are compact JSON. Add `?indent=true` to most JSON endpoints for indented output. `/chart/…`, `/supply/circulating` and `/block/range/…/size` ignore it, and `/list` is always indented.
-- **Plain text.** A few endpoints return bare text instead of JSON: `/api/block/best/height`, `/api/block/<HEIGHT>/hash`, `/api/block/hash/<HASH>/height`, `/api/tx/hex/<TXID>` and the root `/api/` (`dcrdata api running`).
+- **JSON.** Responses are compact JSON. Add `?indent=true` to most JSON endpoints for indented output. `/chart/…`, `/supply/circulating`, `/block/range/…/size`, `/agendas` and `/agenda/<AGENDA_ID>` ignore it, and `/list` is always indented.
+- **Plain text.** A few endpoints return bare text instead of JSON: `/api/block/best/height`, `/api/block/best/hash`, `/api/block/<HEIGHT>/hash`, `/api/block/hash/<HASH>/height`, `/api/tx/hex/<TXID>` and the root `/api/` (`dcrdata api running`).
 - **Path parameters.** Heights are decimal integers. Hashes and transaction IDs are 64 hexadecimal characters. Where a path takes several addresses, separate them with commas.
 - **Errors.** Errors come back as plain text, not JSON. Most lookups that fail, including unknown hashes, return HTTP 422. A malformed query value (`?spends=maybe`) returns 400, an unknown path 404, and a database timeout 503. While a new instance is still on its initial sync, every `/api` request returns 503 with a JSON body `{"message":"blockchain sync is in progress.","stage":…,"stages":[…]}`.
 - **Versioning.** Paths carry no version. `api_version` in `/api/status` is `1`, and changes only for breaking changes. The code is a moving `master` branch, so pin your client to the fields you use and test against the instance you depend on.
@@ -197,7 +197,7 @@ Ranges:
 | `/address/<ADDRESS>` | The 10 most recent transactions involving the address (`types.Address`) |
 | `/address/<ADDRESS>/count/<N>` | The `<N>` most recent (at most 8,000) |
 | `/address/<ADDRESS>/count/<N>/skip/<M>` | `<N>` transactions after skipping the `<M>` most recent |
-| `/address/<ADDRESS>/raw`, `…/count/<N>/raw`, `…/count/<N>/skip/<M>/raw` | Verbose transactions, as `dcrd` `getrawtransaction` (at most 1,000 per request) |
+| `/address/<ADDRESS>/raw`, `…/count/<N>/raw`, `…/count/<N>/skip/<M>/raw` | Transaction details (`[]types.AddressTxRaw`, at most 1,000 per request): `size` instead of `hex`, numeric `type`, full `vout` entries, and shortened `vin` entries (`VinShort`, omitting `scriptSig` and `sequence`, with boolean `coinbase`/`stakebase`/`treasurybase`/`treasuryspend` flags) |
 | `/address/<ADDRESS>/totals` | Counts of spent and unspent outputs, and `dcr_spent` and `dcr_unspent` in DCR |
 | `/address/<ADDRESS>/exists` | Up to 64 comma-separated addresses; an array of booleans saying whether each was ever used. Answered from `dcrd`'s exists-address index |
 | `/address/<ADDRESS>/types/<GROUPING>` | Transaction counts by type per time bin (chart data) |
@@ -411,7 +411,7 @@ func main() {
 }
 ```
 
-And a pubsub subscription with `psclient`. `psclient.New` checks the server's pubsub version and refuses an incompatible major version:
+And a pubsub subscription with `psclient`. `psclient.New` checks the server's pubsub version with `semver.Compatible` and refuses a different major version or a server running a lower minor or patch version than the client:
 
 ```go
 package main
@@ -582,7 +582,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7777/api/status/happy
 
 ### Put it behind a reverse proxy
 
-dcrdata can serve HTTPS itself (`apiproto`), but the README recommends a reverse proxy such as nginx, and `cmd/dcrdata/sample-nginx.conf` is a starting point. Forward websocket upgrades for `/ps` and `/insight/socket.io/`. Set `userealip=true` only when the proxy sets `X-Forwarded-For` or `X-Real-IP` itself: without it, the Insight rate limiter trusts those headers from any client, which lets a client choose the IP it is limited by. Exposing the instance publicly also exposes `POST /insight/api/tx/send` and the pubsub `sendtx` request, which broadcast transactions through your `dcrd` like any peer relay would.
+dcrdata can serve HTTPS itself (`apiproto`), but the README recommends a reverse proxy such as nginx, and `cmd/dcrdata/sample-nginx.conf` is a starting point. Forward websocket upgrades for `/ps` and `/insight/socket.io/`. Enable `userealip=true` only behind a trusted proxy that overwrites `X-Forwarded-For` or `X-Real-IP` (it runs `middleware.RealIP` on all routers to rewrite `RemoteAddr`). Even with `userealip=false`, the Insight rate limiter still checks `X-Forwarded-For` and `X-Real-IP` before `RemoteAddr`, so exposing dcrdata directly without a proxy that strips or overwrites those headers lets any client spoof its rate-limit IP. Exposing the instance publicly also exposes `POST /insight/api/tx/send` and the pubsub `sendtx` request, which broadcast transactions through your `dcrd` like any peer relay would.
 
 ### Docker
 

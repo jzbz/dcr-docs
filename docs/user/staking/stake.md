@@ -43,7 +43,7 @@ A VSP only gets the right to vote your tickets; it can never spend your DCR or t
 
 === "Decrediton"
 
-    1. On **Staking** > **Purchase Tickets**, choose the **Account** to pay from. The default account is shown as **Primary Account**.
+    1. On **Staking** > **Purchase Tickets**, choose the **Account** to pay from. The default account appears as `default` in this dropdown (shown as **Primary Account** in the sidebar and on **Accounts**).
     2. Enter the number of tickets in **Amount**.
     3. Check the line that appears: **VSP Fee: … %**, then **Total** (tickets times price) and **Remaining** (what stays spendable in that account, out of which the fees, well under 1 DCR per ticket, are paid). If you ask for more than the account can pay, **Not enough funds** appears instead.
     4. Click **Purchase**. In **Ticket Purchase Confirmation**, enter your **Private Passphrase** and click **Continue**.
@@ -85,10 +85,10 @@ Once mixing is set up, both wallets buy tickets from the mixed account and also 
 
 === "Decrediton"
 
-    - With privacy set up, the **Account** list offers only the **Mixed Account**, and the form says **You are purchasing mixed tickets**.
-    - Only mixed DCR can buy tickets: run the mixer (**Privacy and Security** > **Privacy** > **Start Mixer**) until enough has moved from the **Unmixed Account** to the **Mixed Account**.
+    - With privacy set up, the **Account** list offers only your mixed account (`mixed` by default), and the form says **You are purchasing mixed tickets**.
+    - Only mixed DCR can buy tickets: run the mixer (**Privacy and Security** > **Privacy** > **Start Mixer**) until enough has moved from your unmixed account (`unmixed` by default) to your mixed account.
     - **Purchase** is disabled while the mixer (or the automatic buyer) is running; hovering over it shows "Privacy Mixer or Autobuyer running, please shut them off before purchasing a ticket." Click **Stop Mixer**, buy your tickets, then start the mixer again.
-    - The automatic buyer will not start while the mixer runs either. While the buyer runs, it also mixes the **Unmixed Account**, doing the mixer's job.
+    - The automatic buyer will not start while the mixer runs either. While the buyer runs, it also mixes your unmixed account, doing the mixer's job.
 
 === "Bison Wallet"
 
@@ -96,7 +96,7 @@ Once mixing is set up, both wallets buy tickets from the mixed account and also 
 
 ## Step 5: Set your vote preferences
 
-Your tickets vote on consensus rule changes (agendas) and treasury spends according to choices kept in your wallet. The wallet sends them to the VSP with the fee and again whenever you change them, so you can set them before or after buying. An agenda you never set is voted as abstain.
+Your tickets vote on consensus rule changes (agendas) and treasury spends according to choices kept in your wallet. When the wallet pays a VSP fee, it sends your wallet-wide consensus agenda choices automatically, but not wallet-wide treasury spend or Politeia key policies — re-apply or update treasury preferences after buying new tickets so the wallet pushes them to the VSP. An agenda you never set is voted as abstain.
 
 - **Decrediton**: **Governance** > **Consensus Changes** and **Governance** > **Treasury Spending**.
 - **Bison Wallet**: **Set Votes** in the **Staking** panel, with sections **Agendas**, **Treasury Spends** and **Treasury Keys**.

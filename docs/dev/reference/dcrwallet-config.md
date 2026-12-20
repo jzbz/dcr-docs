@@ -290,7 +290,7 @@ With mixing on, the buyer instead starts `ticketbuyer.limit` separate one-ticket
 |---|---|---|
 | `vsp.url` | none | Base URL of the VSP that new tickets are registered with, for example `https://<VSP_HOST>`. One VSP at a time. |
 | `vsp.pubkey` | none | The VSP's base64 public key, shown in its website footer and in the `pubkey` field of `/api/v3/vspinfo`. Every VSP response is checked against it. |
-| `vsp.sync` | off | At startup, ask the VSP about every unspent, unexpired ticket whose fee is not yet recorded as confirmed, and resume handling the ones it manages. Needs the wallet unlocked at startup. |
+| `vsp.sync` | off | At startup, ask the VSP about every unspent, unexpired ticket that already has an unconfirmed VSP record in `wallet.db`, and resume handling the ones it manages (skips unmanaged tickets with no local VSP record, such as after a seed restore — use `processunmanagedticket` for those). Needs the wallet unlocked at startup. |
 | `vsp.maxfee` | `0.2 DCR` | Highest VSP fee the wallet pays for one ticket. Must be greater than 0. |
 
 Rules and effects:
@@ -310,7 +310,7 @@ How the fee exchange works on the server side is described in [vspd API](../api/
 | `mixedaccount` | none | `<ACCOUNT>/<BRANCH>` that receives mixed outputs and voting rewards. `<BRANCH>` is `0` (external) or `1` (internal). |
 | `ticketsplitaccount` | the `mixedaccount` account | Account for the fresh addresses of mixed ticket split transactions. |
 | `changeaccount` | none | Account that receives unmixed change when mixing or buying tickets. Required when mixing. |
-| `mixchange` | off | Mix outputs of `changeaccount` into `mixedaccount` at each new block. Does nothing without `mixing`. |
+| `mixchange` | off | Mix outputs of `changeaccount` into `mixedaccount` at each new block. Performs no mixing without `mixing`, though `mixedaccount` and `changeaccount` are still required to exist at startup whenever `mixchange` is set. |
 | `mixsplitlimit` | `10` | Most mixes running at once for each mixed output size. |
 
 Which options each feature needs:

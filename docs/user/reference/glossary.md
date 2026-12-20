@@ -124,7 +124,7 @@ Change
     See [How a Decred wallet works](../wallets/how-wallets-work.md)
 
 Coinbase
-:   The first transaction of a block's regular tree. It creates the miner's share of the subsidy and collects the block's fees. The miner's share is scaled by the number of votes in the block: five votes pay it in full, three pay three fifths. If the next block disapproves the block, the coinbase is undone and the miner is not paid.
+:   The first transaction of a block's regular tree. It creates the miner's share of the subsidy and collects the block's fees. Both the miner's subsidy share and the block's transaction fees are scaled by the number of votes in the block: five votes pay them in full, three pay three fifths. If the next block disapproves the block, the coinbase is undone and the miner is not paid.
 
     See [Miners, voters and the life of a block](../start/life-of-a-block.md) · whitepaper: [the coinbase transaction](../../whitepaper/11-subsidy.md#sec:subsidy-coinbase)
 
@@ -202,7 +202,7 @@ Expired ticket
     See [How staking works](../staking/index.md) · whitepaper: [ticket states](../../whitepaper/08-staking.md#sec:staking-states)
 
 Expiry
-:   An optional block height written into a transaction after which it can no longer be mined. A transaction that misses its expiry becomes permanently invalid instead of waiting forever, and its coins can be spent again. Not to be confused with an [expired ticket](#e).
+:   An optional block height written into a transaction at or after which it can no longer be mined. A transaction that reaches its expiry becomes permanently invalid instead of waiting forever, and its coins can be spent again. Not to be confused with an [expired ticket](#e).
 
     Whitepaper: [expiry](../../whitepaper/07-transactions.md#sec:transactions-expiry)
 
@@ -294,7 +294,7 @@ Mempool
     Whitepaper: [pools and transaction classes](../../whitepaper/17-policy.md#sec:policy-pools)
 
 Miner
-:   A participant who runs proof-of-work hardware to build blocks. Since block 794,368 (2023) the miner of a block receives 1% of its subsidy, scaled by the number of votes, plus the block's transaction fees. Miners can join a mining pool to share rewards.
+:   A participant who runs proof-of-work hardware to build blocks. Since block 794,368 (2023) the miner of a block receives 1% of its subsidy plus the block's transaction fees, both scaled by the number of votes in the block. Miners can join a mining pool to share rewards.
 
     See [Mining Decred](../run/mining.md) · whitepaper: [proof of work and difficulty](../../whitepaper/09-difficulty.md#ch:difficulty)
 
@@ -389,7 +389,7 @@ Reorganization (reorg)
     Whitepaper: [reorganization](../../whitepaper/10-blocks.md#sec:blocks-reorg)
 
 Revocation
-:   The transaction that ends a missed or expired ticket and returns its ticket price, without a reward, to the commitment address. Since block 657,280 (2022, [DCP-0009](https://github.com/decred/dcps/blob/master/dcp-0009/dcp-0009.mediawiki)) every block must include the revocations for tickets that become missed or expired in it, so revocation is automatic and pays no fee. Wallets show the ticket as **Revoked**.
+:   The transaction that ends a missed or expired ticket and returns its ticket price, without a reward, to the commitment address. Since block 657,280 (2022, [DCP-0009](https://github.com/decred/dcps/blob/master/dcp-0009/dcp-0009.mediawiki)) every block must include the revocations for tickets that become missed or expired in it, so revocation is automatic and pays no fee. Ticket lists show these tickets as **missed** or **expired** (Decrediton labels the revocation transaction itself **Revoked** in transaction history and counts revoked tickets in the staking summary).
 
     See [How staking works](../staking/index.md) · whitepaper: [revocation transactions](../../whitepaper/08-staking.md#sec:staking-revocation)
 
@@ -469,7 +469,7 @@ Testnet
     See [Networks](../../dev/environment/index.md)
 
 Ticket
-:   A transaction that locks DCR at the current ticket price in exchange for one future vote. When the ticket votes, the ticket price comes back with a reward; if it is missed or expires, the price comes back without one. A ticket cannot be cancelled once mined. Its lifecycle states, as wallets show them, are unmined, immature, live, voted, missed, expired and revoked.
+:   A transaction that locks DCR at the current ticket price in exchange for one future vote. When the ticket votes, the ticket price comes back with a reward; if it is missed or expires, the price comes back without one. A ticket cannot be cancelled once mined. Wallets show individual tickets in the unmined, immature, live, voted, missed or expired states (with **Revoked** shown on the revocation transaction and summary count rather than as a separate ticket status since automatic revocations).
 
     See [How staking works](../staking/index.md) · whitepaper: [ticket purchase transactions](../../whitepaper/08-staking.md#sec:staking-ticket)
 

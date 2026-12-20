@@ -147,7 +147,7 @@ A bond is not a fee: it comes back to you, though it keeps your funds locked for
 
 ## Fidelity bonds, tiers and reputation
 
-To stop people from flooding the book with fake orders or backing out of swaps, without ever holding user funds, DCRDEX uses **fidelity bonds**. A fidelity bond is an amount of coins sent to a time-locked output that **only your own key can spend, and only after its lock time**, so the server cannot take it. On Decred the bond is the standard pay-to-pubkey-hash script with a lock-time check in front of it.
+To stop people from flooding the book with fake orders or backing out of swaps, without ever holding user funds, DCRDEX uses **fidelity bonds**. A fidelity bond is an amount of coins sent to a time-locked output that **only your own key can spend, and only after its lock time**, so the server cannot take it. On Decred the bond is a pay-to-script-hash output whose redeem script is the standard pay-to-pubkey-hash script with a lock-time check (`OP_CHECKLOCKTIMEVERIFY`) in front of it, paired with an `OP_RETURN` account commitment output.
 
 How bonds work on mainnet (constants from the DCRDEX 1.0.6 code):
 

@@ -55,7 +55,7 @@ From launch, 10% of every block subsidy also went to the development organizatio
 
 ### Tickets start voting
 
-Tickets could be bought from block 512. From block 4,096, mined on 21 February 2016, every block has had to carry the votes of at least three of the five tickets chosen for it, and those votes decide whether the previous block's regular transactions stand. That rule has applied to every block since. [Miners, voters and the life of a block](../start/life-of-a-block.md) explains how it works.
+Tickets could be bought from block 257 (once the block-one outputs matured) and began entering the live ticket pool after block 512. From block 4,096, mined on 21 February 2016, every block has had to carry the votes of at least three of the five tickets chosen for it, and those votes decide whether the previous block's regular transactions stand. That rule has applied to every block since. [Miners, voters and the life of a block](../start/life-of-a-block.md) explains how it works.
 
 Early users ran the command-line tools or Paymetheus, a Windows wallet. Decrediton, the cross-platform desktop wallet, appeared on 26 December 2016 as an early demo for Linux and macOS.
 

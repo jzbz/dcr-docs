@@ -331,7 +331,8 @@ These are still accepted in 2.1.7 but print a warning at startup, and will be re
 
 | Version | Change |
 |---|---|
-| 1.1.0 | Added `rejectnonstd`, `rpcmaxconcurrentreqs` and `whitelist`. |
+| 1.0.7 | Added `rejectnonstd` and `whitelist`. |
+| 1.1.0 | Extended `profile` to accept an interface as well as a port. |
 | 1.1.2 | Added `nofilelogging`. |
 | 1.2.0 | Added `acceptnonstd` (replacing `relaynonstd`). |
 | 1.4.0 | Added `altdnsnames`, `maxsameip` and `regnet`. |

@@ -125,7 +125,7 @@ sighash = BLAKE256( le32(hashType) || BLAKE256(prefixPart) || BLAKE256(witnessPa
 ```
 
 - `prefixPart` is the prefix serialization, trimmed according to the hash type. For `SIGHASH_ALL` without `ANYONECANPAY` it is exactly the txid preimage, so the prefix digest equals the txid. (`txscript.CalcSignatureHash` has a `cachedPrefix` parameter for this, but dcrd 2.1.7 ignores it because `optimizeSigVerification` is false.)
-- `witnessPart` holds only the subscript, at the position of the input being signed, and an empty script for every other input.
+- `witnessPart` holds only the subscript, at the position of the input being signed, and an empty script for every other input — or only the single signed input when `ANYONECANPAY` is set.
 - It commits to the outpoint tree bytes, output script versions and the expiry.
 - **It does not commit to the amounts being spent.** Unlike BIP 143 and BIP 341, nothing signed covers `ValueIn`. An offline or hardware signer that must show a correct fee has to verify input amounts against the previous transactions.
 - `SIGHASH_SINGLE` with no matching output does not sign the constant 1 as Bitcoin does: `OP_CHECKSIG` pushes false and `OP_CHECKMULTISIG` fails the script.
@@ -145,7 +145,7 @@ A P2PKH or P2SH address is Base58Check of a **two-byte network prefix** and a 20
 
 No Decred address uses Bech32. Prefer P2PKH-ECDSA for payments: only it and P2SH work with the staking system. A WIF string carries a signature-type byte, no "compressed" flag, and a single-BLAKE-256 checksum, so it is not Base58Check.
 
-**Hierarchical deterministic (HD) keys** follow BIP 32 with Decred version bytes, BLAKE-256-based fingerprints and checksums, and one quirk dcrwallet-compatible wallets must copy: a derived private key with leading zero bytes is stripped before deriving its hardened children. The path is `m/44'/42'/account'/branch/index` (test networks use coin type 1). Older wallets used the legacy coin type 20, so a restore should scan both. **Seeds** in dcrwallet and Decrediton are 32 bytes shown as 33 words from the PGP word list or 64 hex characters, not BIP 39 mnemonics.
+**Hierarchical deterministic (HD) keys** follow BIP 32 with Decred version bytes, BLAKE-256-based fingerprints and checksums, and one quirk dcrwallet-compatible wallets must copy: a derived private key with leading zero bytes is stripped and copied left-justified into the 32-byte key slot of the 37-byte hardened-derivation HMAC input (leaving trailing zero padding instead of leading zero padding) before deriving its hardened children. The path is `m/44'/42'/account'/branch/index` (test networks use coin type 1). Older wallets used the legacy coin type 20, so a restore should scan both. **Seeds** in dcrwallet and Decrediton are 32 bytes shown as 33 words from the PGP word list or 64 hex characters, not BIP 39 mnemonics.
 
 The rules are in the whitepaper's [network prefixes](../../whitepaper/05-addresses.md#sec:addresses-prefixes), [WIF](../../whitepaper/05-addresses.md#sec:addresses-wif) and [hierarchical deterministic keys](../../whitepaper/05-addresses.md#sec:addresses-hd); [Keys, addresses and seeds](../protocol/keys-and-addresses.md) is the builder's guide.
 

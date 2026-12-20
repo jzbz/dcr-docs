@@ -210,10 +210,10 @@ For testnet use port 19111, for simnet 19558. A `FailedPrecondition` error with 
 
 ### Data conventions
 
-- **Amounts** are `int64` atoms (1 DCR = 100,000,000 atoms), except `SweepAccountRequest.fee_per_kb`, which is a `double` in DCR.
+- **Amounts** are `int64` atoms (1 DCR = 100,000,000 atoms), except `ConstructTransactionRequest.fee_per_kb` (`int32` atoms per kB) and `SweepAccountRequest.fee_per_kb` (`double` in DCR).
 - **Hashes** (`bytes` fields such as `transaction_hash` and `block_hash`) are the 32 raw bytes in the order Go's `chainhash.Hash` stores them, which is the reverse of the hex shown by block explorers and `dcrctl`. Reverse the bytes before hex-encoding them for display.
 - **Transactions and blocks** are their wire serialization in `bytes` fields.
-- **Passphrases** are `bytes`. The server zeroes its copy after use.
+- **Passphrases** are `bytes`. Most handlers zero their copy of the private passphrase after use, though several (including `PurchaseTickets`, `SignMessage`, `SignMessages`, `SignHashes`, `UnlockAccount`, `ImportScript`, and `SetAccountPassphrase`'s `new_account_passphrase`) do not in 2.1.7.
 - **Addresses** are strings and must belong to the wallet's network; a wrong-network address returns `InvalidArgument`.
 - **Accounts** are numbers. The imported-key account is 2147483647.
 
@@ -433,7 +433,8 @@ Sent transactions cannot be reversed. On mainnet, test the whole construct, sign
 | `expiry` | Expiry height for the unmined transactions; 0 for none, otherwise above the next block's height |
 | `tx_fee`, `ticket_fee` | Not used in 2.1.7 (a negative `tx_fee` is still rejected) |
 | `dont_sign_tx` | Return unsigned tickets instead of publishing them |
-| `enable_mixing`, `mixed_account`, `mixed_account_branch`, `mixed_split_account`, `change_account` | Buy with mixed funds. The branch must be 0 or 1; all three accounts must exist |
+| `change_account` | Account that receives split-transaction change and VSP fee change (always used, even when `enable_mixing` is false; set it explicitly when buying from a non-default account) |
+| `enable_mixing`, `mixed_account`, `mixed_account_branch`, `mixed_split_account` | Buy with mixed funds. The branch must be 0 or 1; `mixed_account`, `mixed_split_account` and `change_account` must exist |
 | `vsp_host`, `vsp_pubkey` | The VSP's URL and public key; the VSP fee is limited by the wallet's `vsp.maxfee` (default 0.2 DCR) |
 | `use_voting_account`, `voting_account` | Derive voting addresses from `voting_account`. Without `use_voting_account`, the wallet uses the mixed account when mixing, otherwise `account` |
 
@@ -499,7 +500,7 @@ How `RunTicketBuyer` sizes purchases, from the `ticketbuyer` package:
 - With `balance_to_maintain` set, it buys as many tickets as the account's spendable balance above that amount pays for. With 0, it tries to buy up to 20 per block (the consensus maximum of new tickets per block) for as long as funds last.
 - `limit` caps tickets per block. With mixing, the buyer instead starts `limit` separate one-ticket purchases per block, so **with mixing and `limit` 0 it buys no tickets** (it still mixes change). Set `limit` to at least 1 when `enable_mixing` is set; Decrediton always sends 1.
 - Mixed purchases spend coins with at least 2 confirmations, others at least 1.
-- With mixing, the account checks match `PurchaseTickets`; VSP fees and change go to `account`.
+- With mixing, the account checks match `PurchaseTickets`. VSP fees and VSP fee change use `account`, while split-transaction change uses `change_account` (even when `enable_mixing` is false).
 
 !!! warning "The ticket buyer spends without asking"
     With `balance_to_maintain` at 0, `RunTicketBuyer` can lock the whole spendable balance of `account` in tickets. Tickets cannot be cancelled. Set a balance to maintain, and lock the wallet when the stream ends: it stays unlocked (see [Passphrases and unlocking](#passphrases-and-unlocking)).
@@ -541,7 +542,7 @@ Behavior in the 2.1.7 server code that differs from what the field names suggest
 - **Ignored fields.** `PurchaseTicketsRequest.tx_fee` and `ticket_fee`, `GetTransactionsRequest.minimum_recent_transactions`, the `include_immature_coinbases` fields of `UnspentOutputs` and `FundTransaction`, and `ImportScriptRequest.passphrase` have no effect.
 - **Negative starting heights.** The comment in `api.proto` says a negative `starting_block_height` in `GetTransactionsRequest` selects the last N blocks. The code instead starts at the unmined transactions and walks back from the tip, as described under [Transactions](#transactions).
 - **`DecodeRawTransaction` commitment amounts.** `commitment_amount` stays 0 for a ticket's commitment outputs: the handler keeps the amount only when decoding it fails. Read the committed amount from the ticket with your own decoder.
-- **Unused messages.** `StartConsensusRpcRequest`, `DiscoverAddressesRequest`, `FetchMissingCFiltersRequest`, `SubscribeToBlockNotificationsRequest`, `FetchHeadersRequest` and their responses are defined in `api.proto` but used by no method.
+- **Unused messages.** `AccountBalance`, `StartConsensusRpcRequest`, `DiscoverAddressesRequest`, `FetchMissingCFiltersRequest`, `SubscribeToBlockNotificationsRequest`, `FetchHeadersRequest` and their responses are defined in `api.proto` but used by no method.
 
 ## Removed methods and fields
 

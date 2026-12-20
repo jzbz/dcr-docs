@@ -238,7 +238,7 @@ For other problems, see [Wallet troubleshooting](../wallets/troubleshooting.md).
 - Wallets come only from the official release page, and a hash check confirms the file matches the release manifest.
 - The seed is the wallet. It lives on paper and goes nowhere except an official wallet's restore screen.
 - The private passphrase or app password protects the wallet on one computer; the seed can replace it, but nothing can replace the seed.
-- Decred addresses start with `Ds`. A payment counts as received once it is confirmed, which in Decrediton means the next block's votes have approved the block that holds it.
+- Standard mainnet Decred addresses start with `Ds`. A payment counts as received once it is confirmed, which in Decrediton means the next block's votes have approved the block that holds it.
 - Sent payments are final, so you check the address before you confirm.
 
 ## Next steps

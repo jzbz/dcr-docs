@@ -142,7 +142,7 @@ Access: **public** needs nothing; **user** needs a session; **admin** needs an a
 |---|---|---|---|
 | `/policy` | public | `{}` → `lengthmax`, `votechangesmax`, `allowedits`, `editperiod`, page sizes | |
 | `/new` | user | `state`, `token`, `parentid`, `comment`, `publickey`, `signature`, optional `extradata`, `extradatahint` → `comment` | Signature over `state+token+parentid+comment+extradata+extradatahint`. `parentid` 0 starts a thread |
-| `/edit` | user | as `new` plus `userid`, `commentid` → `comment` | Only if `allowedits` is true (default false), within `editperiod` seconds of posting (default 300) |
+| `/edit` | user | as `new` plus `userid`, `commentid` → `comment` | Signature over `state+token+parentid+commentid+comment+extradata+extradatahint`. Only if `allowedits` is true (default false), within `editperiod` seconds of posting (default 300) |
 | `/vote` | user | `state`, `token`, `commentid`, `vote` (`1` up, `-1` down), `publickey`, `signature` → counts, `receipt` | Signature over `state+token+commentid+vote` |
 | `/del` | admin | `state`, `token`, `commentid`, `reason`, `publickey`, `signature` → `comment` | Content deleted for good; the comment stays as `deleted` with the reason |
 | `/count` | public | `tokens` (up to 10) → `counts` | |
@@ -187,7 +187,7 @@ A record is a set of files plus metadata streams, under a token, with a version 
 
 Each file carries `name`, `mime`, `digest` (hex SHA-256 of the decoded content) and `payload` (base64). Metadata streams carry a `pluginid`, a `streamid` and a JSON `payload`: `usermd` stream 1 holds the author's `userid`, `publickey` and `signature` over the files' Merkle root, and `usermd` stream 2 holds the signed status changes, as consecutive JSON objects.
 
-The `censorshiprecord` holds the `token`, the `merkle` root of the files' digests (in file order, with dcrtime's Merkle tree), and the server's `signature` over the string `merkle + token`.
+The `censorshiprecord` holds the `token`, the `merkle` root of the files' digests (sorted lexicographically, with dcrtime's Merkle tree), and the server's `signature` over the string `merkle + token`.
 
 ### Record states and statuses
 
@@ -231,7 +231,7 @@ The `censorshiprecord` holds the `token`, the `merkle` root of the files' digest
 | 6 | `rejected` | Ended; one of them not met, or the submission lost its runoff |
 | 7 | `ineligible` | Censored or abandoned; cannot be voted on |
 
-The inventory reply keys are these names. `unauthorized` and `authorized` are sorted newest first, `started` by start height and the ended statuses by end height, all descending.
+The inventory reply keys are these names. `unauthorized`, `authorized` and `ineligible` are sorted by status-change timestamp (newest first), while `started` and the ended statuses (`finished`, `approved`, `rejected`) are sorted by `endblockheight`, all descending.
 
 ### Vote parameters
 
@@ -413,13 +413,7 @@ Cast votes verified!
 
 A record bundle ends with `Censorship record verified!`, `Author signature verified!` and, if the status ever changed, `Status change signatures verified!`. A comments or votes timestamps file ends with `All timestamps verified!` or `Cast vote timestamps verified!` and lists the comments or tickets not anchored yet. A proposal timestamps file prints `Record timestamps verified!` followed by a line pointing to the anchoring transaction, or fails with `data not anchored yet` until the record is anchored.
 
-For a censored proposal, whose files the server deleted, the author verifies their own copies against the censorship record:
-
-```bash
-politeiaverify -k <SERVER_KEY> -t <TOKEN> -s <SIGNATURE> index.md proposalmetadata.json
-```
-
-`<SERVER_KEY>` is the server's public key, and `<TOKEN>` and `<SIGNATURE>` come from the censorship record returned at submission. List every file of that version, in the same order as the record's `files` array at submission: the tool computes the Merkle root over the files in command-line order, so a different order gives a different root and the check fails.
+For a censored proposal, whose files the server deleted, the CLI flag form `politeiaverify -k <SERVER_KEY> -t <TOKEN> -s <SIGNATURE> index.md proposalmetadata.json` is broken in `politeia` v1.5.0: the tool builds a record without metadata and passes it to `client.RecordVerify`, which always fails with `user metadata not found`. To verify a censored record's censorship receipt against your own copies of the files, call `client.CensorshipRecordVerify` in Go (or compute the sorted SHA-256 Merkle root with `github.com/decred/dcrtime/merkle` — file order does not matter because `merkle.Tree` sorts the digests — and verify the server's Ed25519 signature over `merkle + token`).
 
 !!! warning "politeiaverify trusts the key inside the bundle"
     A bundle carries its own `serverpublickey`, and `politeiaverify` checks the signatures against that key. Anyone can forge a bundle that verifies against a key they made up. Compare the key with the `pubkey` from `GET /api/` and with bundles that others downloaded earlier before you treat a result as evidence.

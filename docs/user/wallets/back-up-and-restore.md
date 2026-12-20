@@ -25,7 +25,7 @@ For each app, one written secret restores almost everything:
 | **Seed**: 33 words, or the same seed as 64 hexadecimal characters | Decrediton, `dcrwallet` | Every key, account, address, coin and ticket of the wallet |
 | **App seed**: 15 words (older versions: 128 hexadecimal characters) | Bison Wallet | The built-in wallets for every asset, including DCR, and most DCRDEX accounts |
 | **Exported account file** (`.json`) | Bison Wallet, once you trade | A DCRDEX account and its fidelity bonds, including older accounts the app seed cannot restore |
-| **DEX Account Seed** | Decrediton's **DEX** tab | DCRDEX accounts and native wallets for other assets; not connected external wallets or accounts from older versions. Its DCR is in a Decrediton account, covered by the seed |
+| **DEX Account Seed** | Decrediton's DEX window (**Settings** > **View Application Seed**) | DCRDEX accounts and native wallets for other assets; not connected external wallets or accounts from older versions. Its DCR is in a Decrediton account, covered by the seed. (In Decrediton 2.1.7, the initial **Confirm DEX Account Seed** screen corrupts or blanks the 15-word mnemonic; read it from **Settings** > **View Application Seed** inside **Launch DEX Window** instead.) |
 | **Channel backup file** (static channel backup, SCB) | Lightning in Decrediton or `dcrlnd` | The funds in open channels, together with the seed |
 | **Device recovery phrase** | Trezor or Ledger | Everything on the device; see [Use a hardware wallet](hardware-wallets.md) |
 
@@ -123,10 +123,13 @@ Both gap limits are wallet defaults, not network rules: unused addresses and acc
 
 === "Bison Wallet"
 
-    1. On the Wallets page, select Decred and click **Settings**. In the form that opens, raise **Address Gap Limit** and click **Submit**. The running wallet keeps its old limit; the new one is used when the wallet is next created.
-    2. Under **Other Actions**, click **Recover**. Bison Wallet moves the Decred wallet's data to a backup folder and rebuilds the wallet from your app seed with the new gap limit. It refuses while you have active orders, and the wallet is unusable until it has synced again.
+    In Bison Wallet 1.0.6, the built-in Decred wallet offers only **Rescan** under **Other Actions** (not **Recover**), and **Rescan** scans from the wallet's birthday without re-running address discovery at a higher gap limit. Raising **Address Gap Limit** under **Settings** does not trigger discovery on an already-created wallet.
 
-    **Rescan**, under the same **Other Actions**, only rescans with the gap limit the wallet already uses.
+    To discover addresses with a larger gap limit once you have no active orders or swaps:
+
+    1. Export any DCRDEX accounts you need from **Settings**, then quit Bison Wallet and move its data directory aside (see [Bison Wallet](bison-wallet.md)).
+    2. Start Bison Wallet, restore from your app seed as above, and uncheck **Decred** in **Quick Configuration** before clicking **Submit**.
+    3. On the **Wallet** page, select **Decred**, click **Create a Decred Wallet**, click **show additional settings**, raise **Address Gap Limit**, and click **Create!**.
 
 === "Command line"
 

@@ -83,7 +83,7 @@ Manual buying suits occasional purchases.
     promptsecret | dcrctl --wallet walletpassphrase - 0
     ```
 
-2. Check that no price change is imminent. The price changes at every block height that is a multiple of 144 (about every 12 hours), and a ticket must be mined in the window it was priced in. If `blockheight` from `dcrctl --wallet getstakeinfo` is a block or two below the next multiple of 144, wait for the new price.
+2. Check that no price change is imminent. The price changes at every block height that is a multiple of 144 (about every 12 hours), and a ticket must pay at least the price of the window it is mined in. If `blockheight` from `dcrctl --wallet getstakeinfo` is a block or two below the next multiple of 144, wait for the new price (or pass an `expiry` block height to `purchaseticket`).
 3. Buy:
 
     ```bash
@@ -111,7 +111,7 @@ Manual buying suits occasional purchases.
 
 5. After `Successfully processed`, lock the wallet with `dcrctl --wallet walletlock`, or leave it unlocked and running for an hour or more so it can record the VSP's final confirmation.
 
-`Rescheduling status check` warnings while the wallet is locked are harmless: the next start with `vsp.sync=1` and `--promptpass` records the final status. A ticket not mined before the price changes can never be mined; the wallet drops it (`Removing old unmined ticket purchase`) and the DCR stays in your wallet.
+`Rescheduling status check` warnings while the wallet is locked are harmless: the next start with `vsp.sync=1` and `--promptpass` records the final status. If the price rises before a waiting ticket is mined (or the ticket reaches an `expiry` height), nodes drop it and it can never be mined; your wallet removes it (`Removing old unmined ticket purchase`) and the DCR stays spendable. If the price falls instead, a manual `purchaseticket` with no `expiry` remains valid in network memory pools and can still be mined at the old higher price — even though `dcrwallet` drops it locally and clears its VSP record (if it is mined, relink it with `processunmanagedticket`).
 
 ## 3. Run the ticket buyer
 
@@ -185,14 +185,14 @@ You do not need to install the separate `csppsolver` program. Without it, `dcrwa
 | Command | What it shows |
 |---|---|
 | `dcrctl --wallet getstakeinfo` | Counts: `ownmempooltix` (unmined), `immature`, `live`, `voted`, `missed`, `expired`, and `totalsubsidy`, the DCR earned from votes. A light wallet has no `live`, `missed` or `expired` counts and counts mature tickets as `unspent`. |
-| `dcrctl --wallet gettickets true` | The hashes of your live tickets; `true` adds immature ones. |
+| `dcrctl --wallet gettickets true` | The hashes of your live tickets; `true` adds immature ones. In light (SPV) mode, `gettickets` cannot query the live pool and only lists immature tickets when given `true`; use `ticketinfo` instead. |
 | `dcrctl --wallet ticketinfo` | One entry per ticket with `status`, `blockheight`, the `vote` or `revocation` that spent it, its vote `choices` and `vsphost`. |
 
 In `ticketinfo`, an unmined ticket shows as `immature` with `blockheight` -1, and every ticket bought through a VSP should list it in `vsphost`. To follow a ticket on the block explorer, see [Use the block explorer](../wallets/block-explorer.md).
 
 ## Set vote choices
 
-Your tickets vote on consensus rule changes (agendas) and treasury spends (TSPENDs) with the choices stored in your wallet. The wallet sends them to the VSP with each fee payment and pushes later changes for all your unspent tickets, which needs it running and unlocked, so set your choices before buying when you can.
+Your tickets vote on consensus rule changes (agendas) and treasury spends (TSPENDs) with the choices stored in your wallet. When paying a VSP fee, `dcrwallet` 2.1.7 sends wallet-wide consensus agenda choices automatically, but not wallet-wide treasury spend or Politeia key policies; set agenda choices before buying when you can, and run `settspendpolicy` or `settreasurypolicy` (while the wallet is running and unlocked) after buying new tickets to push treasury choices to the VSP for your unspent tickets.
 
 ```bash
 dcrctl --wallet getvotechoices

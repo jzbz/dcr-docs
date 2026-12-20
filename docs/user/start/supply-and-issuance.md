@@ -97,7 +97,7 @@ The split has changed twice, each time through a [consensus rule vote](../govern
 
 | Blocks | Dates | PoW | Votes (each of five) | Treasury | Set by |
 |---|---|---|---|---|---|
-| 1 to 657,279 | 2016 to May 2022 | 60% | 30% (6%) | 10% | Original rules |
+| 2 to 657,279 | 2016 to May 2022 | 60% | 30% (6%) | 10% | Original rules |
 | 657,280 to 794,367 | May 2022 to August 2023 | 10% | 80% (16%) | 10% | DCP-0010, agenda `changesubsidysplit` |
 | 794,368 onward | August 2023 onward | 1% | 89% (17.8%) | 10% | DCP-0012, agenda `changesubsidysplitr2` |
 
@@ -119,7 +119,7 @@ The subsidy is an upper limit on what a block may create, not an amount that is 
 
 For example, in the worked example above a block with only four votes pays the miner 0.03999941 DCR, four votes 3.55994820 DCR in total, and the treasury 0.49999272 DCR. The remaining 0.89998692 DCR is never created.
 
-Example (November 2026): at block 1,133,575 the dcrdata explorer reported a supply of about 17,696,782 DCR. The ceiling for that height, with every block fully voted and claimed, is about 17,912,741 DCR. Missed votes and disapproved blocks had kept the supply about 216,000 DCR, or 1.2%, below the maximum. (This supply figure counts the subsidy each block claims in its coinbase and votes. A miner that pays itself less than its entitlement is not reflected, so the figure can slightly overstate the coins that exist.)
+Example (November 2026): at block 1,133,575 the dcrdata explorer reported a supply of about 17,696,782 DCR. The ceiling for that height, with every block fully voted and claimed, is about 17,912,741 DCR. Missed votes and disapproved blocks had kept the supply about 216,000 DCR, or 1.2%, below the maximum. (This supply figure counts the subsidy each block claims in its coinbase, treasurybase and votes. A miner that pays itself less than its entitlement is not reflected, so the figure can slightly overstate the coins that exist.)
 
 ## When issuance ends
 

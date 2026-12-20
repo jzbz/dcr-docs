@@ -131,7 +131,7 @@ A full node relays a mix message only after accepting it into its mixpool. This 
 
 | Limit | Value | Constant |
 | --- | --- | --- |
-| Peers in CT, SR, DC, CM and RS messages | 64 | `mixing.MaxPeers` |
+| Peers in CT, SR, FP, DC, CM and RS messages | 64 | `mixing.MaxPeers` |
 | Mixed outputs per peer / per session | 16 / 1,024 | `mixing.MaxMcount`, `mixing.MaxMtot` |
 | CoinJoin size | 100,000 bytes | `mixing.MaxMixTxSerializeSize` |
 

@@ -106,7 +106,7 @@ Every ticket moves through the same states, and your wallet shows them under the
 stateDiagram-v2
     [*] --> Unmined: you buy a ticket
     Unmined --> Immature: mined in a block
-    Unmined --> [*]: not mined before the price changes, coins stay in your wallet
+    Unmined --> [*]: price rises (or ticket expires) before mining; coins stay in your wallet
     Immature --> Live: after 256 blocks
     Live --> Voted: drawn, vote included
     Live --> Missed: drawn, vote not included
@@ -119,7 +119,7 @@ stateDiagram-v2
 
 ### Unmined
 
-Your wallet broadcasts the ticket purchase and it waits for a miner to include it in a block. At most 20 new tickets can enter each block. Wallets buy at exactly the current ticket price, so if the purchase has not been mined by the time the price changes, your wallet drops it and the coins become spendable again.
+Your wallet broadcasts the ticket purchase and it waits for a miner to include it in a block. At most 20 new tickets can enter each block. Wallets buy at the current ticket price, so if the price rises before mining (or an automatic-buyer ticket reaches its end-of-window expiry), nodes drop it and the coins stay spendable. If the price falls instead, a manual purchase (which sets no expiry by default) stays valid in network memory pools and can still be mined at the old higher price, even though `dcrwallet` drops it locally.
 
 ### Immature: 256 blocks, about 21 hours
 

@@ -155,7 +155,7 @@ Payments to addresses more than 20 past the last used one can be missed by a res
 
 - `error`, the default, fails with `generating next address violates the unused address gap limit policy`.
 - `ignore` keeps issuing new addresses, which a default restore, or another wallet on the same seed, may not see.
-- `wrap` goes back to the first address after the last used one. Decrediton always uses `wrap` for receiving addresses, and change from ordinary sends wraps too, but mixing and ticket purchases ignore the gap limit on the change branch, so a wallet that mixes or stakes may need a larger `gaplimit` when restored.
+- `wrap` goes back to the first address after the last used one. Decrediton always uses `wrap` for receiving addresses, and change from ordinary sends wraps too, but unmixed ticket purchases ignore the gap limit on the change branch, and mixing (including mixed ticket purchases) ignores it on both the change branch and the mixed account's configured branch (branch 0 in Decrediton), so a wallet that mixes or stakes may need a larger `gaplimit` when restored.
 
 [Integrate DCR into an exchange or service](../integrate/exchange.md) covers issuing a fresh address per deposit with `ignore` and finding those addresses again after a restore.
 

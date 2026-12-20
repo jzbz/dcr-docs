@@ -100,8 +100,8 @@ dcrinstall then:
 
 1. Stops if a newer dcrinstall exists and asks you to download it.
 2. Downloads the release manifests, checks their signatures with its built-in release key, and checks each archive's hash.
-3. Copies the programs, plus Bison Wallet (`bisonw`, `bwctl`), to `~/decred` (`%USERPROFILE%\decred` on Windows), and logs to `dcrinstall.log` in that folder.
-4. Writes mainnet config files for `dcrd`, `dcrwallet`, `dcrctl`, `dcrlnd` and `politeiavoter` with one RPC username (your system user name) and a random password.
+3. Copies the suite programs except `politeiaverify` (which stays in the extracted `decred-<OS>-<ARCH>-v2.1.7` subfolder), plus Bison Wallet (`bisonw`, `bwctl`), to `~/decred` (`%USERPROFILE%\decred` on Windows), and logs to `dcrinstall.log` in that folder.
+4. Writes mainnet config files for `dcrd`, `dcrwallet`, `dcrctl`, `dcrlnd`, `politeiavoter`, `bisonw` (`dexc.conf`) and `bwctl` (`dexcctl.conf`) with one RPC username (your system user name) and a random password.
 5. Runs `dcrwallet --create`. Follow [step 3](#3-create-a-wallet), then continue with step 2.
 
 Its closing messages include one saying that a Lightning wallet could not be created; ignore it unless you plan to use Lightning. To upgrade later, stop every program it installed (`dcrd`, `dcrwallet`, and also `dcrlnd`, `politeiavoter` or Bison Wallet if you run them) and run a newer dcrinstall; when its config files already exist, it replaces only the programs ([Upgrading and mandatory releases](../run/upgrades.md)).
@@ -404,7 +404,7 @@ No wallet exists for the network you started. Create one ([step 3](#3-create-a-w
 
 ### dcrinstall stops with `requires all or none of the configuration files`
 
-It found some config files but not others, for example a `dcrd.conf` from an earlier `dcrd` run. Move your existing config files aside and run it again, or use the release archive (Option B).
+It found some config files in a group but not others, for example a `dcrd.conf` from an earlier `dcrd` run or a `dexc.conf` without `dexcctl.conf`. Move your existing config files aside and run it again, or use the release archive (Option B).
 
 ## Next steps
 

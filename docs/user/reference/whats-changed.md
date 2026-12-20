@@ -130,7 +130,7 @@ A vote earns its share of the subsidy of the block it votes on. Guides, calculat
 
 Block and transaction IDs are still BLAKE-256 hashes. Only the proof-of-work hash changed.
 
-`dcrd` removed the `getblocktemplate` RPC in version 1.5.0 (2019). Mining software gets work with `getwork` or `notifywork` and submits blocks with `getwork` or `submitblock`. `dcrd` does not support CPU mining on mainnet. See [Mining Decred](../run/mining.md) and the whitepaper's [ASERT](../../whitepaper/09-difficulty.md#sec:difficulty-asert).
+`dcrd` removed the `getblocktemplate` RPC in version 1.5.0 (2019). Mining software gets work with `getwork` or `notifywork` and submits blocks with `getwork` or `submitblock`. `dcrd` disables the `generate` RPC on mainnet, and CPU mining via `--generate` or `setgenerate` is practical only on test networks. See [Mining Decred](../run/mining.md) and the whitepaper's [ASERT](../../whitepaper/09-difficulty.md#sec:difficulty-asert).
 
 ## Treasury
 
@@ -143,7 +143,7 @@ The rule for how much can be spent has changed twice. Each limit applies to a ro
 
 | Blocks | Policy | Spending limit per window |
 |---|---|---|
-| 552,448 to 657,279 | DCP-0006 | 150% of the average spent in the six previous windows, ignoring windows with no spending (16,000 DCR when none of them had any) |
+| 552,448 to 657,279 | DCP-0006 | 150% of the average spent in the six previous windows, ignoring windows with no spending (24,000 DCR — 150% of a 16,000 DCR bootstrap average — when none of them had any) |
 | 657,280 to 1,052,415 | `reverttreasurypolicy` ([DCP-0007](https://github.com/decred/dcps/blob/master/dcp-0007/dcp-0007.mediawiki)) | 150% of the treasury's income in the same window |
 | 1,052,416 onward (from February 2026) | `maxtreasuryspend` ([DCP-0013](https://github.com/decred/dcps/blob/master/dcp-0013/dcp-0013.mediawiki)) | 4% of the treasury balance (counting spends already made in the window), never less than about 10,781 DCR and never more than the balance |
 

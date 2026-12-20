@@ -26,7 +26,7 @@ Decrediton's **DEX** tab runs the same client code as Bison Wallet 1.0.6, so eve
 
 === "Decrediton"
 
-    Click **DEX** in the sidebar. The first visit walks you through **Enable DEX**, **Set DEX Passphrase**, the **DEX Account Seed**, **Create DEX Account** (or **Select an existing account**) and **Connect DCR Wallet**; later visits ask for the DEX passphrase. Then click **Launch DEX Window**; everything below happens in that window.
+    Click **DEX** in the sidebar. The first visit walks you through **Enable DEX**, **Set DEX Passphrase**, **Confirm DEX Account Seed**, **Create DEX Account** (or **Select an existing account**) and **Connect DCR Wallet**. Once initial setup finishes, later visits open straight to **Launch DEX Window**; click it and unlock inside that window with your DEX passphrase if prompted (Decrediton shows a login prompt on the **DEX** tab only if initial setup was interrupted). Everything below happens in that window.
 
     Decrediton trades DCR from the account you connected, and itself suggests "using a separate DEX wallet". Each Decrediton wallet keeps its own DEX accounts, and Trezor and Ledger wallets have no **DEX** tab.
 
@@ -130,7 +130,8 @@ Each match settles by an atomic swap: two contracts and two redemptions that you
 | **Newly Matched** | The server announced the match. | Maker sends its contract. |
 | **Maker Swap Sent** | The maker's contract is gathering the confirmations the server requires. | Taker, after those confirmations. |
 | **Taker Swap Sent** | The taker's contract is gathering confirmations. | Maker redeems. |
-| **Maker Redeemed** or **Redemption Sent** | The maker claimed its coins, revealing the secret. **Redemption Sent** is your own redemption. | Taker redeems. |
+| **Maker Redeemed** | The maker claimed its coins, revealing the secret (shown to the taker). | Taker redeems. |
+| **Redemption Sent** | Your own redemption has been broadcast and is waiting to confirm. | Taker redeems (if you are the maker); nobody (if you are the taker). |
 | **Redemption Confirmed** | Your redemption is mined. | Nobody. |
 
 Each trader has a fixed time to act on their turn, the **broadcast timeout**. The server sets it: 12 minutes in the server software's default configuration, 22 minutes on `dex.decred.org` when checked in November 2026. Settlement as a whole takes from a few minutes to a few hours.

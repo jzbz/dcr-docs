@@ -87,7 +87,7 @@ You land in the lower pane of window 0. Each window has the process in the upper
 | Window | Process | Role | Listens on (127.0.0.1) |
 |---|---|---|---|
 | 0 `dcrd1` | `dcrd` | Mining node; mines 32 blocks at start | peer 19555, RPC 19556 |
-| 1 `wallet1` | `dcrwallet` | Connected to `dcrd1`; ticket buyer (`ticketbuyer.limit=10`) and voter | JSON-RPC 19557, gRPC 19558 |
+| 1 `wallet1` | `dcrwallet` | Connected to `dcrd1`; ticket buyer (`ticketbuyer.limit=10`) and voter | JSON-RPC 19557 (gRPC 19558 is not started unless `wallet1/data/clients.pem` exists or `--issueclientcert` is passed) |
 | 2 `dcrd2` | `dcrd` | Permanently connected to `dcrd1` | peer 19565, RPC 19566 |
 | 3 `wallet2` | `dcrwallet` | Connected to `dcrd2`; voter only | JSON-RPC 19567 |
 
@@ -358,7 +358,7 @@ Several repositories ship tmux harnesses built on the same pieces. Each expects 
 | dcrd [`contrib/devtools/dcr_tmux_simnet_setup.sh`](https://github.com/decred/dcrd/blob/release-v2.1.7/contrib/devtools/dcr_tmux_simnet_setup.sh) | simnet | Two nodes and two wallets (step 1) | Folder `~/dcrdsimnetnodes`, deleted at each start |
 | vspd [`harness.sh`](https://github.com/decred/vspd/blob/release-v1.5.0/harness.sh) | **testnet** | `dcrd`, three voting wallets and `vspd` | Needs a synced testnet chain with its transaction index built, `rpc.cert` and `rpc.key` in `~/.dcrd` and `~/.dcrwallet`, and Go (it runs `vspadmin` with `go run`). Folder `/tmp/vspd-harness` (change with `-r`); asks before wiping it |
 | dcrpool [`harness.sh`](https://github.com/decred/dcrpool/blob/master/harness.sh) | simnet | A mining node and wallet, a voting node and wallet, `dcrpool`, and CPU mining clients | Needs `dcrpool` and its `miner` (from `cmd/miner`). Folder `/tmp/dcrpool-harness`, deleted at each start |
-| dcrdex [`dex/testing/dcr/harness.sh`](https://github.com/decred/dcrdex/blob/v1.0.6/dex/testing/dcr/harness.sh) | simnet | Nodes and wallets `alpha` and `beta`, trading wallets and a `vspd` | Needs `vspd`, `curl`, `jq`, and git and Go with network access (its `create-vspd.sh` clones vspd `release-v1.4.0` and builds it). Folder `~/dextest/dcr`, deleted at each start; stop with `./quit` in `harness-ctl` |
+| dcrdex [`dex/testing/dcr/harness.sh`](https://github.com/decred/dcrdex/blob/v1.0.6/dex/testing/dcr/harness.sh) | simnet | Nodes and wallets `alpha` and `beta`, trading wallets and a `vspd` | Needs `vspd`, `curl`, `jq`, and git and Go with network access (its `create-vspd.sh` clones and builds vspd `release-v1.4.0`, but invokes bare `vspd --feexpub=...` from `PATH`, which fails if `vspd` 1.5.0 is on `PATH` because database creation moved to `vspadmin createdatabase`; put `vspd` 1.4.0 on `PATH` or update the script). Folder `~/dextest/dcr`, deleted at each start; stop with `./quit` in `harness-ctl` |
 
 [Run a voting service provider](../operate/vsp.md) covers `vspd` itself. The upstream [Simnet Testing](https://github.com/decred/dcrdex/blob/v1.0.6/docs/wiki/Simnet-Testing.md) guide and [Building on DCRDEX](../integrate/dcrdex.md) describe the DCRDEX harnesses, including the server harness in `dex/testing/dcrdex`.
 

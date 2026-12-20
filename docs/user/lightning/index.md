@@ -55,16 +55,20 @@ Lightning suits frequent small payments between parties who both run it. For sav
 
 A channel is an on-chain output that needs both parties' signatures to spend (a 2-of-2 multisignature output). What each party owns lives off chain, in a **commitment transaction**: a fully signed transaction that spends the channel output and pays each side its current share. Either party could broadcast it at any time, but normally neither does.
 
-A channel's states, named as Decrediton shows them:
+A channel's states, using the status labels and pending types Decrediton shows:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: funding transaction broadcast
-    Pending --> Open: funding transaction confirmed
+    [*] --> PendingOpen: funding transaction broadcast
+    PendingOpen: Pending (Open)
+    PendingOpen --> Open: funding transaction confirmed
     Open --> Open: payment, new state signed, old state revoked
-    Open --> Closed: cooperative close
-    Open --> Timelocked: force close
-    Timelocked --> Closed: delay ends, funds swept
+    Open --> PendingClose: cooperative close broadcast
+    PendingClose: Pending (Waiting Close / Close)
+    PendingClose --> Closed: closing transaction confirmed
+    Open --> PendingForce: force close broadcast
+    PendingForce: Pending (Force Close)
+    PendingForce --> Closed: delay ends, funds swept
     Closed --> [*]
 ```
 
@@ -131,7 +135,7 @@ The amounts are "about" because each side must keep a small **reserve** in the c
 A payment fails if no route has enough liquidity. To receive more than you have spent, you need funds on the far side of a channel to you:
 
 - spend through the channel first, which moves balance to the other side;
-- push part of the amount to the peer when you open the channel (Decrediton's **Push Amount (optional)** field), which is a payment to them, not a loan;
+- push part of the amount to the peer when you open the channel (`dcrlncli openchannel --push_amt=<ATOMS>` on mainnet; Decrediton hides its **Push Amount (optional)** field on mainnet and shows it only on testnet), which is a payment to them, not a loan;
 - ask another node to open a channel to you.
 
 Decrediton shows your totals at the top of the Lightning screen as "You can Send total … and Receive total …", and will not create an invoice for more than your Receive total (it shows "Cannot request more than total Receive capacity").
