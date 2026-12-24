@@ -40,6 +40,12 @@ These guides are for system administrators running Decred services that others d
 
     Channels, backups, watchtowers, and the gRPC and REST APIs.
 
+-   **[Run BTCPay Server with Decred](btcpay-server.md)**
+
+    ---
+
+    Self-hosted merchant checkout with the Decred plugin and a light (SPV, simplified payment verification) `dcrwallet`.
+
 -   **[Run the Rust stack](rust-stack.md)**
 
     ---
@@ -115,8 +121,10 @@ Monitor `dcrd` first; every service inherits its view of the chain. Run these fr
 - [dcrd JSON-RPC API](../api/dcrd-json-rpc.md): every method the health checks use.
 - [Ports, paths and prefixes](../reference/index.md): default ports and data directories for every program.
 - [Run the Rust stack](rust-stack.md): build and test community pure-Rust replacements for `dcrd`, `dcrwallet`, `dcrdata` and `dcrtime`.
+- [Run BTCPay Server with Decred](btcpay-server.md): accept DCR in a self-hosted BTCPay Server instance.
 - [Decred Pulse](../../user/run/decred-pulse.md): turnkey Docker and Umbrel deployment of the Go daemon stack.
 
 *[RPC]: remote procedure call
+*[SPV]: simplified payment verification
 *[VSP]: voting service provider
 *[VSPs]: voting service providers

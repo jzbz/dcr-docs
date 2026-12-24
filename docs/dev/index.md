@@ -46,7 +46,7 @@ New to Decred? Start with [The Decred software stack](start/software-stack.md); 
 
     ---
 
-    Nodes, voting service providers (VSPs), mining, DCRDEX, Lightning, Decred Pulse and the Rust stack.
+    Nodes, voting service providers (VSPs), mining, DCRDEX, Lightning, BTCPay Server, Decred Pulse and the Rust stack.
 
 -   **[Test on a private network](environment/simnet.md)**
 
@@ -99,7 +99,7 @@ Four of its [conventions](../whitepaper/02-conventions.md#ch:conventions) matter
 - **Default branches are ahead.** `dcrd` and `dcrwallet` `master` report 2.2.0-pre; options and RPCs found there may not exist in 2.1.7. Bison Wallet 1.1 (v1.1.0-rc2) is unreleased, cannot trade with 1.0.x and is not covered.
 - **Go module versions are separate.** Decred 2.1.7 builds `decred.org/dcrwallet/v5` v5.1.2, and `dcrd`'s modules have their own major versions (`rpcclient/v8`): see [dcrd Go modules](go/index.md).
 - **Run 2.1.6 or later.** 2.1.6 fixed a critical consensus vulnerability; nodes that did not upgrade risk being forked. See [Operating Decred infrastructure](operate/index.md).
-- **Community Rust, TypeScript and self-hosted tools** (`dcr-rs` 0.6.3, `dcr-ts` 0.6.1, [Decred Pulse](../user/run/decred-pulse.md), [Decred Koban](../user/wallets/decred-koban.md), and the beta / pre-release [Rust stack](operate/rust-stack.md) `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`) are maintained outside `github.com/decred` and were checked in December 2026; see [The Decred software stack](start/software-stack.md#community-rust-typescript-and-self-hosted-ecosystem).
+- **Community Rust, TypeScript and self-hosted tools** (`dcr-rs` 0.6.3, `dcr-ts` 0.6.1, [BTCPay Server Decred plugin](operate/btcpay-server.md), [Decred Pulse](../user/run/decred-pulse.md), [Decred Koban](../user/wallets/decred-koban.md), and the beta / pre-release [Rust stack](operate/rust-stack.md) `dcroxide`, `dcr-purse`, `dcrdata-rs` and `dcrtime-rs`) are maintained outside `github.com/decred` and were checked in December 2026; see [The Decred software stack](start/software-stack.md#community-rust-typescript-and-self-hosted-ecosystem).
 
 ## Upstream documentation
 

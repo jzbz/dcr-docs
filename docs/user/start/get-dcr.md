@@ -127,7 +127,7 @@ Bug bounties
 :   The Decred bug bounty program pays rewards in DCR for security vulnerabilities in core software. Details are on [Get help and join the community](../reference/index.md).
 
 Selling goods or services
-:   You can accept DCR directly from another person into your own wallet. decred.org/exchanges also lists payment processors for merchants.
+:   You can accept DCR directly from another person into your own wallet. For self-hosted merchant checkout, see [Run BTCPay Server with Decred](../../dev/operate/btcpay-server.md); decred.org/exchanges also lists payment processors for merchants.
 
 Staking
 :   Tickets bought with DCR vote on blocks and earn part of each block's new coins. Staking needs DCR to begin: the ticket price (also called stake difficulty) is never below 2 DCR, and the funds stay locked until the ticket votes (about 28 days on average after it matures) or, if it misses or expires, is revoked, plus 256 blocks (about 21 hours) before the returned funds can be spent. See [How staking works](../staking/index.md).

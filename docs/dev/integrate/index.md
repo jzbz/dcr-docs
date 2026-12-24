@@ -28,6 +28,12 @@ These guides are for teams adding DCR to an exchange, payment service, custodian
 
     Script Bison Wallet with `bwctl`, read the protocol specification and add assets.
 
+-   **[Run BTCPay Server with Decred](../operate/btcpay-server.md)**
+
+    ---
+
+    Self-hosted merchant checkout and invoicing via the Decred plugin and `dcrwallet`, with no custom backend.
+
 </div>
 
 ## The checklist
@@ -55,6 +61,7 @@ Most integrations take one of three shapes, differing in where the keys live and
 ## Next steps
 
 - [Blocks, confirmations and reorganizations](../protocol/blocks-and-confirmations.md): the confirmation policy and its code.
+- [Run BTCPay Server with Decred](../operate/btcpay-server.md): turnkey self-hosted merchant checkout without building a custom backend.
 - [Choosing an API](../api/index.md): connect to `dcrd` and `dcrwallet` over TLS.
 - [Set up a private simnet](../environment/simnet.md): rehearse a disapproval and a reorganization.
 

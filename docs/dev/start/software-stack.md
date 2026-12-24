@@ -248,6 +248,7 @@ Outside the official `github.com/decred` release bundles, several community-main
 | `dcr-rs` | [jzbz/dcr-rs](https://github.com/jzbz/dcr-rs) | `#![no_std]` + `alloc` Rust primitives, HD keys, ECDSA P2PKH signing and CBOR v3 `airgap` | `0.6.3` on crates.io (unaudited) | Rust 1.85+ | ISC | [Rust and TypeScript libraries](../libraries/rust-and-typescript.md#dcr-rs-rust) |
 | `dcr-ts` | [jzbz/dcr-ts](https://github.com/jzbz/dcr-ts) | TypeScript / JavaScript primitives, all 7 v0 address types, WIF, HD keys and ECDSA signing | `0.6.1` on npm (unaudited) | Node.js `>=20.19.0`, ES2022 | ISC | [Rust and TypeScript libraries](../libraries/rust-and-typescript.md#dcr-ts-typescript-and-javascript) |
 | Decred Pulse | [karamble/dcrpulse](https://github.com/karamble/dcrpulse) | Self-hosted Docker, Umbrel, ZimaOS and TrueNAS web dashboard and daemon stack | Upstream `v2.0.0` (`2.1.7` daemons); live Umbrel store `1.0.3-patch.1` still pins outdated `2.1.3` | Docker, Go 1.26, React 18 | ISC | [Decred Pulse](../../user/run/decred-pulse.md) |
+| BTCPay Server Decred plugin | [jzbz/btcpayserver-decred-plugin](https://github.com/jzbz/btcpayserver-decred-plugin) | Self-hosted merchant checkout plugin talking directly to SPV `dcrwallet` over JSON-RPC | `1.2.0` (BTCPay Server `>=2.5.1`; `ghcr.io/jzbz/decred:2.1.7`) | .NET 10, Docker | MIT | [Run BTCPay Server with Decred](../operate/btcpay-server.md) |
 
 ## Retired and replaced projects
 

@@ -140,6 +140,7 @@ nav = [
       "dev/operate/mining.md",
       "dev/operate/dex-server.md",
       "dev/operate/lightning-node.md",
+      "dev/operate/btcpay-server.md",
     ] },
     { "Reference" = [
       "dev/reference/index.md",
