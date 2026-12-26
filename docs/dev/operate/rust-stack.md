@@ -8,7 +8,7 @@ Four community-maintained Rust projects reimplement Decred's core Go daemons fro
 
 | Daemon | Replaces | Storage | Default ports (mainnet) | Live / installer |
 |---|---|---|---|---|
-| [`dcroxide`](https://github.com/jzbz/dcroxide) | `dcrd` | `redb` 5.0 + `blocks_ffldb` | P2P `9108`, RPC/WS `9109` | Beta; Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` |
+| [`dcroxide`](https://github.com/jzbz/dcroxide) | `dcrd` | `redb` 5.0 + `blocks_ffldb` | P2P `9108`, RPC/WS `9109` | Beta; community Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` (inspect before running) |
 | [`dcr-purse`](https://github.com/jzbz/dcr-purse) | `dcrwallet` | `redb` 5.0 (`wallet.redb`) | JSON-RPC `9110`, gRPC `9111` | Drop-in for `dcrctl` and Decrediton (`--custombinpath`) |
 | [`dcrdata-rs`](https://github.com/jzbz/dcrdata-rs) | `dcrdata` | `redb` 5.0 + LZ4 block segments | HTTP/WS `127.0.0.1:8888` | Live mainnet instance at [data.dcr.pw](https://data.dcr.pw/) |
 | [`dcrtime-rs`](https://github.com/jzbz/dcrtime-rs) | `dcrtime` | `redb` 5.0 (`dcrtime.redb`) | HTTPS `49152` (testnet `59152`) | Drop-in REST API v1/v2 for `dcrtime` clients and Politeia |
@@ -35,7 +35,7 @@ cargo build --locked --profile dist -p dcroxide-node
 - **Ports and home directory:** uses the exact same default ports as `dcrd` (`9108`/`9109` mainnet, `19108`/`19109` testnet3, `18555`/`19556` simnet, `18655`/`18656` regnet), with its own home directory (`~/.dcroxide` on Linux/BSD, `~/Library/Application Support/Dcroxide` on macOS, `%LOCALAPPDATA%\Dcroxide` on Windows) and `dcroxide.conf`. It reads `DCROXIDE_*` environment variables (`DCROXIDE_APPDATA`, `DCROXIDE_ALT_DNSNAMES`, `DCROXIDE_DB_CACHE` default 1024 MiB, `DCROXIDE_DB_OVERLAY` default 300 MiB, `DCROXIDE_BLOCK_WINDOW`, `DCROXIDE_PREVERIFY`) and ignores `DCRD_*`.
 - **Database incompatibility:** never point `dcroxide` at a Go `dcrd` data directory; it refuses existing LevelDB `blocks_ffldb/metadata/` directories at startup and uses `metadata.redb` (chain DB version 15) alongside flat block files.
 - **Operational differences from `dcrd`:** accepts the same `go-flags` CLI/INI options (86 cross-platform options plus Windows service flags; `--tlscurve` and `gencerts` default to `P-521`, with `P-256` and `P-384` supported), refuses RSA and P-224 `rpc.key` files (pure-Rust `dcroxide-tlscrypto` signs with ECDSA P-256/P-384/P-521, Ed25519 and TLS 1.3 ML-DSA), runs no Go `pprof` server (`startprofiler` returns an unsupported error), and currently serializes WebSocket RPC calls per connection rather than running up to `rpcmaxconcurrentreqs` concurrently. In full-sync benchmarks against `dcrd` 2.1.7, `dcroxide` synced ~11.9x faster (~4.2 minutes vs ~50 minutes to 1.12M blocks over a LAN link) with a slightly larger peak memory and disk footprint (~2.5 GiB peak RAM, ~28 GiB on disk at ~1.12M blocks).
-- **Tor and Arti installer:** `dcroxide` supports external SOCKS5 proxies (`--proxy`, `--onion`, `--torisolation`) just like `dcrd`. For Linux systemd deployments, `https://node.dcr.pw/dcroxide.sh` compiles `dcroxide` and the Rust `arti` Tor daemon (2.9.0) from source for dual clearnet + Tor v3 `.onion` P2P (`banduration=1s` and `maxsameip=32` because inbound Arti onion peers arrive from `127.0.0.1`). For audited Go `dcrd` releases, use [node.dcr.pw](https://node.dcr.pw/).
+- **Tor and Arti installer:** `dcroxide` supports external SOCKS5 proxies (`--proxy`, `--onion`, `--torisolation`) just like `dcrd`. For Linux systemd deployments, `https://node.dcr.pw/dcroxide.sh` is an unsigned community script that compiles `dcroxide` and the Rust `arti` Tor daemon (2.9.0) from source for dual clearnet + Tor v3 `.onion` P2P — download and inspect the script before running it as `root`, or build from source yourself. Note that the installer sets `banduration=1s` and `maxsameip=32` because inbound Arti onion peers arrive from `127.0.0.1`, which also weakens ban duration and per-IP Sybil/DoS limits globally for clearnet peers (though `dcroxide`, like `dcrd`, already exempts loopback from per-host connection permits). For audited Go `dcrd` releases, use [node.dcr.pw](https://node.dcr.pw/).
 
 ## dcr-purse
 
@@ -48,10 +48,19 @@ git clone https://github.com/jzbz/dcr-purse.git
 cd dcr-purse
 PURSE_RELEASE_BUILD=1 cargo build --locked --profile dist -p dcr-purse -p purse-tools
 ./target/dist/dcr-purse --testnet --create
-./target/dist/dcr-purse --testnet --spv --promptpass -u <RPC_USER> -P <RPC_PASS>
+mkdir -p ~/.dcr-purse
+(umask 077 && cat <<'EOF' > ~/.dcr-purse/dcr-purse.conf
+[Application Options]
+testnet=1
+spv=1
+username=<RPC_USER>
+password=<RPC_PASS>
+EOF
+)
+./target/dist/dcr-purse --promptpass
 ```
 
-`<RPC_USER>` and `<RPC_PASS>` are the credentials you choose for JSON-RPC (`dcrctl --testnet --wallet`). In production setups, put them in `dcr-purse.conf` (`chmod 600`) rather than on the command line.
+`<RPC_USER>` and `<RPC_PASS>` are the credentials you choose for JSON-RPC (`dcrctl --testnet --wallet`). Keeping them in `dcr-purse.conf` (`chmod 600`) avoids exposing RPC passwords in process arguments and shell history.
 
 - **Ports and home directory:** uses the same default ports as `dcrwallet` (`9110`/`9111` mainnet, `19110`/`19111` testnet3, `19557`/`19558` simnet), with home directory `~/.dcr-purse` (`~/Library/Application Support/Dcr-purse` on macOS, `%LOCALAPPDATA%\Dcr-purse` on Windows), `dcr-purse.conf` and `<network>/wallet.redb`. On localhost, when `--cafile` is unset, it checks `dcrd`'s `rpc.cert` and then `dcroxide`'s `rpc.cert`.
 - **Migration from Go `dcrwallet`:** `dcr-purse` never opens or imports Go `wallet.db`. Migrate in either direction by restoring the 33-word PGP seed (or `xpub` for watching-only wallets) and re-applying non-seed settings (account names, per-account passphrases, imported keys/scripts, VSP links via `--vsp.sync` and vote policies).
@@ -90,13 +99,24 @@ git clone https://github.com/jzbz/dcrtime-rs.git
 cd dcrtime-rs
 cargo build --release --locked
 
-# Store mode with embedded pure-Rust SPV wallet (testnet)
+# One-time embedded wallet creation (testnet; initwallet currently takes --walletpass on the CLI,
+# so run on a single-user host and avoid saving the command to shell history)
 ./target/release/dcrtimed initwallet --testnet --walletpass '<WALLET_PASS>'
-./target/release/dcrtimed --testnet --embeddedwallet \
-  --walletpass '<WALLET_PASS>' --apitoken '<API_TOKEN>' --enablecollections
+
+# Store credentials in a 0600 config file before starting the daemon
+mkdir -p ~/.dcrtimed
+(umask 077 && cat <<'EOF' > ~/.dcrtimed/dcrtimed.conf
+testnet=1
+embeddedwallet=1
+enablecollections=1
+walletpass=<WALLET_PASS>
+apitoken=<API_TOKEN>
+EOF
+)
+./target/release/dcrtimed
 ```
 
-`<WALLET_PASS>` encrypts the embedded wallet (`wallet.redb`) and `<API_TOKEN>` protects `/v1/balance` and `/v2/balance`. Set them in `dcrtimed.conf` (`chmod 600`) for persistent deployments; note that `docs/sample-dcrtimed.conf` currently shows `;walletpassphrase=`, whereas `dcrtimed` expects `walletpass=` (matching `--walletpass`).
+`<WALLET_PASS>` encrypts the embedded wallet (`wallet.redb`) and `<API_TOKEN>` protects `/v1/balance` and `/v2/balance`. Reading both from `dcrtimed.conf` (`chmod 600`) keeps secrets out of the daemon's process arguments; note that `docs/sample-dcrtimed.conf` currently shows `;walletpassphrase=`, whereas `dcrtimed` expects `walletpass=` (matching `--walletpass`).
 
 - **Ports and directories:** listens over HTTPS (auto-generated self-signed P-521 `https.cert` / `https.key`) on port `49152` (mainnet) or `59152` (testnet3 and simnet), with appdata in `~/.dcrtimed` (`dcrtimed.conf`, `data/<network>/dcrtime.redb`, `wallet/<network>/wallet.redb`, `logs/<network>/dcrtimed.log`). Front a private Store with a public Proxy via `--storehost` and `--storecert`.
 - **API and migration:** wire-compatible with Go `dcrtime` REST API v1 and v2 (making it a drop-in backend for `politeiad` and `dcrtime` clients), fixes 10 upstream bugs (including proxy `/v2/last-digests` routing and hardened Merkle branch checks), and imports Go `dcrtime_dumpdb` NDJSON dumps directly via `dcrtimed dumpdb --restore`.

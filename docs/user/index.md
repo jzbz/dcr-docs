@@ -99,7 +99,7 @@ Returning after some time away? Many older guides and videos describe features t
 !!! danger "Three safety rules before you start"
 
     1. **Your seed belongs only in the official wallet's restore screen.** Anyone who has it can take every coin, and sent transactions cannot be reversed. Never type it into a website, chat or form, and never store it online.
-    2. **Download Decred's own wallets only from decred.org or github.com/decred, then verify.** Fake wallets steal coins. Decrediton, Bison Wallet and the command-line apps are linked from the [wallets page](https://decred.org/wallets/); [verify the download](security/verify-downloads.md) before installing. For a third-party wallet, use only the link on that page.
+    2. **Download Decred's own wallets only from decred.org or github.com/decred, then verify.** Fake wallets steal coins. Decrediton and the command-line apps are linked from the [wallets page](https://decred.org/wallets/), and Bison Wallet 1.0.6 binaries are on the [Decred v2.1.7 release page](https://github.com/decred/decred-binaries/releases/tag/v2.1.7) (the Bison Wallet button on decred.org opens a source tag with no downloads); [verify the download](security/verify-downloads.md) before installing. For a third-party wallet, use only the link on that page.
     3. **Nobody legitimate messages you first.** Treat anyone who contacts you privately with support, an investment or a giveaway as a scammer. Ask for help in public channels.
 
     More in [Keep your DCR safe](security/index.md).

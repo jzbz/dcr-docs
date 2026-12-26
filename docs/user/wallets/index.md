@@ -32,7 +32,7 @@ Decrediton, Bison Wallet and the command-line suite ship in the signed Decred v2
 | Platforms | Windows, macOS, Linux | Windows, macOS, Linux, FreeBSD, OpenBSD | Windows, macOS, Linux, FreeBSD, OpenBSD | Android, iOS, Windows, macOS, Linux, FreeBSD |
 | Follows the chain as | Light or full node | Light (built-in wallet) or an external `dcrwallet` | Light or full node | Light |
 | Staking | Through a VSP | Through a VSP | Through a VSP, or solo voting | Through a VSP |
-| Mixing | Yes | Yes (built-in wallet) | Yes | Yes |
+| Mixing | Yes | Yes (built-in wallet; older mixing code, see below) | Yes | Yes (older mixing code, see below) |
 | Votes on | Agendas, treasury spends, Politeia proposals | Agendas, treasury spends | Agendas, treasury spends; proposals with `politeiavoter` | Agendas, treasury spends, proposals |
 | DCRDEX trading | **DEX** section | Yes, its main purpose | No | Beta |
 | Lightning | Yes | No | Yes (`dcrlnd`) | Not listed |
@@ -40,7 +40,7 @@ Decrediton, Bison Wallet and the command-line suite ship in the signed Decred v2
 
 Agendas are consensus rule votes, treasury spends (TSPENDs) are payments from the project treasury that tickets approve or reject, and Politeia proposals, such as funding requests, are voted on off chain. See [How Decred is governed](../governance/index.md).
 
-Cryptopower 2.1.1 (August 2025) is built on `dcrwallet` 2.0.6 and its last maintenance proposal was rejected on Politeia, so check its [releases](https://github.com/crypto-power/cryptopower/releases) before relying on it.
+Bison Wallet 1.0.6 embeds `dcrwallet` 2.1.3 mixing code, which lacks Decred 2.1.6's fix for a potential periodic deanonymization attack and 2.1.7's mixing denial-of-service fixes, and uses an older pairing version that does not mix with Decrediton or `dcrwallet` 2.1.5 and later. Cryptopower 2.1.1 (August 2025) embeds `dcrwallet` 2.0.6, which predates Decred 2.1.6's mandatory consensus fix as well as those 2.1.6 and 2.1.7 mixing fixes, and its last maintenance proposal was rejected on Politeia; check its [releases](https://github.com/crypto-power/cryptopower/releases) before relying on it.
 
 ### Community Rust and self-hosted options
 
@@ -70,7 +70,7 @@ Seeds do not always carry across. Decrediton and `dcrwallet` use a 33-word seed,
 On an exchange, the exchange holds the keys. It can freeze withdrawals, be hacked or close, and you cannot stake or vote with that DCR. Withdraw to a wallet whose seed you hold; [Get DCR](../start/get-dcr.md) shows how.
 
 !!! warning "Fake wallets and lookalike sites"
-    Scammers publish copies of Decred wallets that steal seeds and coins. Download only from links on decred.org/wallets or the [Decred v2.1.7 release page](https://github.com/decred/decred-binaries/releases/tag/v2.1.7), and verify the file before you run it. No official wallet is a browser extension or a mobile app. Nobody needs your seed: type it only into your own wallet's restore screen. See [Keep your DCR safe](../security/index.md).
+    Scammers publish copies of Decred wallets that steal seeds and coins. Download only from links on decred.org/wallets or the [Decred v2.1.7 release page](https://github.com/decred/decred-binaries/releases/tag/v2.1.7) (Bison Wallet 1.0.6 binaries are on that release page; the Bison Wallet button on decred.org opens a source tag with no downloads), and verify the file before you run it. No official wallet is a browser extension or a mobile app. Nobody needs your seed: type it only into your own wallet's restore screen. See [Keep your DCR safe](../security/index.md).
 
 ## In this section
 

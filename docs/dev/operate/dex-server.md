@@ -81,16 +81,16 @@ CREATE DATABASE dcrdex_mainnet OWNER dcrdex;
 
 ## Step 3: Prepare the asset nodes
 
-**Decred.** Add `txindex=1`, `rpcuser=<DCRD_RPC_USER>` and `rpcpass=<DCRD_RPC_PASS>` to `dcrd.conf` and restart `dcrd`. Then give `dcrdex` a file with the connection details, here `/home/dcrdex/.dcrdex/dcrd-rpc.conf`:
+**Decred.** Add `txindex=1`, `rpcuser=<DCRD_RPC_USER>` and `rpcpass=<DCRD_RPC_PASS>` to `dcrd.conf` and restart `dcrd`. If `dcrd` runs under a separate Unix user (such as `dcrd`), copy `/home/dcrd/.dcrd/rpc.cert` to `/home/dcrdex/.dcrdex/dcrd.cert` owned by `dcrdex` (and recopy it whenever `dcrd`'s certificate changes). Then give `dcrdex` a file with the connection details, here `/home/dcrdex/.dcrdex/dcrd-rpc.conf`:
 
 ```ini
 rpcuser=<DCRD_RPC_USER>
 rpcpass=<DCRD_RPC_PASS>
 rpclisten=127.0.0.1:9109
-rpccert=/home/dcrdex/.dcrd/rpc.cert
+rpccert=/home/dcrdex/.dcrdex/dcrd.cert
 ```
 
-`<DCRD_RPC_USER>` and `<DCRD_RPC_PASS>` are credentials you choose. The backend reads only these four keys, so pointing it at `dcrd.conf` itself also works. It refuses to start if `dcrd` has no transaction index or reports an RPC API major version other than 7 or 8 (`dcrd` 2.1.7 reports 8.3.0). [Run dcrd in production](production-node.md) covers the node.
+Run `chmod 600 /home/dcrdex/.dcrdex/dcrd-rpc.conf`, since it holds `dcrd`'s admin RPC password. `<DCRD_RPC_USER>` and `<DCRD_RPC_PASS>` are credentials you choose. The backend reads only these four keys, so pointing it at `dcrd.conf` itself also works when both run as the same user. It refuses to start if `dcrd` has no transaction index or reports an RPC API major version other than 7 or 8 (`dcrd` 2.1.7 reports 8.3.0). [Run dcrd in production](production-node.md) covers the node.
 
 **Bitcoin and its relatives** (BCH, LTC, DOGE, DASH, DGB, FIRO, ZEC). Run the node with `server=1` and `txindex=1`, and point `dcrdex` at a config file holding `rpcuser`, `rpcpassword` and, if not the defaults, `rpcbind` and `rpcport`.
 
@@ -114,7 +114,7 @@ pgpass=<DB_PASSWORD>
 adminsrvon=1
 ```
 
-`<DEX_HOSTNAME>` is the name traders will type, such as `dex.example.com`. Add `testnet=1` or `simnet=1` for another network. Options this guide relies on:
+Run `chmod 600 ~/.dcrdex/dcrdex.conf`, since it contains your PostgreSQL password (and any optional startup passwords). `<DEX_HOSTNAME>` is the name traders will type, such as `dex.example.com`. Add `testnet=1` or `simnet=1` for another network. Options this guide relies on:
 
 | Option | Default | What it controls |
 |---|---|---|
@@ -273,7 +273,7 @@ adminsrvpass=<ADMIN_PASSWORD>
 adminsrvcertpath=~/.dcrdex/rpc.cert
 ```
 
-Run `./dexadm` from `server/cmd/dexadm` (it serves its page files from the current directory) and open `http://127.0.0.1:31043`. It listens only on 127.0.0.1, so on a headless server run it there and reach it with a Secure Shell (SSH) tunnel to 127.0.0.1:31043. **List Accounts** returns an error, because 1.0.6 has no `/accounts` route.
+Run `chmod 600 ~/.dexadm/dexadm.conf`, since it holds the admin API password. Run `./dexadm` from `server/cmd/dexadm` (it serves its page files from the current directory) and open `http://127.0.0.1:31043`. It listens only on 127.0.0.1, so on a headless server run it there and reach it with a Secure Shell (SSH) tunnel to 127.0.0.1:31043. **List Accounts** returns an error, because 1.0.6 has no `/accounts` route.
 
 !!! warning "dexadm has no login"
     The page on port 31043 forwards every request, for any path and method, to the admin API with your admin password attached. Anyone who can reach that port on the machine controls your markets. A web page open in the same browser may also be able to make the browser send requests to it, and many admin actions are plain GET requests (suspend, setfeescale, prepaybonds). Run dexadm only on a single-user machine, use a separate browser profile with no other sites open while it runs, and stop it when you are done.

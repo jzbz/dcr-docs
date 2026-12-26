@@ -147,7 +147,7 @@ Decrediton has no multisig screens; all of this is `dcrctl --wallet`.
     | Input | 57 + signature script + 1 (3 if the signature script is 253 bytes or more) |
     | Transaction | 15 + input + 36 |
 
-    For 2-of-3 that is 105, then 255, then 315, then 366 bytes: pay at least 3,660 atoms (0.0000366 DCR). The actual transaction is 360 to 364 bytes: low-S DER (Distinguished Encoding Rules) signatures are at most 71 bytes, at least one under the 72 allowed for, and with two 70-byte signatures the 251-byte signature script needs a 1-byte length prefix instead of 3, giving 360. Overpaying slightly is harmless; underpaying gets the transaction rejected.
+    For 2-of-3 that is 105, then 255, then 315, then 366 bytes: pay at least 3,660 atoms (0.0000366 DCR). The actual transaction is typically 360, 361 or 364 bytes (rarely shorter when a signature's `r` value has leading zero bytes): low-S DER (Distinguished Encoding Rules) signatures are at most 71 bytes, at least one under the 72 allowed for, and with two 70-byte signatures the 251-byte signature script needs a 1-byte length prefix instead of 3, giving 360. Overpaying slightly is harmless; underpaying gets the transaction rejected.
 
 5. **Sign in turn.** Each signer unlocks without typing the passphrase on the command line, signs, and passes the returned `"hex"` on:
 
@@ -236,7 +236,7 @@ A spends with `<sig A> OP_1 <redeem script>`. B spends with `<sig B> OP_0 <redee
 
 ### Example: The DCRDEX swap contract
 
-DCRDEX atomic swaps use a hash time-locked contract (HTLC) in P2SH, built by `MakeContract` in [`dex/networks/dcr/script.go`](https://github.com/decred/dcrdex/blob/v1.0.6/dex/networks/dcr/script.go) (Bison Wallet 1.0.6). It is always 97 bytes:
+DCRDEX atomic swaps use a hash time-locked contract (HTLC) in P2SH, built by `MakeContract` in [`dex/networks/dcr/script.go`](https://github.com/decred/dcrdex/blob/v1.0.6/dex/networks/dcr/script.go) (Bison Wallet 1.0.6). It is 97 bytes for Unix timestamps before 2038-01-19 (`< 0x80000000`, 4-byte signed lock time; 98 bytes once a 5th sign byte is needed):
 
 ```text
 OP_IF
@@ -285,7 +285,7 @@ The rest is about keys and time. Nothing can unlock a CLTV or CSV lock early, an
 
 Consensus accepts any script that ends true; dcrd's mainnet relay policy, which its block templates follow, is narrower. Its transaction-level limits (size, fee, dust) are on [Transactions for builders](transactions.md). The limits on scripts:
 
-- Each signature script is at most 1,650 bytes and push-only.
+- Each signature script (except treasury spends) is at most 1,650 bytes and push-only.
 - Each output has script version 0 and a standard class; bare `multisig` only with 1 to 3 keys.
 - A null data output carries at most 256 bytes, and a regular transaction has at most 4 of them.
 - Each spent output has a standard class; a `scripthash` redeem script has at most 15 signature operations, and a transaction at most 1,000 in all.

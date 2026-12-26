@@ -65,6 +65,7 @@ The server introduces a buyer and a seller and records what they agreed, but the
     Open **DEX** in Decrediton's sidebar. The tab walks you through **Enable DEX**, **Set DEX Passphrase**, the **DEX Account Seed**, **Create DEX Account** and **Connect DCR Wallet**; **Launch DEX Window** then opens the same trading interface Bison Wallet shows.
 
     - Your trading DCR sits in the Decrediton account you connected. Decrediton suggests trading from a separate wallet and moving funds to your normal wallet afterwards.
+    - **Decrediton 2.1.7 seed bug:** the initial **Confirm DEX Account Seed** screen corrupts or blanks the 15-word mnemonic. Do not rely on what it displays — open **Launch DEX Window** and write down the 15 words from **Settings** > **View Application Seed** before creating native wallets or posting a bond.
     - The **DEX** tab is not available in Trezor or Ledger wallets.
 
 ## How a swap works
@@ -199,7 +200,7 @@ Bison Wallet 1.0.6 can trade these assets, if a server lists a market for them:
 - Decred (DCR), Bitcoin (BTC), Litecoin (LTC), Bitcoin Cash (BCH), Dogecoin (DOGE), Dash (DASH), DigiByte (DGB), Firo (FIRO) and Zcash (ZEC);
 - Ethereum (ETH) and Polygon (POL), plus tokens on those networks such as USDC and Tether (USDT).
 
-**The markets you can trade depend on the server.** Each operator chooses its markets, lot sizes, epoch length, confirmation counts and bond terms, and Bison Wallet shows them when you connect. The only mainnet server built into Bison Wallet 1.0.6 is `dex.decred.org:7232`; you can add others under **Settings** > **Add a DCRDEX Server**.
+**The markets you can trade depend on the server.** Each operator chooses its markets, lot sizes, epoch length, confirmation counts and bond terms, and Bison Wallet shows them when you connect. The only mainnet server built into Bison Wallet 1.0.6 is `dex.decred.org:7232`; you can add others under **Settings** > **Add a DCRDEX Server**. A third-party server cannot steal your coins, but it sees your IP address, orders, bonds and swap addresses, can suspend markets or revoke orders, and sets bond/fee rules — verify any custom server's hostname and TLS certificate through an official channel before adding it.
 
 !!! note "dex.decred.org, as checked on 18 November 2026"
     The server listed one market, DCR/BTC, with a lot size of 40 DCR and 10-second epochs. It accepted bonds only in DCR, at 0.1 DCR per tier, so you need some DCR to trade there even if you came to buy it. These are operator settings and can change at any time.

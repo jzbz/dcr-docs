@@ -68,22 +68,22 @@ go install decred.org/dcrwallet/v5@release-v2.1.7
 go install decred.org/dcrctl@release-v2.1.7
 ```
 
-The first line builds `dcrd` plus `gencerts`, `promptsecret` and `addblock`. The module path must match the `module` line at that version, including its major-version suffix. The `dcrwallet` README at the tag still says `decred.org/dcrwallet/v4@latest`, which builds an older major version: use `/v5`. This method fails for `dcrd` `master`, whose `go.mod` contains `replace` directives; clone it instead.
+The first line builds `dcrd` plus `gencerts`, `promptsecret` and `addblock`. `go install` checks module hashes against Go's checksum database (`sum.golang.org`), not Git tag signatures; clone and run `git verify-tag` below if you want local signature verification. The module path must match the `module` line at that version, including its major-version suffix. The `dcrwallet` README at the tag still says `decred.org/dcrwallet/v4@latest`, which builds an older major version: use `/v5`. This method fails for `dcrd` `master`, whose `go.mod` contains `replace` directives; clone it instead.
 
 ### Clone and build
 
-To read or change the code, clone each repository at the tag and build inside it:
+To read or change the code, clone each repository at the tag, verify the checkout (and signed tag where available), and build inside it:
 
 ```bash
-git clone --branch release-v2.1.7 https://github.com/decred/dcrd $HOME/src/dcrd
-git clone --branch release-v2.1.7 https://github.com/decred/dcrwallet $HOME/src/dcrwallet
-git clone --branch release-v2.1.7 https://github.com/decred/dcrctl $HOME/src/dcrctl
-cd $HOME/src/dcrd && go install . ./cmd/...
-cd $HOME/src/dcrwallet && go install .
-cd $HOME/src/dcrctl && go install .
+git clone --branch release-v2.1.7 https://github.com/decred/dcrd "$HOME/src/dcrd"
+git clone --branch release-v2.1.7 https://github.com/decred/dcrwallet "$HOME/src/dcrwallet"
+git clone --branch release-v2.1.7 https://github.com/decred/dcrctl "$HOME/src/dcrctl"
+cd "$HOME/src/dcrd" && git rev-parse HEAD && go install . ./cmd/...
+cd "$HOME/src/dcrwallet" && git rev-parse HEAD && go install .
+cd "$HOME/src/dcrctl" && git rev-parse HEAD && go install .
 ```
 
-Git's note about a "detached HEAD" is normal after checking out a tag. Prefer `./cmd/...` to the `./...` in the `dcrd` README, which also installs internal helpers such as the Docker entrypoint. Then check the versions:
+Compare each printed commit against the table above (and run `git verify-tag release-v2.1.7` once you have the signer's public key). Git's note about a "detached HEAD" is normal after checking out a tag. Prefer `./cmd/...` to the `./...` in the `dcrd` README, which also installs internal helpers such as the Docker entrypoint. Then check the versions:
 
 ```bash
 dcrd --version
@@ -102,7 +102,7 @@ dcrctl version 2.1.7+release.local (Go version go1.27.4 linux/amd64)
 ### Master and the dcrd library modules
 
 ```bash
-cd $HOME/src/dcrd && git checkout master && go install . ./cmd/...
+cd "$HOME/src/dcrd" && git checkout master && go install . ./cmd/...
 ```
 
 On `master`, `dcrd`'s root `go.mod` replaces its library modules (`wire`, `txscript`, `blockchain` and the rest) with the directories in the checkout, so editing them changes the `dcrd` you build. At `release-v2.1.7` it has no `replace` directives: `dcrd` compiles the published module versions from the module cache, and an edit to `./wire` changes nothing until you add a workspace (next section).
@@ -127,7 +127,7 @@ flowchart LR
 `dcrctl` learns RPC methods from the types registered by `dcrd` and `dcrwallet`, so a development build only needs those modules swapped in:
 
 ```bash
-cd $HOME/src/dcrctl
+cd "$HOME/src/dcrctl"
 go work init .
 go work use ../dcrd/rpc/jsonrpc/types ../dcrwallet
 go build
@@ -141,11 +141,11 @@ The last command should print directories in your checkouts. A path inside the m
 `contrib/devtools/dcr_setup_go_workspace.sh` creates `go.work` in the `dcrd` root (unless one exists) and adds the root module and every library module. It is a bash script; on Windows, run it from Git Bash or WSL.
 
 ```bash
-cd $HOME/src/dcrd
+cd "$HOME/src/dcrd"
 ./contrib/devtools/dcr_setup_go_workspace.sh
 go work use ../dcrwallet
-cd $HOME/src/dcrwallet
-GOWORK=$HOME/src/dcrd/go.work go build -o $HOME/src/dcrwallet-dev .
+cd "$HOME/src/dcrwallet"
+GOWORK="$HOME/src/dcrd/go.work" go build -o "$HOME/src/dcrwallet-dev" .
 ```
 
 A `go.work` applies to commands run in its directory and below, or wherever `GOWORK` points, which is why the `dcrwallet` build sets it (in PowerShell: `$env:GOWORK = "$env:USERPROFILE\src\dcrd\go.work"`, which stays set for the session; remove it afterwards with `Remove-Item Env:GOWORK`). `go work use` raises the workspace's `go` line to the highest among its modules, so this workspace needs Go 1.26 or later once `dcrwallet` is in it.
@@ -162,8 +162,8 @@ A `go.work` applies to commands run in its directory and below, or wherever `GOW
 `vspd` has no binary releases. Build 1.5.0 from its tag, and run it with `dcrd` and `dcrwallet` 2.1.6 or later (2.1.7 passes its version check), also built from release tags:
 
 ```bash
-git clone --branch release-v1.5.0 https://github.com/decred/vspd $HOME/src/vspd
-cd $HOME/src/vspd && go install ./cmd/vspd ./cmd/vspadmin
+git clone --branch release-v1.5.0 https://github.com/decred/vspd "$HOME/src/vspd"
+cd "$HOME/src/vspd" && git rev-parse HEAD && go install ./cmd/vspd ./cmd/vspadmin
 vspd --version
 ```
 
@@ -178,10 +178,11 @@ The suffix is the commit it was built from. Deployment and configuration are in 
 `bisonw` embeds its compiled browser interface with `go:embed`, so `client/webserver/site/dist` must exist before Go runs. At the release tag those assets are committed, and Go alone is enough:
 
 ```bash
-git clone --branch v1.0.6 https://github.com/decred/dcrdex $HOME/src/dcrdex
-cd $HOME/src/dcrdex/client/cmd/bisonw && go build
-cd $HOME/src/dcrdex/client/cmd/bwctl && go build
-$HOME/src/dcrdex/client/cmd/bisonw/bisonw --version
+git clone --branch v1.0.6 https://github.com/decred/dcrdex "$HOME/src/dcrdex"
+cd "$HOME/src/dcrdex" && git rev-parse HEAD
+cd "$HOME/src/dcrdex/client/cmd/bisonw" && go build
+cd "$HOME/src/dcrdex/client/cmd/bwctl" && go build
+"$HOME/src/dcrdex/client/cmd/bisonw/bisonw" --version
 ```
 
 ```text title="Expected output (example)"
@@ -193,7 +194,7 @@ bisonw version 1.0.6+release.local (Go version go1.27.4 linux/amd64)
 On `master` the assets are not committed. Build them with Node.js and npm, then build `bisonw` as above:
 
 ```bash
-cd $HOME/src/dcrdex/client/webserver/site
+cd "$HOME/src/dcrdex/client/webserver/site"
 npm clean-install
 npm run build
 ```
@@ -207,11 +208,11 @@ Decrediton is an Electron app that starts the `dcrd`, `dcrwallet` and, for **Lig
 Installing the packages compiles native modules and runs `go build -buildmode=c-shared` for the decentralized exchange (DEX) library in `modules/dex`, so you need Node.js and yarn (the README suggests nvm), Go and a C/C++ toolchain.
 
 ```bash
-git clone --branch release-v2.1.7 https://github.com/decred/decrediton $HOME/src/decrediton
-cd $HOME/src/decrediton
+git clone --branch release-v2.1.7 https://github.com/decred/decrediton "$HOME/src/decrediton"
+cd "$HOME/src/decrediton" && git rev-parse HEAD
 mkdir bin
 cp "$(go env GOPATH)/bin/dcrd" "$(go env GOPATH)/bin/dcrwallet" "$(go env GOPATH)/bin/dcrlnd" bin/
-yarn
+yarn install --frozen-lockfile
 yarn build-trezor
 yarn dev
 ```
@@ -228,11 +229,11 @@ There are no official container images, but [`contrib/docker`](https://github.co
 The Dockerfile **clones the source from GitHub** at `DCRD_BUILD_TAG`, which defaults to `master`; it does not build your working tree. Name the tag, and run the build from the `dcrd` root:
 
 ```bash
-cd $HOME/src/dcrd
+cd "$HOME/src/dcrd"
 docker build --progress=plain --build-arg DCRD_BUILD_TAG=release-v2.1.7 -t local/dcrd:2.1.7 -f contrib/docker/Dockerfile .
 ```
 
-`DCRCTL_BUILD_TAG` defaults to the same tag. The final build steps print `dcrd version 2.1.7+release.local` and the `dcrctl` equivalent. The builder image is pinned by digest to a linux/amd64 Go image. The upstream README covers running the container: volume ownership, `--altdnsnames` for the RPC certificate, and `dcrctl` access.
+`DCRCTL_BUILD_TAG` defaults to the same tag. Because the Dockerfile clones from GitHub inside the container without running `git verify-tag`, inspect the commit logged during the build if you require tag-signature verification. The final build steps print `dcrd version 2.1.7+release.local` and the `dcrctl` equivalent. The builder image is pinned by digest to a linux/amd64 Go image. The upstream README covers running the container: volume ownership, `--altdnsnames` for the RPC certificate, and `dcrctl` access.
 
 Bison Wallet's `client/Dockerfile` at `v1.0.6` pins a Go 1.21 builder, older than the Go 1.24 its `go.mod` requires; build `bisonw` directly instead.
 

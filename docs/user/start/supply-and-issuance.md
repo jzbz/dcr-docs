@@ -105,7 +105,7 @@ Both changes passed with more than 99% of the non-abstaining votes.[^votes] The 
 
 Two more details from the early chain:
 
-- **Votes started at block 4,096.** Blocks 2 to 4,095 had no votes, so their vote share (about 38,315 DCR in total) was never created.
+- **Votes started at block 4,096.** Blocks 2 to 4,095 carried no votes; because each vote pays the subsidy of the previous block, blocks 2 to 4,094 were never voted on, leaving about 38,305 DCR of vote subsidy uncreated.
 - **The treasury share changed destination, not size.** Until block 552,448 (2021) the 10% was paid in each block's coinbase to an address held by the project organization. Since the `treasury` agenda (DCP-0006) activated, it goes to the on-chain treasury, and every spend from it needs stakeholder approval.
 
 The schedule itself could change only the same way: a published proposal, a stakeholder vote reaching 75% of non-abstaining votes, and a software upgrade. It never has.
@@ -214,7 +214,7 @@ Setting up `dcrd` and `dcrctl` is covered in [Set up the command-line wallet](..
 - [Miners, voters and the life of a block](life-of-a-block.md): how votes approve blocks and why that limits miners.
 - [A short history of Decred](../reference/history.md): the launch, the airdrop and the premine in context.
 
-[^votes]: `changesubsidysplit` had 60.14% yes, 0.15% no and 39.79% abstain; `changesubsidysplitr2` had 62.95% yes, 0.45% no and 36.59% abstain. See the [whitepaper's vote history](../../whitepaper/13-voting.md#sec:voting-history).
+[^votes]: `changesubsidysplit` had 60.14% yes, 0.15% no and 39.79% abstain (as published in the source figures, which sum to 100.08%); `changesubsidysplitr2` had 62.95% yes, 0.45% no and 36.59% abstain. See the [whitepaper's vote history](../../whitepaper/13-voting.md#sec:voting-history).
 [^dcps]: [DCP-0010](https://github.com/decred/dcps/blob/master/dcp-0010/dcp-0010.mediawiki), [DCP-0011](https://github.com/decred/dcps/blob/master/dcp-0011/dcp-0011.mediawiki) and [DCP-0012](https://github.com/decred/dcps/blob/master/dcp-0012/dcp-0012.mediawiki), with activation blocks [657,280](https://dcrdata.decred.org/block/657280) (8 May 2022) and [794,368](https://dcrdata.decred.org/block/794368) (29 August 2023).
 
 *[DCP]: Decred Change Proposal

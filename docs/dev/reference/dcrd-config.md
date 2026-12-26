@@ -62,7 +62,7 @@ datadir=~/dcrd-data
 On Windows, environment variables in `datadir` and `logdir` must be written `$LOCALAPPDATA`, not `%LOCALAPPDATA%`. Give every other path in full.
 
 !!! warning "Keep secrets in the config file"
-    `rpcpass`, `rpclimitpass`, `proxypass` and `onionpass` given as command-line flags are visible to other users of the computer in the process list. Put them in `dcrd.conf` and keep the file readable only by the account that runs `dcrd` (`dcrd` creates its default file with mode 0600).
+    `rpcpass`, `rpclimitpass`, `proxypass` and `onionpass` given as command-line flags are visible to other users of the computer in the process list. Put them in `dcrd.conf` and keep the file readable only by the account that runs `dcrd` (`dcrd` creates its default file with mode 0600; run `chmod 600` on any config file you create manually for `-C`).
 
 ### File locations
 
@@ -125,7 +125,8 @@ The network changes these defaults:
 | P2P port (`listen`) | 9108 | 19108 | 18555 | 18655 |
 | RPC port (`rpclisten`) | 9109 | 19109 | 19556 | 18656 |
 | Data and log subdirectory | `mainnet` | `testnet3` | `simnet` | `regnet` |
-| Default config file read | yes | yes | only with `-C` | only with `-C` |
+| Default config file read | yes | yes | only with `-C` (or `simnet=1` in the file) | only with `-C` (or `regnet=1` in the file) |
+| Block and UTXO DBs kept across starts | yes | yes | yes | no (deleted on every start) |
 | HTTPS seeders | yes | yes | none | none |
 | Non-standard transactions accepted | no | yes | yes | yes |
 | `allowunsyncedmining` | not allowed | off | always on | always on |
@@ -163,7 +164,7 @@ The RPC server serves JSON-RPC over HTTPS and websockets. [dcrd JSON-RPC API](..
 | `rpclimitpass` | none | Password for limited RPC. Must differ from `rpcpass`. |
 | `authtype` | `basic` | `basic` (username and password) or `clientcert` (TLS client certificates). |
 | `clientcafile` | `<HOME>/clients.pem` | Certificate authorities that sign accepted client certificates. Used only with `authtype=clientcert`. |
-| `rpclisten` | `localhost` on the network's RPC port | Address to listen on for RPC, repeatable. The default resolves `localhost`, normally to `127.0.0.1` and `::1`. A missing port gets the network's RPC port; an interface name expands to all of its addresses. |
+| `rpclisten` | `localhost` on the network's RPC port | Address to listen on for RPC, repeatable. The default resolves `localhost`, normally to `127.0.0.1` and `::1`, but setting `rpclisten=localhost` explicitly fails startup (use `127.0.0.1` or `::1`). Empty `rpclisten=` binds all interfaces. A missing port gets the network's RPC port; an interface name expands to all of its addresses. |
 | `norpc` | off | Disable the RPC server. |
 | `rpccert` | `<HOME>/rpc.cert` | TLS certificate file. |
 | `rpckey` | `<HOME>/rpc.key` | TLS private key file. |
@@ -178,11 +179,11 @@ How these options interact:
 
 - **No credentials, no RPC.** With `authtype=basic`, the server is disabled unless `rpcuser` and `rpcpass`, or `rpclimituser` and `rpclimitpass`, are both set.
 - **`clientcert` excludes passwords.** With `authtype=clientcert`, setting any of `rpcuser`, `rpcpass`, `rpclimituser` or `rpclimitpass` stops `dcrd`, and `notls` is refused.
-- **`notls` is for loopback only.** It is accepted only when every `rpclisten` address is `localhost`, `127.0.0.1` or `::1`.
+- **`notls` is for loopback only.** It is accepted only when every `rpclisten` address is loopback (`127.0.0.1`, `::1`, or the default `localhost` resolution; literal `rpclisten=localhost` is rejected).
 - **Certificates are generated once.** When neither `rpc.cert` nor `rpc.key` exists, `dcrd` creates a self-signed pair with `tlscurve` and `altdnsnames`. If either file exists, both options are ignored and `dcrd` warns about `altdnsnames`. To apply a new curve or name, delete both files and restart.
 
-!!! danger "Never expose RPC with weak credentials"
-    The full-access RPC user can stop the node (`stop`), connect and disconnect peers (`node`), mark blocks invalid (`invalidateblock`) and start the profiler (`startprofiler`). Bind `rpclisten` to a public address only behind a firewall that admits known clients, with long random credentials or `authtype=clientcert`, and never forward the RPC port from a router.
+!!! danger "Never expose RPC to the public internet"
+    The full-access RPC user can stop the node (`stop`), connect and disconnect peers (`node`), mark blocks invalid (`invalidateblock`) and start the profiler (`startprofiler`). Keep `rpclisten` on loopback, a private network interface firewalled to known clients, or a VPN tunnel, with long random credentials or `authtype=clientcert` — never bind it to a public internet interface or forward the RPC port from a router.
 
 ## Peers and networking
 
@@ -193,17 +194,17 @@ How these options interact:
 | `addpeer` (`-a`) | none | Peer to stay connected to, in addition to discovered peers. Repeatable. Cannot be combined with `connect`. |
 | `connect` | none | Connect only to these peers. Repeatable. Turns off seeding, and turns off listening unless `listen` is set. |
 | `maxpeers` | `125` | Maximum inbound plus outbound peers. `dcrd` aims for 8 outbound peers (fewer if `maxpeers` is lower). |
-| `maxsameip` | `5` | Maximum connections from one IP address. `0` disables the limit. Loopback and inbound whitelisted peers are exempt. |
+| `maxsameip` | `5` | Maximum connections from one IP address. `0` disables the limit (enables single-IP connection-slot exhaustion on clearnet). Loopback and inbound whitelisted peers are exempt. |
 | `dialtimeout` | `30s` | Time allowed for an outbound TCP connection. Minimum 1s. |
 | `peeridletimeout` | `2m0s` | Inactivity after which a peer is disconnected. Minimum 15s. |
 | `noseeders` | off | Do not query the HTTPS seeders for peer addresses. |
 | `externalip` | none | Public address to advertise to peers, repeatable. Turns off automatic discovery. |
 | `nodiscoverip` | off | Turn off automatic discovery of the node's public address. |
 | `upnp` | off | Ask a UPnP router to forward the listen port and report the external address. |
-| `nobanning` | off | Never ban misbehaving peers. |
+| `nobanning` | off | Never ban misbehaving peers (weakens peer DoS protection on public nodes). |
 | `banthreshold` | `100` | Ban score at which a peer is disconnected and banned. |
-| `banduration` | `24h0m0s` | How long a ban lasts. Minimum 1s. |
-| `whitelist` | none | IP address or CIDR network (`192.168.1.0/24`, `::1`) whose peers are never banned and, when inbound, are exempt from `maxsameip` and `maxpeers`. Repeatable. |
+| `banduration` | `24h0m0s` | How long a ban lasts. Minimum 1s (very short durations let misbehaving clearnet peers reconnect quickly). |
+| `whitelist` | none | IP address or CIDR network (`192.168.1.0/24`, `::1`) whose peers are never banned and, when inbound, are exempt from `maxsameip` and `maxpeers`. Repeatable; restrict to narrow trusted hosts/subnets. |
 
 Automatic discovery of the public address (from what outbound peers report) is off when any of these is true: `proxy` or `onion` is set, `nodiscoverip` or `upnp` is set, an `externalip` is given, listening is off, or the network is simnet or regnet. The whitepaper describes [connection limits](../../whitepaper/15-p2p.md#sec:p2p-limits), [banning](../../whitepaper/15-p2p.md#sec:p2p-misbehaviour), [external address discovery](../../whitepaper/15-p2p.md#sec:p2p-external) and [seeding](../../whitepaper/15-p2p.md#sec:p2p-seeding).
 
@@ -246,7 +247,7 @@ These are local relay and mempool policy, not consensus rules: changing them cha
 |---|---|---|
 | `miningaddr` | none | Address paid by blocks this node builds, repeatable (the background template generator picks one at random for each template). Must be valid on the active network. Required by the `getwork`, `generate` and `setgenerate` RPCs, and the background template generator runs only when at least one is set. |
 | `generate` | off | Start the built-in CPU miner at startup. Requires a `miningaddr`. |
-| `blockmaxsize` | `375000` | Largest block template to build, in bytes. Must be between 1000 and the network's maximum block size minus 1000 (see the [network table](#network-selection)). |
+| `blockmaxsize` | `375000` | Largest block template to build, in bytes. Must be between 1000 and the network's base maximum block size (`MaximumBlockSizes[0]`, 1,000,000 on simnet/regnet) minus 1000 (see the [network table](#network-selection)). |
 | `miningtimeoffset` | `0` | Seconds subtracted from a template's timestamp (positive values move it into the past). |
 | `nonaggressive` | off | Do not build templates on the tip's parent when the tip has too few votes. See [choosing the parent](../../whitepaper/17-policy.md#sec:policy-parent). |
 | `nominingstatesync` | off | Do not ask newly synced peers for their current tip blocks and those blocks' votes (treasury spends are still requested). |

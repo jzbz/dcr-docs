@@ -48,6 +48,9 @@ So control of the voting key is control over *how and whether* the ticket votes,
 - hold your funds hostage or delay them. If it does not vote, the ticket is revoked automatically and the money returns to your commitment address (see [If your VSP goes offline or closes](#if-your-vsp-goes-offline-or-closes));
 - make your ticket more or less likely to be drawn.
 
+!!! danger "Never share the extended public key (`dpub`) of a staking account"
+    Because Decred derives an account's child keys without hardened derivation, anyone who holds both an account's extended public key (`dpub`) and any single private voting key from that account can derive **every private key** in that account and spend its funds. Keep the `dpub` of any account used to buy VSP tickets (or supply their voting keys) strictly private; see [Manage accounts and passphrases](../wallets/accounts-and-passphrases.md#view-an-accounts-extended-public-key) and [Privacy beyond mixing](../privacy/privacy-practices.md#never-share-mixed-or-voting-extended-public-keys).
+
 ## What you trust a VSP to do
 
 Using a VSP still involves trust, but only for two things.
@@ -138,11 +141,11 @@ Thanks to automatic revocations (Decred Change Proposal DCP-0009, in force since
 
 **The VSP closes to new tickets.** A closed VSP shows "This Voting Service Provider is closed" on its homepage. It still votes tickets whose fees are already paid, but it accepts no new ones. Choose another VSP for future purchases.
 
-**The VSP disappears for good.** Your remaining tickets with it will be missed and revoked one by one as they are drawn, returning the ticket price each time. To keep earning their rewards, you can vote them yourself: your wallet holds each ticket's voting key, so running it as a [solo voting](solo-voting.md) wallet lets you vote them directly.
+**The VSP disappears for good.** Your remaining tickets with it will be missed and revoked one by one as they are drawn, returning the ticket price each time. With `dcrwallet` (or a Decrediton 33-word seed restored into `dcrwallet`), your wallet holds each ticket's voting key, so running it as a [solo voting](solo-voting.md) wallet lets you vote them directly and keep earning their rewards. Bison Wallet 1.0.6 has no solo-voting mode and uses an incompatible app seed, so tickets bought in Bison Wallet's built-in wallet cannot be moved to `dcrwallet` for solo voting.
 
 ### Changing VSP
 
-Each ticket stays with the VSP that registered it. To change VSP, choose a different one for your next tickets. A ticket whose fee payment failed (**Fee Error** in Decrediton) can be registered with a different VSP; wallets do not move a ticket whose fee is already paid.
+Each ticket stays with the VSP that registered it. To change VSP, choose a different one for your next tickets. A ticket whose fee payment failed (**Fee Error** in Decrediton) can be registered with a different VSP, though note that the first VSP normally already received that ticket's voting key before the fee payment failed (it still cannot touch your funds, but both VSPs then hold that ticket's voting key); wallets do not move a ticket whose fee is already paid.
 
 After restoring a wallet from its seed, the wallet has to ask each VSP again which of your tickets it holds. [Back up and restore your wallet](../wallets/back-up-and-restore.md) covers that step.
 

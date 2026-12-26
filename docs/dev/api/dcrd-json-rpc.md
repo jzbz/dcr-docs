@@ -26,7 +26,7 @@ description: "Connect to dcrd's JSON-RPC server over HTTPS or websockets, authen
 
 ### Turn the server on
 
-The RPC server runs only when credentials exist: `rpcuser` and `rpcpass`, or `rpclimituser` and `rpclimitpass`, or `authtype=clientcert`. With basic authentication and no complete pair, `dcrd` disables RPC. On its first start without a config file, `dcrd` writes `dcrd.conf` with a random `rpcuser` and `rpcpass`, so the server is on at once ([Set up the command-line wallet](../../user/wallets/command-line.md) walks through this). When `--simnet` or `--regnet` is given on the command line, `dcrd` neither writes nor reads the default `dcrd.conf`: pass `--rpcuser` and `--rpcpass` as flags, or point `--configfile` at a file. `norpc=1` turns the server off.
+The RPC server runs only when credentials exist: `rpcuser` and `rpcpass`, or `rpclimituser` and `rpclimitpass`, or `authtype=clientcert`. With basic authentication and no complete pair, `dcrd` disables RPC. On its first start without a config file, `dcrd` writes `dcrd.conf` with a random `rpcuser` and `rpcpass`, so the server is on at once ([Set up the command-line wallet](../../user/wallets/command-line.md) walks through this). When `--simnet` or `--regnet` is given on the command line, `dcrd` neither writes nor reads the default `dcrd.conf`: point `--configfile` at a `chmod 600` config file (or put `simnet=1` inside `dcrd.conf` instead of on the command line; avoid passing `--rpcpass` as a CLI flag, which exposes it in shell history and process listings). `norpc=1` turns the server off.
 
 The server listens only on this machine unless you add `rpclisten` lines. The port follows the network (`testnet=1`, `simnet=1`, `regnet=1`) when you leave it out of `rpclisten`.
 

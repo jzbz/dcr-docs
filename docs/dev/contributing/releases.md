@@ -160,16 +160,17 @@ The commands are for Linux. On macOS, use `shasum -a 256` where they use `sha256
 mkdir -p ~/decred-repro && cd ~/decred-repro
 curl -LO https://github.com/decred/decred-binaries/releases/download/v2.1.7/decred-v2.1.7-manifest.txt
 curl -LO https://github.com/decred/decred-binaries/releases/download/v2.1.7/decred-v2.1.7-manifest.txt.asc
-gpg --verify decred-v2.1.7-manifest.txt.asc
+gpg --verify decred-v2.1.7-manifest.txt.asc decred-v2.1.7-manifest.txt
 ```
 
 ```text title="Expected output (abridged)"
+gpg: Signature made Wed 14 Oct 2026 09:15:15 AM EDT
 gpg: Good signature from "Decred Release <release@decred.org>" [unknown]
 Primary key fingerprint: FD13 B683 5E24 8FAF 4BD1  838D 6DF6 34AA 7608 AF04
      Subkey fingerprint: F516 ADB7 A069 852C 7C28  A02D 6D89 7EDF 518A 031D
 ```
 
-Do not continue unless the output says `Good signature from "Decred Release <release@decred.org>"` and the primary key fingerprint is `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04`. If you have certified the key, gpg omits the fingerprint lines; check the fingerprint with `gpg --fingerprint release@decred.org` instead.
+Pass both filenames explicitly so GnuPG rejects a clearsigned file substituted for the detached `.asc` signature. Do not continue unless the output says `Good signature from "Decred Release <release@decred.org>"`, the signature date matches the release day (14 October 2026, ~13:15 UTC), and the primary key fingerprint is `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04`. If you have certified the key, GnuPG omits the fingerprint lines; run `gpg --status-fd 1 --verify decred-v2.1.7-manifest.txt.asc decred-v2.1.7-manifest.txt` and check that the `VALIDSIG` line's primary key fingerprint is `FD13B6835E248FAF4BD1838D6DF634AA7608AF04` (rather than `gpg --fingerprint release@decred.org`, which lists every matching UID in your keyring regardless of which key signed).
 
 ### Step 2: Find the Go version the release used
 
@@ -201,7 +202,7 @@ git log -1 --format='%H %s'
 e2f601f843dc7d5d2fcc158f660973da132ad048 Prepare v2.1.7
 ```
 
-Git reports a detached HEAD, which is expected for a tag checkout. The tag is signed; GitHub shows it as **Verified**. You do not need to clone dcrd, dcrwallet or the other programs: the `go.sum` files fix the content of every module, and the Go command checks each module download against them.
+Git reports a detached HEAD, which is expected for a tag checkout. The tag is signed; run `git verify-tag v2.1.7` locally once you have the signer's public key (GitHub also shows it as **Verified**). You do not need to clone dcrd, dcrwallet or the other programs: the `go.sum` files fix the content of every module, and the Go command checks each module download against them.
 
 ### Step 4: Build one target with the same Go
 

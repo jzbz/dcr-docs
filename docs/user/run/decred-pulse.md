@@ -27,7 +27,13 @@ In v2.0.0, every daemon beyond `dcrd` is optional and stays idle until you confi
 
 - **Node monitor and database-free explorer:** tracks sync progress, peers, mempool, treasury spends (TSPENDs), blocks, transactions and addresses directly from `dcrd`'s remote procedure call (RPC) server with no PostgreSQL database.
 - **Wallet management:** in v1, watch-only tracking via extended public key (`xpub`) import; in v2.0.0, full seed wallets as well as watch-only accounts, StakeShuffle mixing, VSP staking, automatic ticket buying, consensus/treasury/Politeia governance voting, offline signing, shared multisig over Bison Relay and `dcrtime` timestamping.
-- **Integrated apps (v2.0.0):** embedded Lightning (`dcrlnd`), DCRDEX (`bisonw`), Bison Relay (`brclientd`), optional Tor routing for all daemons (including optional inbound `.onion` for `dcrd` and `dcrlnd`), 12 Umbrel home-screen widgets (staged in `dcrpulse-umbrel/`) and an opt-in Model Context Protocol (MCP) server for AI agents (disabled by default; requires setting the dashboard password first).
+- **Integrated apps (v2.0.0):** embedded Lightning (`dcrlnd`), DCRDEX (`bisonw`), Bison Relay (`brclientd`), optional Tor routing for all daemons (with an inbound `.onion` service for `dcrlnd`, and for `dcrd` once running `dcrd` 2.2+; `dcrd` 2.1.7 does not natively support `.onion` peers — see [Run a full node](full-node.md#3-run-over-tor-optional)), 12 Umbrel home-screen widgets (staged in `dcrpulse-umbrel/`) and an opt-in Model Context Protocol (MCP) server for AI agents (disabled by default; requires setting the dashboard password first).
+
+!!! warning "AI agent MCP server boundaries and network exposure"
+    The opt-in MCP server uses per-agent bearer tokens, optional IP/CIDR allowlists, capability domains (`node` read-only by default; wallet, staking, Lightning, DEX and Bison Relay opt-in) and capped spend grants. Review these risks before enabling it:
+
+    - **Transport and host bindings:** both the agents MCP server (`8090` in Docker Compose) and Bison Relay MCP bridge (`8891`) speak **plain HTTP** unless you turn on TLS in Settings. Docker Compose binds both to `127.0.0.1` by default, but the Umbrel and ZimaOS manifests set `MCP_BIND=0.0.0.0` and publish host ports `8750` and `8751` — enable TLS and restrict LAN access before turning MCP on.
+    - **Prompt injection and hot wallets:** only grant write or spend capabilities to agents you trust, cap spend grants tightly, and keep only operating float in hot wallets connected to automated tools.
 
 ## Requirements
 
@@ -49,12 +55,13 @@ In v2.0.0, every daemon beyond `dcrd` is optional and stays idle until you confi
 Until the Umbrel App Store publishes v2.0.0, you can run the current release (with `dcrd` and `dcrwallet` 2.1.7) on any Linux host with Docker and Docker Compose:
 
 ```bash
-git clone https://github.com/karamble/dcrpulse.git
+git clone --branch v2.0.0 https://github.com/karamble/dcrpulse.git
 cd dcrpulse
 cp env.example .env
+chmod 600 .env
 ```
 
-Edit `.env` to set strong random values for `DCRD_RPC_PASS`, `DCRWALLET_RPC_PASS` and `DCRDEX_RPC_PASS`, then pull and start the stack:
+Review `docker-compose.yml` (the stack pulls community-built container images rather than official `decred-binaries` archives) and edit `.env` to set strong random values for `DCRD_RPC_PASS`, `DCRWALLET_RPC_PASS` and `DCRDEX_RPC_PASS`, then pull and start the stack:
 
 ```bash
 docker compose pull
@@ -62,7 +69,7 @@ docker compose up -d
 docker compose logs -f dcrd
 ```
 
-The dashboard binds to `http://127.0.0.1:8080` by default (with `dcrd` peer-to-peer on port `9108` and RPC ports `9109`, `9110` and `9111` bound to `127.0.0.1`). Use the bundled Makefile helpers to inspect it:
+The dashboard binds to `http://127.0.0.1:8080` by default (with `dcrd` peer-to-peer on port `9108` and RPC ports `9109`, `9110` and `9111` bound to `127.0.0.1`). Set a dashboard app password in the web interface immediately on first login. Use the bundled Makefile helpers to inspect it:
 
 ```bash
 make sync-status
@@ -71,6 +78,13 @@ make dcrctl CMD="getblockcount"
 
 !!! warning "Do not expose the dashboard unencrypted without a password"
     The dashboard speaks plain HTTP and binds to `127.0.0.1` by default. If you change `DASHBOARD_HOST_BIND` to expose it on a local network or behind a reverse proxy, set a dashboard app password first and terminate Transport Layer Security (TLS) at the proxy.
+
+## Back up embedded wallets
+
+Decred Pulse v2.0.0 is community-maintained container software that can run hot wallets (`dcrwallet`, `dcrlnd`, `bisonw` and `brclientd`) on an always-on host. Keep only operating amounts in server hot wallets, move long-term holdings to [cold storage](../security/cold-storage.md), and back up every secret off the host before funding it:
+
+- **`dcrwallet` 33-word seed** and **Bison Wallet 15-word app seed** (plus exported DCRDEX `.json` account files, stored encrypted or offline): see [Back up and restore your wallet](../wallets/back-up-and-restore.md).
+- **`dcrlnd` 24-word seed** (plus any optional cipher seed passphrase) and a current off-host copy of **`channel.backup`** after every channel open or close: see [Back up and protect Lightning funds](../lightning/backups-and-watchtowers.md).
 
 ### ZimaOS and TrueNAS SCALE
 

@@ -73,6 +73,7 @@ The ports in this table are the same on every network unless the row says otherw
 
 Outbound connections:
 
+- **All-interface services still need transport and access controls.** `vspd` on `:8800` serves plain HTTP and must sit behind a TLS reverse proxy; keep TLS on (or use a TLS proxy) for `dcrpool`'s `:8080` web UI; and keep `dcrtimed` Store mode behind a Proxy and firewall rather than exposing `0.0.0.0:49152` directly.
 - **`politeiavoter`** connects to dcrwallet's gRPC port: 9111, or 19111 with `--testnet`.
 - **Bison Wallet's built-in DCRDEX servers** are `dex.decred.org:7232` on mainnet and `bison.exchange:17232` on testnet (`client/core/core.go`). A server address entered without a port gets 7232. The testnet server did not resolve in November 2026; [Networks](../environment/index.md) records the state of testnet services.
 - **`vspd`** connects to `dcrd` and its voting wallets at the ports in the first table (9109 and 9110 on mainnet).

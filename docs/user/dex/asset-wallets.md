@@ -87,11 +87,15 @@ The steps use Bitcoin Core; the other full nodes follow the same pattern, with t
 
     ```ini title="bitcoin.conf"
     server=1
+    rpcbind=127.0.0.1
     rpcuser=<USERNAME>
     rpcpassword=<PASSWORD>
     ```
 
     `<USERNAME>` and `<PASSWORD>` are credentials you make up for this connection. The node also needs a wallet loaded at startup (in Bitcoin Core, `wallet=<WALLET_NAME>`).
+
+    !!! warning "Protect local RPC credentials and wallet encryption"
+        Bitcoin-family full nodes and Electrum serve JSON-RPC over **plain HTTP without TLS**. Keep `rpcbind=127.0.0.1` so the RPC port is reachable only on this machine (use an SSH tunnel or VPN if connecting across hosts), restrict the config file to your user (`chmod 600 bitcoin.conf`), and keep the external wallet encrypted with a strong passphrase rather than leaving it unencrypted on disk.
 
 2. Let the node sync fully, then start Bison Wallet.
 3. In **Wallet**, select the asset, click its **Create a ... Wallet** button and choose the **External** tab (**Litecoin Core (external)** or **Firo Core (external)** for those assets). Assets with one wallet type (Bitcoin Cash, Dash, DigiByte, Dogecoin, Zcash) show no tabs.
@@ -119,7 +123,7 @@ You should see **Wallet Type** with the tab's name (for example **External**) an
     setconfig('rpcport', '<PORT>')
     ```
 
-    `<PORT>` is any free port, such as 7777. Restart Electrum and leave it open with the wallet loaded.
+    `<PORT>` is any free port, such as 7777. Electrum listens on `127.0.0.1` over plain HTTP (no TLS) and writes `rpcpassword` in plain text to its config file: restrict that file to your user (`chmod 600 ~/.electrum/config` on Linux), clear console history after setting the password, and keep your Electrum wallet encrypted. Restart Electrum and leave it open with the wallet loaded.
 
 2. In Bison Wallet, choose the **Electrum (external)** tab (**Electrum-LTC (external)**, **Electrum-Firo (external)**).
 3. Enter **JSON-RPC Username**, **JSON-RPC Password** and **JSON-RPC Port** (Bison Wallet has no default port for Electrum). Click **show additional settings** only if you need to change **JSON-RPC Address** (default `127.0.0.1`), **Wallet File** (empty means Electrum's `default_wallet`), or fee settings.

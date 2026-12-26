@@ -7,16 +7,19 @@
   site name alone. The theme tests page.is_homepage for that, which
   Zensical does not set; the home page is the one with an empty URL.
 #}
+{% macro page_label() -%}
+  {%- set name = page.meta.title if page.meta and page.meta.title else page.title | striptags -%}
+  {%- if page.url[:11] == "whitepaper/" and page.url != "whitepaper/" -%}
+    Decred Technical Whitepaper - {{ name }}
+  {%- else -%}
+    {{ name }}
+  {%- endif -%}
+{%- endmacro %}
 {% block htmltitle %}
   {% if page and page.url != "" and (page.title or (page.meta and page.meta.title)) %}
-    {% set name = page.meta.title if page.meta and page.meta.title else page.title | striptags %}
-    {% if page.url[:11] == "whitepaper/" and page.url != "whitepaper/" %}
-      <title>{{ config.site_name }} - Decred Technical Whitepaper - {{ name }}</title>
-    {% else %}
-      <title>{{ config.site_name }} - {{ name }}</title>
-    {% endif %}
+    <title>{{ config.site_name | e }} - {{ page_label() | e }}</title>
   {% else %}
-    <title>{{ config.site_name }}</title>
+    <title>{{ config.site_name | e }}</title>
   {% endif %}
 {% endblock %}
 
@@ -27,7 +30,7 @@
 #}
 {% block extrahead %}
   {% if page and page.url != "" and (page.title or (page.meta and page.meta.title)) %}
-    {% set og_title = (page.meta.title if page.meta and page.meta.title else page.title | striptags) ~ " - " ~ config.site_name %}
+    {% set og_title = page_label() ~ " - " ~ config.site_name %}
   {% else %}
     {% set og_title = config.site_name %}
   {% endif %}
@@ -36,20 +39,20 @@
   <meta name="theme-color" content="#05070e" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="{{ config.site_name }}">
-  <meta property="og:title" content="{{ og_title }}">
-  <meta property="og:description" content="{{ og_description }}">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ og_title | e }}">
+  <meta property="og:description" content="{{ og_description | e }}">
   {% if page and page.canonical_url %}
-    <meta property="og:url" content="{{ page.canonical_url }}">
+    <meta property="og:url" content="{{ page.canonical_url | e }}">
   {% endif %}
-  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image" content="{{ og_image | e }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Decred Docs: guides for Decred users and builders">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ og_title }}">
-  <meta name="twitter:description" content="{{ og_description }}">
-  <meta name="twitter:image" content="{{ og_image }}">
+  <meta name="twitter:title" content="{{ og_title | e }}">
+  <meta name="twitter:description" content="{{ og_description | e }}">
+  <meta name="twitter:image" content="{{ og_image | e }}">
   <meta name="twitter:image:alt" content="Decred Docs: guides for Decred users and builders">
 {% endblock %}
 

@@ -171,7 +171,7 @@ The sidebar on the left holds every feature. **Total Balance** and the sync stat
 Worth knowing:
 
 - **Staking** first asks you to click **I understand and accept the risks**. Tickets lock funds for weeks or months and cannot be cancelled; read [How staking works](../staking/index.md) first.
-- **DEX** must be switched on with **Enable DEX**, which restarts the wallet. Decrediton suggests a separate wallet for trading; standalone [Bison Wallet](bison-wallet.md) offers the same trading.
+- **DEX** must be switched on with **Enable DEX**, which restarts the wallet. Decrediton suggests a separate wallet for trading; standalone [Bison Wallet](bison-wallet.md) offers the same trading. In Decrediton 2.1.7, record the 15-word DEX Account Seed from **Settings** > **View Application Seed** inside **Launch DEX Window** (not the initial confirmation prompt, which has a known display bug; see [DCRDEX](../dex/index.md)).
 - The mixer and the automatic ticket buyer run only while Decrediton is open.
 - Watch-only wallets have no **Lightning Transactions**. Trezor and Ledger wallets have no **Staking**, **Governance**, **DEX** or Lightning, and Ledger wallets also have no **Privacy and Security**.
 

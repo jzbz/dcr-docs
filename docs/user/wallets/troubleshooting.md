@@ -117,7 +117,7 @@ Try two fixes, in this order:
 
     **Rescan:** open the Decred wallet's **Settings** and click **Rescan** under **Other Actions**.
 
-    **Discover address usage:** the same settings have an **Address Gap Limit** option. [Back up and restore your wallet](back-up-and-restore.md) gives the steps.
+    **Discover address usage:** **Rescan** only scans from the wallet's birthday, and changing **Address Gap Limit** under **Settings** does not trigger discovery on an already-created wallet. [Back up and restore your wallet](back-up-and-restore.md#funds-look-missing) gives the restore steps with a higher gap limit.
 
 === "Command line"
 
@@ -262,7 +262,8 @@ Never share, with anyone, for any reason:
 
 - your seed, Bison Wallet app seed or Trezor/Ledger recovery phrase;
 - your private passphrase, public passphrase or app password;
-- your wallet files (`wallet.db`, `dexc.db`) or RPC passwords from `.conf` files.
+- exported DCRDEX account `.json` files (such as `dcrAccount-*.json`), which contain your account's private key unencrypted;
+- your wallet files (`wallet.db`, `wallet.redb`, `dexc.db`) or RPC passwords from `.conf` files.
 
 No real helper needs these. A website that asks you to "validate", "sync" or "fix" your wallet by entering your seed is stealing it. Logs can also contain addresses, transaction IDs and peer IP addresses, so read what you paste. See [Get help and join the community](../reference/index.md) for reporting bugs and vulnerabilities.
 

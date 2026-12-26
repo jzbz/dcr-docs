@@ -198,7 +198,7 @@ The states follow [the threshold state machine](../../whitepaper/13-voting.md#se
 | 784 to 1,103 | `lockedin` |
 | 1,104 onward | `active` |
 
-`getvoteinfo` reports the state for the block after the tip, so its status changes one block before each boundary. Repeat with `no` to see `failed`. Keep the forced choice in the simnet entry you commit.
+`getvoteinfo` reports the state for the block after the tip, so its status changes one block before each boundary. Repeat with `no` to see `failed`. Keep the forced choice in the simnet entry you commit, and delete the temporary `go.work` and `go.work.sum` files from your `dcrwallet` checkout (`rm -f go.work go.work.sum`) afterward — `dcrwallet`'s `.gitignore` does not exclude them.
 
 ### Testnet
 

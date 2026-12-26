@@ -102,7 +102,7 @@ The order panel now shows **Waiting for confirmations...** with a count of confi
 
 The server can never take the bond: the coins return to your wallet after the lock time, about two months away on mainnet. While **Auto Renew** is on, the app posts replacement bonds so your tier stays active.
 
-Now save a copy of the account: open the menu, click **Settings**, click `dex.decred.org:7232` under **Registered Dexes**, then click **Export Account**. The app saves the account as a file. Store it offline like a seed: it contains your account's private key, so anyone who has it can act as your account.
+Now save a copy of the account: open the menu, click **Settings**, click `dex.decred.org:7232` under **Registered Dexes**, then click **Export Account**. The browser downloads an unencrypted `.json` file into your `Downloads` folder containing your account's private key: move it to encrypted or offline storage (avoid cloud-synced folders), then delete the copy from `Downloads` and empty Trash. Anyone who has that file can act as your account.
 
 ## Step 5: Place a small limit order
 

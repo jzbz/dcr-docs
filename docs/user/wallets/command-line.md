@@ -207,9 +207,9 @@ The wallet has been created successfully.
 ```
 
 1. **Private passphrase**: choose a strong, unique one. It encrypts your private keys and is needed to send, buy tickets and vote. Nothing is shown as you type.
-2. **Public data encryption**: press ++enter++. A public passphrase hides your addresses and transactions in the wallet file, but must be supplied at every start (`--promptpublicpass`).
+2. **Public data encryption**: press ++enter++. A public passphrase encrypts the wallet's public keys (including extended public keys) so the file cannot be opened without it, but does not encrypt transaction records, and must be supplied at every start (`--promptpublicpass`).
 3. **Existing seed**: press ++enter++. To restore instead, see [Back up and restore your wallet](back-up-and-restore.md).
-4. **Seed**: write all 33 words on paper, in order (the hex line is the same seed). Type `OK` only after checking them.
+4. **Seed**: write all 33 words on paper, in order (the hex line is the same seed). Type `OK` only after checking them, then close the terminal window (or clear its scrollback and any `tmux`/`screen` history) so the seed does not stay in terminal memory.
 5. **Extra account**: press ++enter++.
 
 !!! danger "Your seed is your money"

@@ -237,7 +237,7 @@ dcrwallet -C ~/dcrsimnet/dcrwallet.conf --enableticketbuyer --ticketbuyer.limit=
 A limit of ten tickets per block is more than the five each block consumes, so the pool grows. Now mine to height 146, pausing a second after each block so the wallet has time to buy tickets and vote:
 
 ```bash
-for i in $(seq 112); do nodectl generate 1 > /dev/null; sleep 1; done
+for i in $(seq 112); do nodectl generate 1 > /dev/null || break; sleep 1; done
 walletctl getstakeinfo
 ```
 
@@ -250,8 +250,8 @@ walletctl getstakeinfo
 Blocks 144, 145 and 146 each carried five of your votes. Compare the blocks either side of stake validation height:
 
 ```bash
-nodectl getblockheader $(nodectl getblockhash 143) | grep voters
-nodectl getblockheader $(nodectl getblockhash 144) | grep voters
+nodectl getblockheader "$(nodectl getblockhash 143)" | grep voters
+nodectl getblockheader "$(nodectl getblockhash 144)" | grep voters
 ```
 
 Block 143 has `"voters": 0` and block 144 has `"voters": 5`. Each vote in block 144 approves or disapproves block 143: tickets vote on the parent of the block that includes them ([the whitepaper's block vote rules](../../whitepaper/08-staking.md#sec:staking-block-votes)).
@@ -287,7 +287,7 @@ walletctl settreasurypolicy 02a36b785d584555696b69d1b2bbeff4010332b301e3edd316d7
 nodectl gettreasurybalance
 ```
 
-`gettreasurybalance` reports the balance in atoms. Get an address to pay, then send 10 DCR to it from the treasury:
+This key is public on simnet; never pass a real mainnet WIF private key on the command line, where shell history and process listings expose it to other local users. `gettreasurybalance` reports the balance in atoms. Get an address to pay, then send 10 DCR to it from the treasury:
 
 ```bash
 walletctl getnewaddress
@@ -311,7 +311,10 @@ nodectl gettreasuryspendvotes
 Voting starts at the first multiple of 48 above the next block's height and lasts 144 blocks. A TSPEND can only be mined in a block whose height is a multiple of 48, and only once its yes votes reach 60% of all votes cast plus all votes still possible in the window, with a quorum of 20% of the window's maximum votes (144 here) ([the voting window](../../whitepaper/12-treasury.md#sec:treasury-window)). With all five votes yes in every block, that takes 87 voting blocks, so the example spend is mined at height 288, the second boundary after 192. Mine until it leaves the mempool, about 140 blocks:
 
 ```bash
-while [ "$(nodectl getrawmempool false tspend)" != "[]" ]; do nodectl generate 1 > /dev/null; sleep 1; done
+while pool=$(nodectl getrawmempool false tspend) && [ "$pool" != "[]" ]; do
+  nodectl generate 1 > /dev/null || break
+  sleep 1
+done
 walletctl gettransaction <TSPEND_HASH>
 nodectl gettreasurybalance
 ```

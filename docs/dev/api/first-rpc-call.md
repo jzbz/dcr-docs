@@ -52,6 +52,7 @@ simnet=1
 rpcuser=simuser
 rpcpass=$(openssl rand -hex 16)
 EOF
+chmod 600 "$HOME/dcr-simnet/dcrd/dcrd.conf"
 dcrd --appdata="$HOME/dcr-simnet/dcrd"
 ```
 
@@ -114,7 +115,7 @@ curl -sS -K - --cacert "$DCR_RPCCERT" \
 {"jsonrpc":"1.0","result":0,"error":null,"id":1}
 ```
 
-`-K -` makes curl read extra settings from standard input, and the here-string (`<<<`) after the URL supplies the `user` setting. The password therefore never appears in the process list, where other users of a shared computer could see it if it were passed with `--user`.
+`-K -` makes curl read extra settings from standard input, and the here-string (`<<<`) after the URL supplies the `user` setting. The password therefore never appears in the process list, where other users of a shared computer could see it if it were passed with `--user`. Note that curl's config syntax interprets `"`, `\` and newlines inside quoted values, so use hex/alphanumeric credentials or escape `\` and `"` when adapting this pattern.
 
 The request body has four fields:
 
@@ -198,7 +199,8 @@ function call(method, ...params) {
     headers: { "Content-Type": "application/json" },
   };
   return new Promise((resolve, reject) => {
-    const req = https.request(options, (res) => {
+    const req = https.request({ ...options, timeout: 30_000 }, (res) => {
+      res.setEncoding("utf8");
       let data = "";
       res.on("data", (chunk) => (data += chunk));
       res.on("end", () => {
@@ -212,6 +214,7 @@ function call(method, ...params) {
         resolve(reply.result);
       });
     });
+    req.on("timeout", () => req.destroy(new Error("request timed out")));
     req.on("error", reject);
     req.end(body);
   });
@@ -231,8 +234,12 @@ const res = await fetch("https://127.0.0.1:19556", {
   method: "POST",
   headers: { Authorization: `Basic ${auth}` },
   body: JSON.stringify({ jsonrpc: "1.0", id: 1, method: "getblockcount", params: [] }),
+  signal: AbortSignal.timeout(30_000),
 });
-console.log(await res.json());
+if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).trim()}`);
+const reply = await res.json();
+if (reply.error) throw new Error(`${reply.error.code}: ${reply.error.message}`);
+console.log(reply.result);
 ```
 
 ```bash
@@ -258,6 +265,7 @@ username=$DCR_RPCUSER
 password=$DCR_RPCPASS
 cafile=$HOME/dcr-simnet/dcrd/rpc.cert
 EOF
+chmod 600 "$HOME/dcr-simnet/dcrwallet/dcrwallet.conf"
 export DCR_WALLETCERT="$HOME/dcr-simnet/dcrwallet/rpc.cert"
 ```
 
@@ -325,8 +333,8 @@ except RuntimeError as e:
     print("locked:", e)                     # -13: wallet or account locked
 
 passphrase = getpass.getpass("Private passphrase: ")
-wallet("walletpassphrase", passphrase, 60)  # unlock for at most 60 seconds
 try:
+    wallet("walletpassphrase", passphrase, 60)  # unlock for at most 60 seconds
     print("signature:", wallet("signmessage", address, "hello"))
 finally:
     wallet("walletlock")                    # lock again as soon as possible
@@ -387,18 +395,33 @@ ws.onmessage = (event) => {
     // params[0] is the serialized block header in hex; the height is the
     // little-endian uint32 at byte offset 128.
     const header = Buffer.from(msg.params[0], "hex");
+    if (header.length < 132) {
+      console.error("unexpected short header:", header.length);
+      return;
+    }
     console.log("block connected, height", header.readUInt32LE(128));
   } else if (msg.method === "blockdisconnected") {
     console.log("block disconnected (reorganization)");
   }
 };
 
-ws.onclose = (event) => console.log("connection closed", event.code);
+ws.onclose = (event) => {
+  for (const { reject } of pending.values()) {
+    reject(new Error(`connection closed (${event.code})`));
+  }
+  pending.clear();
+  console.log("connection closed", event.code);
+};
 
 ws.onopen = async () => {
-  await call("authenticate", process.env.DCR_RPCUSER, process.env.DCR_RPCPASS);
-  await call("notifyblocks");
-  console.log("subscribed at height", await call("getblockcount"));
+  try {
+    await call("authenticate", process.env.DCR_RPCUSER, process.env.DCR_RPCPASS);
+    await call("notifyblocks");
+    console.log("subscribed at height", await call("getblockcount"));
+  } catch (err) {
+    console.error("setup failed:", err);
+    ws.close();
+  }
 };
 ```
 
@@ -535,7 +558,7 @@ Nothing listens on that address and port. Check the port for the network, that `
 - [dcrd JSON-RPC API](dcrd-json-rpc.md): every node method and notification, limited users and websocket details.
 - [dcrwallet JSON-RPC API](dcrwallet-json-rpc.md): every wallet method in 2.1.7, grouped by purpose.
 - [Set up a private simnet](../environment/simnet.md): a full simnet with mining, tickets and votes to test against.
-- [dcrwallet gRPC API](dcrwallet-grpc.md): the wallet's streaming API; its [client examples](https://github.com/decred/dcrwallet/blob/release-v2.1.7/rpc/documentation/clientusage.md) cover C++, C#, Node.js and Python.
+- [dcrwallet gRPC API](dcrwallet-grpc.md): the wallet's streaming API, with working Go, Python and Node.js mTLS client examples.
 - [Talking to dcrd and dcrwallet from Go](../go/rpc-clients.md): typed Go clients that handle all of this for you.
 
 *[API]: application programming interface

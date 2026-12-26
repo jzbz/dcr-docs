@@ -64,6 +64,8 @@ vsp.pubkey=<VSP_PUBKEY>
 vsp.maxfee=0.2
 ```
 
+Because `dcrwallet` never creates `dcrwallet.conf` itself, restrict permissions right after creating it (`chmod 600 ~/.dcrwallet/dcrwallet.conf`).
+
 `<RPCUSER>` and `<RPCPASS>` are credentials you choose; `<VSP_HOST>` and `<VSP_PUBKEY>` come from your VSP, as [Stake with dcrwallet](../../user/staking/stake-with-dcrwallet.md) shows.
 
 - **Sections.** `[Application Options]`, `[Ticket Buyer Options]` and `[VSP Options]`, matched without regard to case. Lines before the first section header are also accepted.
@@ -128,7 +130,7 @@ At startup, an existing wallet is unlocked like this:
 - A watching-only wallet never asks.
 
 !!! warning "A stored passphrase is readable by anyone who can read the file"
-    `pass` keeps the private passphrase in plain text. The sample config advises it only for voting-only wallets or wallets with minimal balances that must start unattended. Never pass it on the command line, where the process list and shell history expose it. An unlocked wallet can be spent from by anyone who reaches its RPC servers with valid credentials.
+    `pass` keeps the private passphrase in plain text. The sample config advises it only for voting-only wallets or wallets with minimal balances that must start unattended. Restrict `dcrwallet.conf` with `chmod 600`, and never pass `pass`, `walletpass`, `password`, `dcrdpassword` or `proxypass` on the command line, where the process list and shell history expose them. Use distinct credentials for `dcrdusername`/`dcrdpassword` rather than letting them fall back to `username`/`password` when `dcrd` and `dcrwallet` have different access scopes. An unlocked wallet can be spent from by anyone who reaches its RPC servers with valid credentials.
 
 ## Network and dcrd connection
 
@@ -288,7 +290,7 @@ With mixing on, the buyer instead starts `ticketbuyer.limit` separate one-ticket
 
 | Option | Default | Description |
 |---|---|---|
-| `vsp.url` | none | Base URL of the VSP that new tickets are registered with, for example `https://<VSP_HOST>`. One VSP at a time. |
+| `vsp.url` | none | Base URL of the VSP that new tickets are registered with, for example `https://<VSP_HOST>`. One VSP at a time. Always use `https://` outside loopback because `payfee` transmits the ticket's private voting key. |
 | `vsp.pubkey` | none | The VSP's base64 public key, shown in its website footer and in the `pubkey` field of `/api/v3/vspinfo`. Every VSP response is checked against it. |
 | `vsp.sync` | off | At startup, ask the VSP about every unspent, unexpired ticket that already has an unconfirmed VSP record in `wallet.db`, and resume handling the ones it manages (skips unmanaged tickets with no local VSP record, such as after a seed restore — use `processunmanagedticket` for those). Needs the wallet unlocked at startup. |
 | `vsp.maxfee` | `0.2 DCR` | Highest VSP fee the wallet pays for one ticket. Must be greater than 0. |
@@ -333,7 +335,7 @@ No separate solver install is needed: a mix succeeds as long as one participant 
 | Option | Default | Description |
 |---|---|---|
 | `txfee` | `0.0001 DCR` per kB | Fee rate for every transaction the wallet creates, tickets included. The `settxfee` RPC changes it until the wallet restarts. |
-| `allowhighfees` | off | Skip the check that rejects a transaction paying more than 1,000 times the default rate (0.1 DCR per kB). |
+| `allowhighfees` | off | Skip the check that rejects a transaction paying more than 1,000 times the default rate (0.1 DCR per kB). Leave off unless deliberately testing; a fee-rate typo burns funds irreversibly. |
 
 `dcrd`'s default minimum relay fee is also 0.0001 DCR per kB, so a lower `txfee` risks transactions that default nodes do not relay.
 
@@ -345,7 +347,7 @@ No separate solver install is needed: a mix succeeds as long as one participant 
 | `logdir` | `<APPDATA>/logs` | Log folder; a subfolder per network is added. |
 | `logsize` | `10M` | Size at which the log file is rotated: a number followed by `K`, `M` or `G` (also `k`, `m`, `g`, `KiB`, `MiB`, `GiB`), in binary units. A number with no unit is rejected. |
 | `nofilelogging` | off | Log to the terminal only. |
-| `profile` | none | Serve Go's profiler over HTTP on this address, at `/debug/pprof`. Repeatable. Bind it to a loopback address such as `127.0.0.1:6062`, never to a public one. |
+| `profile` | none | Serve Go's unauthenticated profiler over HTTP on this address, at `/debug/pprof` (exposes heap profiles and goroutine stacks to any caller). Repeatable. Bind it to a loopback address such as `127.0.0.1:6062`, never to a public one. |
 | `cpuprofile` | none | Write a CPU profile to this file. |
 | `memprofile` | none | Write a memory profile to this file at shutdown. |
 

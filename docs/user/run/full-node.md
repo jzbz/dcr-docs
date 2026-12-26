@@ -37,7 +37,7 @@ Decrediton can run its own `dcrd` instead of working as a light wallet (**Settin
 ### Other ways to run a full node
 
 - **[Decred Pulse](decred-pulse.md)** packages `dcrd` (`--txindex`) with a web dashboard and database-free explorer for Docker, Umbrel, ZimaOS and TrueNAS (use upstream v2.0.0 with `dcrd` 2.1.7; avoid the live Umbrel App Store 1.0.3-patch.1 build until it upgrades past `dcrd` 2.1.3).
-- **`dcroxide`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcroxide)) is an independent, beta (unaudited) pure-Rust full node targeting `dcrd` 2.2 parity, running on mainnet with a Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` (which also compiles Rust Arti Tor for dual clearnet + `.onion` P2P). For audited production mainnet deployments, run Go `dcrd`.
+- **`dcroxide`** ([Run the Rust stack](../../dev/operate/rust-stack.md#dcroxide)) is an independent, beta (unaudited) pure-Rust full node targeting `dcrd` 2.2 parity, running on mainnet with an unsigned community Linux systemd installer at `https://node.dcr.pw/dcroxide.sh` (download and inspect the script before running it as `root`, or build from source; it also compiles Rust Arti Tor for dual clearnet + `.onion` P2P). For audited production mainnet deployments, run Go `dcrd`.
 
 ## Before you start
 
@@ -177,7 +177,7 @@ To route all of `dcrd`'s traffic through Tor:
 
 === "Windows"
 
-    `dcrd` can install itself as a Windows service named `dcrdsvc` (shown as **Dcrd Service**). Put `dcrd.exe` in a permanent folder first, because the service records its path. Then, in PowerShell run as Administrator, in that folder:
+    `dcrd` can install itself as a Windows service named `dcrdsvc` (shown as **Dcrd Service**). Because the service runs as `LocalSystem` (full machine privilege), put `dcrd.exe` in an **Administrator-writable-only** folder first, such as `C:\Program Files\Decred` — never a user-writable folder like `Downloads` or `C:\Users\<USERNAME>\...` — because the service records that path. Then, in PowerShell run as Administrator, in that folder:
 
     ```powershell
     .\dcrd.exe --service install
@@ -215,18 +215,13 @@ To route all of `dcrd`'s traffic through Tor:
       </array>
       <key>RunAtLoad</key>
       <true/>
-      <key>KeepAlive</key>
-      <dict>
-        <key>Crashed</key>
-        <true/>
-      </dict>
       <key>StandardErrorPath</key>
       <string>/Users/<USERNAME>/Library/Application Support/Dcrd/logs/stderr.log</string>
     </dict>
     </plist>
     ```
 
-    Replace `<USERNAME>` with your macOS user name, and the program path with wherever your `dcrd` is (dcrinstall uses `~/decred`). The `logs` folder exists once `dcrd` has run, as in step 1. Then load and check the agent:
+    Replace `<USERNAME>` with your macOS user name, and the program path with wherever your `dcrd` is (dcrinstall uses `~/decred`). The `logs` folder exists once `dcrd` has run, as in step 1. Do not add `KeepAlive` / `Crashed: true`: unlike Linux systemd's `Restart=on-abnormal`, `launchd` restarts on any non-zero exit status, which would loop-restart `dcrd` if a 2.1.7 spend safeguard panics. Then load and check the agent:
 
     ```bash
     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.dcrd.plist
@@ -241,14 +236,16 @@ To route all of `dcrd`'s traffic through Tor:
 
     ```bash
     sudo useradd --system --create-home --home-dir /home/dcrd dcrd
-    sudo mkdir /home/dcrd/decred
-    sudo cp dcrd dcrctl /home/dcrd/decred/
-    sudo chown -R dcrd:dcrd /home/dcrd/decred
+    sudo install -d -o root -g dcrd -m 0750 /home/dcrd/decred
+    sudo install -o root -g dcrd -m 0750 dcrd dcrctl /home/dcrd/decred/
     sudo -u dcrd mkdir -p /home/dcrd/.dcrd/data /home/dcrd/.dcrd/logs
-    sudo curl -fsSL -o /etc/systemd/system/dcrd.service https://raw.githubusercontent.com/decred/dcrd/release-v2.1.7/contrib/services/systemd/dcrd.service
+    curl -fsSL -o /tmp/dcrd.service https://raw.githubusercontent.com/decred/dcrd/e07b56553d6d6af84aa139e33b4f6368c55c9d2d/contrib/services/systemd/dcrd.service
+    less /tmp/dcrd.service
+    sudo install -o root -g root -m 0644 /tmp/dcrd.service /etc/systemd/system/dcrd.service
+    rm /tmp/dcrd.service
     ```
 
-    Read the unit file, then start it and enable it at boot:
+    Keeping `/home/dcrd/decred` and its binaries owned by `root:dcrd` (`0750`) lets the `dcrd` service execute them without being able to overwrite them. The commit hash above pins `dcrd.service` to the `release-v2.1.7` tag; always inspect the downloaded unit file before installing it, then start it and enable it at boot:
 
     ```bash
     sudo systemctl daemon-reload

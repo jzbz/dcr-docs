@@ -1,5 +1,5 @@
 ---
-description: "Install, use and understand Decred Koban, a pure-Rust desktop and WebAssembly wallet with SPV, StakeShuffle mixing, VSP staking, Tor and hardware wallet support."
+description: "Install and use Decred Koban, a pure-Rust desktop and WebAssembly wallet with SPV, StakeShuffle mixing, VSP staking, Tor and hardware wallet support."
 ---
 
 # Decred Koban
@@ -39,6 +39,13 @@ Decred Koban targets Decrediton's core wallet features in a single native binary
 
 Both versions share the same `wallet.redb` database format (`purse-store`), so a backup from one opens in the other. Neither opens Go `dcrwallet`'s `wallet.db` directly; migrating from Decrediton or `dcrwallet` works by restoring your recovery seed.
 
+!!! warning "Web wallet threat model"
+    The browser wallet at `koban.dcr.pw/w/` carries risks that a locally installed desktop binary does not:
+
+    - **Server-delivered code:** every page load executes WebAssembly and JavaScript served by `koban.dcr.pw`, which you cannot PGP-verify before entering a seed. Do not enter seeds protecting significant mainnet funds in the browser.
+    - **Relay metadata:** Web-SPV, governance and `dcrtime` traffic route through the default relay (`data.dcr.pw`), which observes your IP address and query metadata unless you use Tor Browser or a VPN.
+    - **Browser storage eviction:** OPFS and IndexedDB storage can be wiped when you clear site data or when the browser reclaims disk space; always keep your seed written down offline.
+
 ## Install or build
 
 Packaging manifests exist for Linux (Nix flake, Flatpak `pw.dcr.Koban`, Arch AUR `PKGBUILD`), macOS (universal `.app` bundle, Homebrew cask) and Windows (Inno Setup installer, winget). While version 0.1.0 remains untagged, build from source with Rust 1.100.0 or later (Edition 2024):
@@ -46,16 +53,17 @@ Packaging manifests exist for Linux (Nix flake, Flatpak `pw.dcr.Koban`, Arch AUR
 ```bash
 git clone https://github.com/jzbz/dcr-koban.git
 cd dcr-koban
-cargo run --release -p koban-app
+git log -1 --oneline
+cargo run --locked --release -p koban-app
 ```
 
-To also build the pinned `dcroxide` binary for Managed Full Node mode, run `./packaging/build-dcroxide.sh` (or point `KOBAN_DCROXIDE_BIN` at an existing `dcroxide` or `dcrd` binary).
+Check the checked-out commit hash (and verify a signed release tag once tagged releases are published). To also build the pinned `dcroxide` binary for Managed Full Node mode, run `./packaging/build-dcroxide.sh` (or point `KOBAN_DCROXIDE_BIN` at an existing `dcroxide` or `dcrd` binary).
 
 ## Seeds, compatibility and navigation
 
 When you open Decred Koban, the multi-wallet launcher offers **My Wallets**, **Create New**, **Restore Seed**, **Watch-Only**, **Hardware** and **Interactive Demo**:
 
-- **Default seed for new wallets:** 24-word BIP-39 mnemonic (with optional BIP-39 passphrase), deriving SLIP-0044 coin type 42 on mainnet (`m/44'/42'/0'`) and 1 on testnet and simnet.
+- **Default seed for new wallets:** 24-word BIP-39 mnemonic (with optional BIP-39 passphrase), deriving SLIP-0044 coin type 42 on mainnet (`m/44'/42'/0'`) and 1 on testnet and simnet. A 24-word BIP-39 seed cannot be restored in Decrediton, `dcrwallet`, Bison Wallet or `dcr-purse`; choose a 33-word Decred PGP seed under **Advanced** if you want portability with official wallets. Also, unlike a Decred wallet's private passphrase, an optional BIP-39 passphrase is part of key derivation — losing it permanently prevents the 24 words from recovering your funds.
 - **Decrediton and `dcrwallet` seeds:** classic 33-word Decred PGP-wordlist seeds (and 64-character hex seeds) are supported under **Advanced** when creating a wallet and auto-detected on **Restore Seed** alongside 12-to-24-word BIP-39 phrases. PGP seeds do not accept a BIP-39 passphrase.
 - **Backups:** never copy a live `wallet.redb` file by hand while the wallet is running. Use the built-in BLAKE-256-verified backup feature (stored under each wallet's `backups/` folder) in addition to keeping your seed on paper.
 

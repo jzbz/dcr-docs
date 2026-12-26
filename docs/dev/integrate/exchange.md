@@ -103,7 +103,7 @@ Every deposit should go to an address no one else was given.
 dcrctl --wallet getnewaddress deposits ignore
 ```
 
-Store the `Ds` address under a unique constraint, and ask again if it already exists: after a seed restore the wallet derives from the last *used* address and can repeat ones it issued before. Running `accountsyncaddressindex` with your recorded index, as below, makes new addresses continue after it.
+Store the `Ds` address under a unique constraint, and ask again if it already exists: after a seed restore the wallet derives from the last *used* address and can repeat ones it issued before. Running `accountsyncaddressindex` with your recorded index, as below, makes new addresses continue after it once at least one address on the branch has been used (on a branch with no used addresses yet, `dcrwallet` 2.1.7 does not advance the cursor; keep the unique constraint and issue fresh addresses if `getnewaddress` repeats one).
 
 **Record the highest index you issue.** A default restore misses deposits more than `gaplimit` addresses past the last used one. `validateaddress` on an owned address shows its `index`, and `accountaddressindex deposits 0` the next one.
 
@@ -115,6 +115,7 @@ dcrctl --wallet renameaccount account-1 deposits
 dcrctl --wallet renameaccount account-2 reserve
 promptsecret | dcrctl --wallet setaccountpassphrase reserve -
 dcrctl --wallet lockaccount reserve
+dcrctl --wallet walletlock
 dcrctl --wallet importxpub cold <XPUB>
 dcrctl --wallet accountsyncaddressindex deposits 0 <INDEX>
 dcrctl --wallet rescanwallet <HEIGHT>
@@ -174,9 +175,14 @@ A polling loop, with your own `rpc()` helper and database:
 N = 6         # confirmations for ordinary deposits (your policy)
 WINDOW = 257  # relist enough blocks for slow-maturing payouts
 
-def required_confirmations(e):
+def required_confirmations(rpc, e):
     if e["category"] in ("immature", "generate") or e.get("txtype") in ("vote", "revocation"):
         return 257  # spendable once confirmations exceed 256
+    # Regular transactions with a nonzero expiry also need 256-block maturity,
+    # yet listsinceblock still labels them category "receive".
+    tx = rpc("getrawtransaction", [e["txid"], 1])
+    if tx.get("expiry", 0) != 0:
+        return 257
     return N
 
 def poll(rpc, db):
@@ -187,7 +193,7 @@ def poll(rpc, db):
             continue
         atoms = round(e["amount"] * 100_000_000)
         key = (e["txid"], e["vout"])
-        if e["confirmations"] >= required_confirmations(e):
+        if e["confirmations"] >= required_confirmations(rpc, e):
             db.credit_once(key, e["address"], atoms)  # unique on key
         else:
             pending.append((key, e["address"], atoms, e["confirmations"]))
@@ -205,7 +211,7 @@ Rebuild the pending list on every poll: an entry that disappears was disapproved
 :   Streams `attached_blocks` (with their wallet transactions and an `approves_parent` flag), `detached_blocks` after a reorganization, and new `unmined_transactions`.
 
 `WalletService.ConfirmationNotifications`
-:   You stream transaction hashes and a `stop_after` count; it streams back their confirmations, or `-1` once the wallet no longer knows a transaction, for example after a double spend.
+:   You stream transaction hashes and a `stop_after` count; it streams back their confirmations, or `-1` once the wallet no longer knows a transaction (for example after a double spend) **or when the next block disapproves the block's regular tree**. In either case the wallet stops watching that hash, so re-subscribe if a disapproved deposit returns to the mempool, or prefer polling `listsinceblock`.
 
 If you derive addresses yourself, `dcrd`'s websocket methods (`loadtxfilter`, `notifyblocks`, `rescan`) deliver matching transactions, and disapproval and reorganizations are then yours to handle ([dcrd JSON-RPC API](../api/dcrd-json-rpc.md)).
 
@@ -265,7 +271,7 @@ dcrctl --wallet sendmany deposits '{"<ADDRESS_1>":1.25,"<ADDRESS_2>":0.5}'
 
 **Fees.** The wallet pays its `txfee` rate, default 0.0001 DCR/kB, equal to `dcrd`'s minimum relay fee; that normally confirms in the next block while blocks have room. `settxfee` changes it until restart, `getwalletfee` shows it, and `dcrd`'s `estimatesmartfee` suggests a rate when blocks fill. With no replace-by-fee, the fee is final at broadcast ([fees and size](../protocol/transactions.md)).
 
-**Retries.** If publishing fails, the wallet abandons the transaction it built. A timeout in your client proves nothing, though: the payment may have gone out. Record each withdrawal before sending and store the returned hash. Before retrying, look for a `send` entry to that address in `listsinceblock <BLOCKHASH>`, with `<BLOCKHASH>` a block from before the attempt, or in `listtransactions "*" <COUNT>` with a large enough `<COUNT>` (the default is 10). A double payment cannot be undone.
+**Retries.** If publishing fails, the wallet abandons the transaction it built. A timeout in your client proves nothing, though: the payment may have gone out. Record each withdrawal before sending and store the returned hash (or build and sign offline with `createrawtransaction` / `fundrawtransaction` / `signrawtransaction` so you know the exact `txid` before `sendrawtransaction`). Before retrying a timed-out `sendmany` or `sendfrom`, diff `listsinceblock <BLOCKHASH>` (from before the attempt) against your already-recorded withdrawal txids — matching by destination address alone cannot tell a timed-out send apart from an earlier withdrawal to the same address — and check both exact address and amount before assuming it never went out. A double payment cannot be undone.
 
 ### If a withdrawal does not confirm
 

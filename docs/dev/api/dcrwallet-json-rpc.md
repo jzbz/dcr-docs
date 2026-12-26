@@ -153,7 +153,8 @@ flowchart LR
 | Methods not in the handler table, such as `getblockchaininfo` or `decoderawtransaction` | Forwarded to `dcrd` with the wallet's `dcrd` login | Error `-9`: `RPC passthrough requires dcrd RPC synchronization` |
 | `getblock`, `getblockheader`, `gettxout`, `getpeerinfo` | Forwarded to `dcrd` | Answered from the wallet's own data and peers (details in the tables) |
 | `getinfo`, `version`, `help` | Wallet data merged with `dcrd`'s | Wallet data only |
-| `getstakeinfo`, `gettickets` | Can tell live, missed and expired tickets apart | Mature unspent tickets show as `unspent` |
+| `getstakeinfo` | Can tell live, missed and expired tickets apart | Mature unspent tickets count as `unspent` (`live`, `missed` and `expired` are omitted) |
+| `gettickets` | Lists live tickets (and immature with `true`) | Cannot query the live pool; lists only immature tickets when passed `true` (use `ticketinfo` instead) |
 | `ticketinfo` | Reports `unspent` for every mature unspent ticket; use `getstakeinfo` for live and missed counts | Same |
 | Automatic voting (`enablevoting`) | Possible | Refused at startup: `SPV voting is not possible` |
 
@@ -259,7 +260,7 @@ Confirmation counts are only one input to a deposit policy on Decred: a regular-
 | `getwalletfee` | none | number | Fee rate in DCR per kB. |
 | `settxfee` | `amount` | `true` | Sets the fee rate in DCR per kB until `dcrwallet` restarts; the `txfee` option (default 0.0001 DCR/kB, a wallet default) applies after that. |
 
-- A sent transaction cannot be reversed. Check the address network prefix (`Ds` on mainnet) before sending; `validateaddress` returns `"isvalid": false` for an address of another network.
+- A sent transaction cannot be reversed. Check the address network prefix (`Ds` or `Dc` on mainnet) before sending and reject raw 66- or 130-character hex strings (the send RPCs treat them as public keys and pay them); `validateaddress` returns `"isvalid": false` for an address of another network.
 - The `comment` parameters are for Bitcoin compatibility: a non-empty value returns error `-1` `transaction comments are unsupported`.
 - With mixing enabled, a send from the mixed account (`sendtoaddress`, `sendfrom`, `sendmany`, `sendtotreasury`) returns change to `changeaccount` so that unmixed change never lands in the mixed account.
 

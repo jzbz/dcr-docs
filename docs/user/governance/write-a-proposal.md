@@ -105,7 +105,7 @@ This example is fictional and its figures are examples only. A real proposal exp
 
 1. On proposals.decred.org, click **Sign up**. Enter **Email**, **Username**, **Password** (at least 8 characters) and **Verify Password**.
 2. Open the verification link from the email in the **same browser**. Registration creates your **identity**: an Ed25519 key pair generated in the browser. The private key signs everything you submit.
-3. Open the menu under your username > **Account** > **Identity** and click **Download Identity**. Store the file, `politeia-pki.json`, somewhere safe. It contains your private key; anyone who has it can sign as you.
+3. Open the menu under your username > **Account** > **Identity** and click **Download Identity**. Store the file, `politeia-pki.json`, encrypted or offline (`chmod 600`), and delete the copy from your browser's `Downloads` folder and Trash: it contains your private signing key **unencrypted**, and anyone who has it can sign proposals, edits and comments as you. If your account settings offer time-based one-time password (TOTP) two-factor authentication, enable it to protect your login as well.
 4. On the **Credits** tab, click **Pay registration fee**. Send the amount shown to the address shown, in one payment from your own wallet. The dialog's status changes from **Waiting for payment** to **Waiting for confirmations**, and to **Confirmed** after 2 confirmations; the **Registration fee** status on the **Credits** tab then reads **Paid**.
 5. Still on **Credits**, click **Purchase more** and buy one proposal credit. Each submission uses one credit.
 
@@ -131,7 +131,7 @@ You should see your proposal under the menu under your username > **My Proposals
 An administrator reviews new proposals and makes valid ones public, which can take a few days. Then:
 
 - **Answer every question** in the comments, promptly and specifically. Voters read the thread.
-- **Revise the text** with the edit icon on the proposal page. Each edit is a new version, and every version stays visible. Summarize the changes at the end, since many voters read only the final text.
+- **Revise the text** with the edit icon on the proposal page. Each edit is a new version, and every version stays visible. Summarize the changes at the end, since many voters read only the final text. Re-download the updated **Proposal Bundle** (`<TOKEN>-v<VERSION>.json`) after each edit so you keep the signed censorship record for the latest version too.
 - **Authorize when the questions stop.** Click **Authorize voting**. From then on you cannot edit; to change something, click **Revoke voting authorization** first.
 
 An administrator starts the vote after you authorize it, sometimes batching several proposals. RFP submissions are not authorized by their authors: an administrator starts a runoff vote among them after the RFP deadline.
@@ -182,6 +182,9 @@ To prove what you submitted, publish your Markdown file and Proposal Bundle in t
     Censorship record verified!
     Author signature verified!
     ```
+
+    !!! warning "Verify the server public key too"
+        `politeiaverify` checks signatures against the `serverpublickey` embedded **inside the bundle file itself**, so anyone could forge a bundle signed by a key they generated and still see `Censorship record verified!`. Before trusting a bundle shared by someone else, confirm its `serverpublickey` matches `pubkey` from `GET https://proposals.decred.org/api/` (and previously downloaded genuine bundles).
 
 No graphical app verifies bundles. `politeiaverify` ships in the manual Decred command-line release archive (Option B in [Set up the command-line wallet](../wallets/command-line.md); `dcrinstall` does not copy `politeiaverify` into `~/decred` or `%USERPROFILE%\decred`). You can resubmit at any time.
 

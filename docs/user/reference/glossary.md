@@ -514,7 +514,7 @@ Treasury add (TADD)
     See [The treasury](../governance/treasury.md) · whitepaper: [treasury add](../../whitepaper/12-treasury.md#sec:treasury-tadd)
 
 Treasury spend (TSPEND)
-:   The only transaction that can take money out of the treasury. It must be signed with a [Politeia key](#p) and approved by ticket votes over a window of 3,456 blocks (about 12 days). Yes votes must reach 60% of all votes cast plus all votes still possible in the window, and at least 20% of the window's maximum votes must be cast. Spending in any 6,912-block period (about 24 days) is also capped by the limit in [DCP-0013](https://github.com/decred/dcps/blob/master/dcp-0013/dcp-0013.mediawiki): about 4% of the treasury balance, or about 10,781 DCR if that is more. In Decrediton you vote under **Governance** > **Treasury Spending**.
+:   The only transaction that can take money out of the treasury. It must be signed with a [Politeia key](#p) and approved by ticket votes over a window of 3,456 blocks (about 12 days). Yes votes must reach 60% of all votes cast plus all votes still possible in the window, and at least 20% of the window's maximum votes must be cast. Spending in any 6,912-block period (about 24 days) is also capped by the limit in [DCP-0013](https://github.com/decred/dcps/blob/master/dcp-0013/dcp-0013.mediawiki): 4% of the treasury balance (counting spends already made in the window), never less than about 10,781 DCR, with remaining spendable allowance never exceeding the current balance. In Decrediton you vote under **Governance** > **Treasury Spending**.
 
     See [The treasury](../governance/treasury.md) · whitepaper: [treasury spend voting](../../whitepaper/12-treasury.md#sec:treasury-votes)
 

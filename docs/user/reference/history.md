@@ -122,7 +122,7 @@ On 29 August 2023, at block 794,368, two more agendas took effect:
 
 **DCP-0013 and the treasury limit.** The income-based limit from 2022 shrinks along with the block subsidy, and DCP-0013 explains that it would leave most of the treasury unspendable over time. dcrd 2.1.0 (26 November 2025) shipped the `maxtreasuryspend` agenda.
 
-Voting began at block 1,036,288 on 14 December 2025. The agenda took effect at block 1,052,416 on 8 February 2026, ten years to the day after the genesis block. The final tally was 24,451 yes, 3 no and 14,188 abstain votes.[^dcp13] The new limit allows spending of up to 4% of the treasury balance per window of about 24 days, with a fixed floor. [The treasury](../governance/treasury.md) explains it.
+Voting began at block 1,036,288 on 14 December 2025. The agenda took effect at block 1,052,416 on 8 February 2026, ten years to the day after the genesis block. The final tally was 24,451 yes, 3 no and 14,188 abstain votes.[^dcp13] The new limit allows spending of up to 4% of the treasury balance (counting spends already made in the window) per 6,912-block window (about 24 days), with a floor of about 10,781 DCR and remaining spendable allowance capped at the current balance. [The treasury](../governance/treasury.md) explains it.
 
 **Security releases.** dcrd 2.1.6 (18 August 2026) was a mandatory release. Its notes describe a critical consensus-related security fix, state that everyone had to upgrade or risk being forked from the network, and add a fix for a potential mixing deanonymization attack.
 

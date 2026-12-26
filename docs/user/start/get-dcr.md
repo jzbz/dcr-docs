@@ -140,7 +140,7 @@ Mining
 Every route leaves a trail:
 
 - **Exchanges with identity checks** link your name to the address you withdraw to, and the Decred blockchain is public, so anyone who knows that address can follow the coins from there. [Mixing](../privacy/mix-your-dcr.md) with StakeShuffle breaks that on-chain link, but it does not erase the exchange's records.
-- **DCRDEX** asks for no identity, but swaps are public transactions on both chains, and the server sees your network address unless you hide it, for example with Tor.
+- **DCRDEX** asks for no identity, but swaps are public transactions on both chains and both swap contracts publish the same secret hash (letting anyone watching both chains link the two legs), and the server sees your network address unless you hide it, for example with Tor.
 - **Reusing an address** links payments together. Use a fresh one each time.
 
 [Privacy beyond mixing](../privacy/privacy-practices.md) covers these habits in depth.

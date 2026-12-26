@@ -123,7 +123,7 @@ A ticket cannot be cancelled once bought. The [How staking works](../staking/ind
 | Quorum | 3,456 votes (20% of 17,280 possible) | Yes and no votes together must reach 20% of the votes the window can hold. | Consensus · [Tallying and approval](../../whitepaper/12-treasury.md#sec:treasury-tally) |
 | Approval | 60% | Yes votes must reach 60% of all votes cast plus all votes still possible in the window. | Consensus · [Tallying and approval](../../whitepaper/12-treasury.md#sec:treasury-tally) |
 | Earliest approval | 2,304 blocks (about 8 days) after the window opens | The soonest a spend can be mined, even if every ticket votes yes. | Derived · [The voting window](../../whitepaper/12-treasury.md#sec:treasury-window) |
-| Spending limit (DCP-0013) | 4% per 6,912 blocks (about 24 days) | Within any 6,912 blocks, total spends may not exceed 4% of the treasury balance plus the spends already made in that span. The limit never drops below about 10,781 DCR and never exceeds the balance. In force since block 1,052,416. | Consensus · [The balance-based policy](../../whitepaper/12-treasury.md#sec:treasury-policy-dcp13) |
+| Spending limit (DCP-0013) | 4% per 6,912 blocks (about 24 days) | Within any 6,912 blocks, total spends may not exceed 4% of (the current treasury balance plus spends already made in that span), with a floor of about 10,781 DCR; the remaining allowance for new spends never exceeds the current treasury balance. In force since block 1,052,416. | Consensus · [The balance-based policy](../../whitepaper/12-treasury.md#sec:treasury-policy-dcp13) |
 
 The [treasury](../governance/treasury.md) page explains how spends are proposed, voted on and audited.
 

@@ -88,7 +88,7 @@ A mix runs like this:
 4. The participants exchange keys, run the DC-net broadcast, and each checks that its own outputs are in the final transaction before signing it.
 5. The signed transaction is published and mined like any other.
 
-If fewer than four wallets show up, nothing happens and your wallet tries again at the next ten-minute mark. Light wallets (SPV) take part in exactly the same way. Only wallets that speak the same version of the protocol mix together: Bison Wallet 1.0.6, a light wallet, uses an older version than Decrediton and `dcrwallet` 2.1.7, so it mixes only with other wallets on that older version and finds fewer partners.
+If fewer than four wallets show up, nothing happens and your wallet tries again at the next ten-minute mark. Light wallets (SPV) take part in exactly the same way. Only wallets that speak the same version of the protocol mix together: Bison Wallet 1.0.6, a light wallet, uses an older version than Decrediton and `dcrwallet` 2.1.7, so it mixes only with other wallets on that older version, finds fewer partners, and lacks Decred 2.1.6's fix for a potential periodic deanonymization attack and 2.1.7's mixing denial-of-service fixes (use Decrediton or `dcrwallet` 2.1.7 for stronger privacy).
 
 !!! note "No extra software needed"
     One step of every mix needs a participant that can solve a particular equation. Wallets that have the separate `csppsolver` program installed do this for everyone, so mixing works without it as long as some participant in each mix runs one. Advanced users can build it from the [decred/cspp repository](https://github.com/decred/cspp) (`cmd/csppsolver`, which needs the FLINT libraries).

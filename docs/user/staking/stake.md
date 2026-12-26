@@ -92,14 +92,14 @@ Once mixing is set up, both wallets buy tickets from the mixed account and also 
 
 === "Bison Wallet"
 
-    With the Decred wallet showing **Privacy active**, tickets are paid from the `mixed` account. Wait until mixing has moved enough DCR there before you buy.
+    With the Decred wallet showing **Privacy active**, tickets are paid from the `mixed` account. Wait until mixing has moved enough DCR there before you buy. Note that Bison Wallet 1.0.6 embeds older (`dcrwallet` 2.1.3) mixing code lacking Decred 2.1.6's potential periodic deanonymization fix and 2.1.7's mixing denial-of-service fixes, and cannot pair with Decrediton or `dcrwallet` 2.1.5 and later; for stronger mixing privacy, stake mixed funds with Decrediton or `dcrwallet` 2.1.7 ([Mix your DCR](../privacy/mix-your-dcr.md)).
 
 ## Step 5: Set your vote preferences
 
 Your tickets vote on consensus rule changes (agendas) and treasury spends according to choices kept in your wallet. When the wallet pays a VSP fee, it sends your wallet-wide consensus agenda choices automatically, but not wallet-wide treasury spend or Politeia key policies — re-apply or update treasury preferences after buying new tickets so the wallet pushes them to the VSP. An agenda you never set is voted as abstain.
 
 - **Decrediton**: **Governance** > **Consensus Changes** and **Governance** > **Treasury Spending**.
-- **Bison Wallet**: **Set Votes** in the **Staking** panel, with sections **Agendas**, **Treasury Spends** and **Treasury Keys**.
+- **Bison Wallet**: **Set Votes** in the **Staking** panel, with sections **Agendas**, **Treasury Spends** and **Treasury Keys** (in 1.0.6, **Treasury Spends** has no abstain button and **Treasury Keys** lists only keys that already have a policy, so it is empty in a new wallet).
 
 Politeia proposal votes work differently; [Vote with your tickets](../governance/vote.md) covers all three kinds of vote.
 

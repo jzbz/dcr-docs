@@ -89,7 +89,7 @@ dcrd.rpcuser = <DCRD_RPCUSER>
 dcrd.rpcpass = <DCRD_RPCPASS>
 ```
 
-`<ALIAS>` is a public name of up to 32 bytes (32 ASCII characters). `<DCRD_RPCUSER>` and `<DCRD_RPCPASS>` are the values in `dcrd.conf`. Set them explicitly: when they are missing, `dcrlnd` 0.8.1 looks for a `dcrd.conf` in the directory it was started from, which usually fails with `unable to load RPC credentials for dcrd`. `dcrinstall` already writes a `dcrlnd.conf` with these two values filled in. Keep the file readable only by the `dcrlnd` user (`chmod 600`), since the password gives full RPC access to `dcrd`. `dcrd.rpccert` defaults to `rpc.cert` in `dcrd`'s home directory, so a local `dcrd` needs no setting for it. For a `dcrd` on another host, point `dcrd.rpchost` at it, copy its `rpc.cert`, and set `dcrd.rpccert` to the full absolute path of the copy: `dcrlnd` does not expand `~` in this option. `dcrd.rpcclientcert` and `dcrd.rpcclientkey` replace the user and password when `dcrd` uses client certificates.
+`<ALIAS>` is a public name of up to 32 bytes (32 ASCII characters). `<DCRD_RPCUSER>` and `<DCRD_RPCPASS>` are the values in `dcrd.conf`. Set them explicitly: when they are missing, `dcrlnd` 0.8.1 looks for a `dcrd.conf` in the directory it was started from, which usually fails with `unable to load RPC credentials for dcrd`. `dcrinstall` already writes a `dcrlnd.conf` with these two values filled in. Keep the file readable only by the `dcrlnd` user (`chmod 600`), since the password gives full RPC access to `dcrd`. `dcrd.rpccert` defaults to `rpc.cert` in the current user's `~/.dcrd` directory, which works only when `dcrlnd` and `dcrd` share the same Unix user. When `dcrlnd` runs under its own user (as in [step 5](#5-run-it-unattended)) or connects to `dcrd` on another host, copy `dcrd`'s `rpc.cert` (for example `/home/dcrd/.dcrd/rpc.cert`) to a path readable by `dcrlnd` (such as `/home/dcrlnd/.dcrlnd/dcrd.cert`) and set `dcrd.rpccert` to that full absolute path: `dcrlnd` does not expand `~` in this option. `dcrd.rpcclientcert` and `dcrd.rpcclientkey` replace the user and password when `dcrd` uses client certificates.
 
 ### Mode B: Embedded light wallet
 
@@ -123,20 +123,20 @@ dcrwallet.spv = 1
 
 2. **Find the account number.** Run `dcrctl --wallet getaccountaddress lightning`, then `dcrctl --wallet validateaddress <ADDRESS>` with the address it prints. The `accountn` field is the number.
 
-3. **Create a client certificate.** Make a certificate authority (CA) on the wallet host and a client key on the `dcrlnd` host, then sign the client certificate with the CA:
+3. **Create a client certificate.** Make a certificate authority (CA) on the wallet host and a client key on the `dcrlnd` host, then sign the client certificate with the CA. Use `umask 077` (or `chmod 600`) so private keys are created readable only by their owner:
 
     ```bash
     # wallet host
-    openssl genpkey -algorithm ed25519 -out client-ca.key
+    (umask 077 && openssl genpkey -algorithm ed25519 -out client-ca.key)
     openssl req -x509 -nodes -key client-ca.key -sha256 -days 1024 -out client-ca.cert
     # dcrlnd host
-    openssl genpkey -algorithm ed25519 -out client.key
+    (umask 077 && openssl genpkey -algorithm ed25519 -out client.key)
     openssl req -new -key client.key -out client.csr
     # wallet host, after copying client.csr there
     openssl x509 -req -in client.csr -CA client-ca.cert -CAkey client-ca.key -CAcreateserial -out client.cert -days 1024 -sha256
     ```
 
-    Copy `client.cert` back to the `dcrlnd` host. Accept the defaults at the `openssl req` prompts. The LibreSSL that ships with macOS and OpenBSD may not support Ed25519 keys.
+    Copy `client.cert` back to the `dcrlnd` host and move `client-ca.key` offline (or delete it if you will not issue more client certificates): anyone who obtains `client-ca.key` can mint client certificates trusted by `dcrwallet`. Accept the defaults at the `openssl req` prompts. The LibreSSL that ships with macOS and OpenBSD may not support Ed25519 keys.
 
 4. **Configure `dcrwallet`** to trust the CA, and to listen beyond `localhost` if `dcrlnd` runs elsewhere:
 
@@ -204,16 +204,25 @@ Run `dcrlnd` under a service manager as its own user. A minimal systemd unit, as
 [Unit]
 Description=dcrlnd
 After=network-online.target dcrd.service
+Wants=network-online.target
 
 [Service]
 User=dcrlnd
+Group=dcrlnd
 ExecStart=/usr/local/bin/dcrlnd
 Restart=on-failure
 TimeoutStopSec=120
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/dcrlnd/.dcrlnd/
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+If you set `backupfilepath` or `--lnddir` outside `/home/dcrlnd/.dcrlnd/`, add that directory to `ReadWritePaths=`.
 
 - **Stop cleanly.** `dcrlnd` shuts down on `SIGINT`, `SIGTERM` or `dcrlncli stop`. Never kill it hard: an unclean stop can corrupt `channel.db`. Do not interrupt `openchannel`, `closechannel`, `closeallchannels`, `abandonchannel`, `updatechanpolicy` or `restorechanbackup` either.
 - **Health checks.** By default `dcrlnd` shuts itself down after 3 failed checks of its chain backend (checked every minute, 30-second timeout, 2 minutes between attempts). The disk-space, TLS-expiry and Tor checks are off (`attempts` 0); turn on the disk check with `healthcheck.diskspace.attempts=2`, which stops the node below 10% free space (`healthcheck.diskspace.diskrequired`).
@@ -318,21 +327,21 @@ Both APIs use TLS with the self-signed `tls.cert` and authenticate every call wi
 
 The gRPC services are `Lightning`, `WalletUnlocker` and `State`, plus the sub-servers `Router`, `Invoices`, `WalletKit`, `Signer`, `ChainNotifier`, `Autopilot`, `Watchtower`, `WatchtowerClient`, `Versioner` and `InitialChainSync`, all included in the release binaries. Messages and fields follow upstream `lnd` with Decred units (atoms, milliatoms).
 
-A REST call passes the macaroon, hex-encoded, in a header:
+A REST call passes the macaroon, hex-encoded, in a header. Pipe it into `curl` via `-K -` so the bearer token does not appear in process lists or shell history:
 
 ```bash
-curl --cacert ~/.dcrlnd/tls.cert \
-  --header "Grpc-Metadata-macaroon: $(xxd -ps -u -c 1000 ~/.dcrlnd/data/chain/decred/mainnet/readonly.macaroon)" \
-  https://localhost:8080/v1/getinfo
+xxd -ps -u -c 1000 ~/.dcrlnd/data/chain/decred/mainnet/readonly.macaroon \
+  | sed 's/^/header = "Grpc-Metadata-macaroon: /; s/$/"/' \
+  | curl --cacert ~/.dcrlnd/tls.cert -K - https://localhost:8080/v1/getinfo
 ```
 
 ```text title="Expected output (abridged)"
 {"version":"0.8.1+release","identity_pubkey":"02...","num_active_channels":0,"synced_to_chain":true, ...}
 ```
 
-gRPC clients send the same hex string as `macaroon` metadata. For access from another host:
+gRPC clients send the same hex string as `macaroon` metadata. For access from another host, prefer an SSH tunnel or a VPN such as WireGuard over direct network exposure. If you bind a non-loopback listener:
 
-- add `rpclisten = 0.0.0.0:10009` and/or `restlisten = 0.0.0.0:8080`;
+- bind only a private LAN or VPN interface (`rpclisten = <PRIVATE_IP>:10009` and/or `restlisten = <PRIVATE_IP>:8080`), never the public internet, and restrict ports 10009 and 8080 in your firewall to authorized client hosts;
 - add the name or address clients use with `tlsextradomain` or `tlsextraip`, then delete `tls.cert` and `tls.key` and restart so they are regenerated (or set `tlsautorefresh = true`), and give clients the new `tls.cert`;
 - point `dcrlncli` at it with `--rpcserver`, `--tlscertpath` and `--macaroonpath`.
 

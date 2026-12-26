@@ -199,7 +199,11 @@ The private passphrase encrypts the keys that sign transactions. Changing it re-
     promptsecret | dcrctl --wallet setaccountpassphrase <ACCOUNT> -
     ```
 
-    Replace `<ACCOUNT>` with the account name, and repeat for every account that `dcrctl --wallet getbalance` lists, except `imported`.
+    Replace `<ACCOUNT>` with the account name, and repeat for every account that `dcrctl --wallet getbalance` lists, except `imported`. Because `unlockaccount` has no timeout, lock all accounts again when finished:
+
+    ```bash
+    dcrctl --wallet lockaccount "*"
+    ```
 
 ## Change the public passphrase
 
@@ -271,7 +275,7 @@ Some features sign in the background, so their keys must stay available.
 |---|---|---|
 | Mixing | The mixed and unmixed accounts | While the mixer runs |
 | Automatic ticket buying | The purchase account | While the ticket buyer runs |
-| VSP fee payment | The account each ticket's funds return to | Until that ticket's VSP fee is paid |
+| VSP fee payment | The purchase account (pays the fee), the ticket's commitment/return account (signs VSP requests) and the voting account (exports the ticket's voting key) — all the same account in a default setup | Until that ticket's VSP fee is paid |
 | Solo voting | The whole voting wallet | Always |
 | Politeia proposal votes | The account that holds the tickets | Only while you cast the vote |
 

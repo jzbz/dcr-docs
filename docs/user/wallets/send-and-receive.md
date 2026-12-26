@@ -177,7 +177,7 @@ Ordinary payments from Decrediton, Bison Wallet and dcrwallet do not expire: an 
 
 ## Send everything or sweep an account
 
-To empty an account, for example when moving to a new wallet, the wallet sends every spendable coin to one address and takes the fee out of the total, leaving no change. Coins locked in tickets and immature rewards stay where they are.
+To empty an account, for example when moving to a new wallet, the wallet sends every spendable coin to one address and takes the fee out of the total, leaving no change. Coins locked in tickets and immature rewards stay where they are. Do **not** sweep a mixed account into a single address if you want to preserve its privacy: combining all of its mixed outputs in one transaction links them back together on chain (see [Mix your DCR](../privacy/mix-your-dcr.md)).
 
 === "Decrediton"
 
@@ -243,7 +243,7 @@ Bison Wallet 1.0.6 has no message-signing feature. In Decrediton, Ledger-backed 
 
 ## Check that it worked
 
-- **Sent:** look up the transaction ID from the transaction details or the command output on [dcrdata](https://dcrdata.decred.org). It shows the outputs, the fee and the confirmations.
+- **Sent:** look up the transaction ID from the transaction details or the command output on [dcrdata](https://dcrdata.decred.org) (note that querying public dcrdata reveals your IP address and the transaction ID to the explorer operator; use Tor Browser or your own node if privacy matters — see [Use the block explorer](block-explorer.md)). It shows the outputs, the fee and the confirmations.
 - **Received:** the payment appears in your wallet's history and advances through the states in [Confirmations](#confirmations).
 
 ## Troubleshooting

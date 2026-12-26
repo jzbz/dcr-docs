@@ -131,7 +131,7 @@ A proposal can be censored before it is made public, or later if an edit adds co
 
 ### Checking it yourself
 
-The proposal page offers downloads of the proposal, its comments and its votes, each with its timestamps. The `politeiaverify` tool, included in the Decred command-line bundle, checks censorship records, receipts, user signatures and chain timestamps in those files. Votes can be audited the same way: the eligible ticket list, each signed vote and each ticket's commitment address are public, so anyone can recount the result. dcrtime itself is open source ([decred/dcrtime](https://github.com/decred/dcrtime)); operators can also run [`dcrtime-rs`](../../dev/operate/rust-stack.md#dcrtime-rs), a pure-Rust, wire-compatible reimplementation with an optional embedded SPV wallet, and [Decred Koban](../wallets/decred-koban.md) includes built-in `dcrtime` file timestamping and verification.
+The proposal page offers downloads of the proposal, its comments and its votes, each with its timestamps. The `politeiaverify` tool, included in the Decred command-line bundle, checks censorship records, receipts, user signatures and chain timestamps in those files — because `politeiaverify` trusts the `serverpublickey` embedded inside the bundle itself, always compare that key against `pubkey` from `https://proposals.decred.org/api/` (and prior genuine bundles) before trusting a third-party file. Votes can be audited the same way: the eligible ticket list, each signed vote and each ticket's commitment address are public, so anyone can recount the result. dcrtime itself is open source ([decred/dcrtime](https://github.com/decred/dcrtime)); operators can also run [`dcrtime-rs`](../../dev/operate/rust-stack.md#dcrtime-rs), a pure-Rust, wire-compatible reimplementation with an optional embedded SPV wallet, and [Decred Koban](../wallets/decred-koban.md) includes built-in `dcrtime` file timestamping and verification.
 
 ## What a yes vote binds
 
@@ -159,6 +159,7 @@ The main risks are covered above: you must vote by hand in each window, a VSP ca
 
 - **Votes are public.** Each vote names the ticket and the choice, and anyone can see how every ticket voted. Votes sent together can link your tickets to one another. `politeiavoter` can spread votes over the voting period with its `--trickle` option, which requires a SOCKS proxy such as Tor. [Privacy beyond mixing](../privacy/privacy-practices.md) covers related habits.
 - **The servers are run by people.** Politeia's operators host the proposals and start the votes. Signatures and chain timestamps make tampering and censorship detectable, but not impossible.
+- **Watch for phishing and impersonation.** Anyone who pays the registration fee can post proposals or comments. Never enter your wallet seed or passphrase on links posted in proposals or comment threads, and verify identity claims through independent channels.
 
 ## Go deeper
 

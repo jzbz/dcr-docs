@@ -230,7 +230,7 @@ A spend goes online, offline, online: build an unsigned transaction, check and s
 3. Read the result before signing; this check is the point of air-gapped signing:
 
     - **Outputs (`vout`):** one must pay exactly 50 DCR to `<DESTINATION>`. Every other output must be your change: `dcrctl --wallet validateaddress <ADDRESS>` must show `"ismine": true`.
-    - **Inputs (`vin`):** a Decred signature does not cover the amounts of the coins it spends ([the whitepaper's signature hash](../../whitepaper/06-script.md#sec:script-sighash)), so a compromised online computer could understate an input's `amountin` and hide a large fee for miners. Look up each input (`txid` and `vout`) on [dcrdata](../wallets/block-explorer.md) from a third device, or in your own records: those amounts minus the outputs must leave only a small fee, well under 0.001 DCR for an ordinary transaction at the default rate. Do not rely on the `"fee"` the online computer reported.
+    - **Inputs (`vin`):** a Decred signature does not cover the amounts of the coins it spends ([the whitepaper's signature hash](../../whitepaper/06-script.md#sec:script-sighash)), so a compromised online computer could understate an input's `amountin` and hide a large fee for miners. Look up each input (`txid` and `vout`) on [dcrdata](../wallets/block-explorer.md) from a third device (over Tor Browser, or against your own synced `dcrd` or `dcrdata` instance so the explorer cannot link your cold UTXOs to your IP address), or in your own records: those amounts minus the outputs must leave only a small fee, well under 0.001 DCR for an ordinary transaction at the default rate. Do not rely on the `"fee"` the online computer reported.
 
 4. Sign, giving the wallet the coin list it cannot look up itself:
 

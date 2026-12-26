@@ -163,7 +163,7 @@ For history across the whole chain without your own index, [the dcrdata API](../
 
 `dcrctl --wallet purchaseticket <ACCOUNT> [<MINCONF>] [<NUMTICKETS>] [<EXPIRY>] [<COMMENT>] [<DONTSIGNTX>]` runs the whole purchase. What it does, in order:
 
-1. **Reserve funds.** With `vsp.url` set it first reserves, per ticket, coins for the VSP fee. It estimates the fee with the function `vspd` uses to charge it, `txrules.StakePoolTicketFee`: fee% × S′ × (P + z) / (S′ + P), where P is the ticket price, S′ the current vote subsidy reduced by two subsidy reduction steps, and z a transaction fee (`vspd` uses 0.0001 DCR).
+1. **Reserve funds.** With `vsp.url` set it first reserves, per ticket, coins for the VSP fee. It estimates the fee with the integer formula `vspd` uses to charge it, `txrules.StakePoolTicketFee`: `floor(p × S′ × (P + z) / (10,000 × (S′ + P)))`, where `p = floor(fee% × 100)` (hundredths of a percent), `P` is the ticket price, `S′` is the current vote subsidy reduced by two subsidy reduction steps on mainnet, and `z` is a fixed 10,000-atom constant (`0.0001 DCR`, never used to build a transaction).
 2. **Split.** It publishes the split transaction. With `mixing=1`, the split outputs come from a StakeShuffle mix into `ticketsplitaccount` (default: the mixed account), and the call returns only when the mix completes; tickets are then published at random delays of 20 to 60 seconds. [Mixing for builders](mixing.md) covers the mix itself.
 3. **Build tickets** as above. `purchaseticket` takes voting and reward addresses from the purchase account, or from `mixedaccount` when mixing; the ticket buyer takes voting addresses from `ticketbuyer.votingaccount`.
 4. **Pay the VSP.** For each ticket the VSP client calls `/api/v3/feeaddress`, refuses a fee above `vsp.maxfee` (wallet default 0.2 DCR), then sends a separate fee transaction, the voting key and the vote choices to `/api/v3/payfee`. The [vspd API](../api/vspd-api.md) page documents the signed request flow.
@@ -260,7 +260,7 @@ These are dcrd mempool rules (policy, not consensus); a non-default node may dif
 | Type | What differs |
 |---|---|
 | Ticket | Output 0 must be at least the next block's stake difficulty, and the ticket is dropped once it is not. A ticket spending an unconfirmed transaction waits in a stage pool until its parent is mined. |
-| Vote | No fee required. Accepted only for a known block (side chains included) at most 256 blocks back, and only from one of that block's winners; dropped 10 blocks after acceptance. |
+| Vote | No fee required. Accepted only for a known block (side chains included) at most 256 blocks back, and only from one of that block's winners; dropped once more than 10 blocks old (at `h_a + 11`). |
 | Revocation | No fee required; one per ticket; since DCP-0009, discarded at every new tip. |
 | TSPEND | Valid `Expiry`, a window starting fewer than 6,912 blocks after the next block, a known Politeia key and a valid signature; at most 7 in the pool. The relay fee is checked against its declared `ValueIn`. |
 

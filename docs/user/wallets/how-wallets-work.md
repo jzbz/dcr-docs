@@ -51,7 +51,7 @@ Mixing uses accounts of its own:
 | Wallet | Accounts used for mixing |
 |---|---|
 | Decrediton | **Mixed Account** and **Unmixed Account**, named `mixed` and `unmixed` by default |
-| Bison Wallet | a `mixed` account it creates, with its default account as the unmixed account |
+| Bison Wallet | a `mixed` account and a `dextrading` account it creates, with its default account as the unmixed account |
 | `dcrwallet` | the accounts you name in `mixedaccount` and `changeaccount`; the ticket buyer also needs `ticketbuyer.votingaccount` |
 
 Mixed coins and voting rewards go to the mixed account, and unmixed change to the change account, so the wallet never spends mixed and unmixed coins together, which would undo the mixing; see [Privacy and mixing](../privacy/index.md).
@@ -166,7 +166,7 @@ A light wallet cannot vote: a vote approves or disapproves the previous block's 
 
 ## What the wallet keeps on disk
 
-A wallet keeps its state in a file named `wallet.db`. On mainnet, `dcrwallet` keeps it in `mainnet` inside its data directory (`~/.dcrwallet` on Linux, `%LOCALAPPDATA%\Dcrwallet` on Windows, `~/Library/Application Support/Dcrwallet` on macOS). Decrediton keeps one per wallet under `wallets/mainnet/` in its data directory, and Bison Wallet keeps its DCR wallet's file under `assetdb` in its data directory. The file holds your encrypted keys, addresses, account names, transaction and ticket history, imported keys, and block headers and compact filters. It does not hold the seed.
+A wallet keeps its state in a file named `wallet.db`. On mainnet, `dcrwallet` keeps it in `mainnet` inside its data directory (`~/.dcrwallet` on Linux, `%LOCALAPPDATA%\Dcrwallet` on Windows, `~/Library/Application Support/Dcrwallet` on macOS). Decrediton keeps one per wallet under `wallets/mainnet/` in its data directory, and Bison Wallet keeps its DCR wallet's file under `mainnet/assetdb/dcr/` in its data directory. The file holds your encrypted keys, addresses, account names, transaction and ticket history, imported keys, and block headers and compact filters. It does not hold the seed.
 
 !!! warning "A copy of wallet.db is not a backup"
     - It is useless if you forget the private passphrase it was made with.

@@ -113,7 +113,8 @@ Repeat on each voting server.
     `<VOTING SERVER IP>` is the address of an interface on this machine; setting any `rpclisten` replaces the localhost default. Avoid commas in `<WALLET RPC PASS>`: `vspd` separates per-wallet settings with commas. `manualtickets` stops the wallet from picking up tickets on its own, so a reused voting address cannot get several tickets voted for one fee.
 
 4. Run `chmod 600 ~/.dcrwallet/dcrwallet.conf`. The `pass` line unlocks the wallet at every start, but stores the private passphrase in plain text: whoever reads it can vote your users' tickets against their wishes, though not take their funds. The alternative is to omit `pass` and start the wallet with `dcrwallet --promptpass` in `tmux` after each restart.
-5. Start `dcrwallet` as a service ([Vote without a VSP](../../user/staking/solo-voting.md) has an example systemd unit) and check it:
+5. Configure the firewall before starting the unlocked wallet: allow port 9110 only from the front end (or over a VPN), plus SSH and optionally the `dcrd` peer port 9108. Never open 9109, 9110 or 9111 to the internet: an unlocked wallet signs whatever its RPC is asked to. `vspd` authenticates with username and password only, so `jsonrpcauthtype=clientcert` cannot be used.
+6. Start `dcrwallet` as a service ([Vote without a VSP](../../user/staking/solo-voting.md) has an example systemd unit) and check it:
 
     ```bash
     dcrctl --wallet walletinfo
@@ -129,15 +130,13 @@ Repeat on each voting server.
       "manualtickets": true,
     ```
 
-6. Check the TLS certificate. `dcrwallet` writes `~/.dcrwallet/rpc.cert` on first start, valid for the host name, `localhost` and the interface addresses, and `vspd` verifies it against the host it dials. If the front end connects through a DNS name or an address not on an interface, stop the wallet, move `rpc.cert` and `rpc.key` aside, and make a new pair with `gencerts` from the command-line suite:
+7. Check the TLS certificate. `dcrwallet` writes `~/.dcrwallet/rpc.cert` on first start, valid for the host name, `localhost` and the interface addresses, and `vspd` verifies it against the host it dials. If the front end connects through a DNS name or an address not on an interface, stop the wallet, move `rpc.cert` and `rpc.key` aside, and make a new pair with `gencerts` from the command-line suite:
 
     ```bash
     gencerts -L -H <NAME OR IP VSPD USES> ~/.dcrwallet/rpc.cert ~/.dcrwallet/rpc.key
     ```
 
     Copy each voting server's `rpc.cert` to the front end, for example as `~/.vspd/certs/voting1.cert`.
-
-7. Firewall: allow port 9110 only from the front end (or over a VPN), plus SSH and optionally the `dcrd` peer port 9108. Never open 9109, 9110 or 9111 to the internet: an unlocked wallet signs whatever its RPC is asked to. `vspd` authenticates with username and password only, so `jsonrpcauthtype=clientcert` cannot be used.
 
 ## 4. Set up the front end
 
@@ -166,7 +165,7 @@ Repeat on each voting server.
     dcrdhost = 127.0.0.1
     dcrduser = <DCRD RPC USER>
     dcrdpass = <DCRD RPC PASS>
-    dcrdcert = ~/.dcrd/rpc.cert
+    dcrdcert = ~/.vspd/certs/dcrd.cert
     wallethost = <VOTING 1>:9110,<VOTING 2>:9110,<VOTING 3>:9110
     walletuser = <USER 1>,<USER 2>,<USER 3>
     walletpass = <PASS 1>,<PASS 2>,<PASS 3>
@@ -176,7 +175,7 @@ Repeat on each voting server.
     designation = <SHORT NAME>
     ```
 
-    Then `chmod 600 ~/.vspd/vspd.conf`: it holds every password.
+    When `dcrd` runs under its own user (such as `dcrd`), copy `/home/dcrd/.dcrd/rpc.cert` to `~/.vspd/certs/dcrd.cert` owned by `vspd` instead of pointing at `~/.dcrd/rpc.cert`. Then run `chmod 700 ~/.vspd && chmod 600 ~/.vspd/vspd.conf`: the directory holds the database and `vspd.conf` holds every password.
 
     | Option | Default | Notes |
     |---|---|---|
@@ -198,7 +197,7 @@ Repeat on each voting server.
     New mainnet vspd database created in /home/vspd/.vspd
     ```
 
-    `<DPUB>` is the key exported in [Create the fee wallet](#2-create-the-fee-wallet). This creates `~/.vspd/data/mainnet/vspd.db` and the VSP's signing key, which stakers' wallets use to check every response; it never changes for the life of the database.
+    `<DPUB>` is the key exported in [Create the fee wallet](#2-create-the-fee-wallet). This creates `~/.vspd/data/mainnet/vspd.db` and the VSP's signing key, which stakers' wallets use to check every response; it never changes for the life of the database. Restrict the database file to the `vspd` user (`chmod 600 ~/.vspd/data/mainnet/vspd.db`).
 
 5. Start `vspd` from the checkout:
 
@@ -223,14 +222,22 @@ Repeat on each voting server.
     [Service]
     Type=simple
     User=vspd
+    Group=vspd
     WorkingDirectory=/home/vspd/src/vspd
     ExecStart=/home/vspd/go/bin/vspd
     Restart=on-failure
     RestartSec=10s
+    UMask=0077
+    NoNewPrivileges=true
+    PrivateTmp=true
+    ProtectSystem=strict
+    ReadWritePaths=/home/vspd/.vspd/
 
     [Install]
     WantedBy=multi-user.target
     ```
+
+    If you pass a custom `--homedir`, update `ReadWritePaths=` to match.
 
 !!! note "Testnet"
     Set `network = testnet` (the default) and run `vspadmin --network=testnet createdatabase <TPUB>`. Testnet uses `dcrd` RPC port 19109 and `dcrwallet` port 19110, accepts a single voting wallet, and keeps its files under `data/testnet3` and `logs/testnet3`. See [Networks](../environment/index.md) for the state of public testnet services.
@@ -313,7 +320,7 @@ Point an alerting monitor at:
 `vspd` writes a consistent copy of its database to `~/.vspd/data/mainnet/vspd.db-backup` every `backupinterval` and at shutdown. Copy it at least hourly to a machine outside the deployment.
 
 !!! warning "The database is sensitive"
-    It holds the VSP's signing key, the admin session secret and the voting private key of every registered ticket. Encrypt backups and restrict who can read them. Losing it without a backup loses the VSP's identity: wallets that pinned its public key reject a new one.
+    It holds the VSP's signing key, the admin session secret and the voting private key of every registered ticket. Keep `~/.vspd` at `chmod 700` and `vspd.db` / `vspd.db-backup` at `chmod 600`, encrypt off-host backups, and restrict who can read them. Losing the database without a backup loses the VSP's identity: wallets that pinned its public key reject a new one.
 
 - **Lost or added voting server.** Set up an empty wallet as in [Set up the voting servers](#3-set-up-the-voting-servers), update the four wallet options, and restart `vspd`. It imports every votable ticket and its consensus agenda choices, but `vspd` 1.5.0 does not copy treasury or TSPEND policies to a new wallet. Until a ticket's owner next changes a preference, which re-sends all of that ticket's choices to every wallet, the new wallet votes that ticket on treasury spends by its own wallet-wide treasury policy, which abstains unless you set one.
 - **Lost front end.** Repeat [Build the software](#1-build-the-software) and [Set up the front end](#4-set-up-the-front-end), but instead of `createdatabase`, copy the backup to `~/.vspd/data/mainnet/vspd.db`, then start `vspd`. It re-adds any ticket a voting wallet lacks, with the same policy gap. Meanwhile the voting wallets keep voting the tickets they hold; only registrations, status checks and preference changes stop.

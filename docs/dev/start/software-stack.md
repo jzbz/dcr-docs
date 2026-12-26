@@ -115,7 +115,7 @@ Decrediton is the desktop wallet: a Node.js and Electron app that ships with its
 - **DEX**: the dcrdex v1.0.6 client compiled into a shared library (`libdexc`) and loaded in-process. It uses the running `dcrwallet` through JSON-RPC, so Decrediton's **DEX** speaks the same protocol as Bison Wallet 1.0.6.
 - **External services**: Politeia (`proposals.decred.org/api`), the VSP list from `api.decred.org`, and dcrdata, each subject to the app's privacy settings.
 
-Building Decrediton needs Node.js 18.20 or later (its `engines` field), Yarn 1.22, and Go for the DEX library. See [Install and use Decrediton](../../user/wallets/decrediton.md) for the user view.
+Building Decrediton needs Node.js 18.20 or later (its `engines` field), Yarn 1.22, Go for the DEX library, and a C/C++ compiler for native modules. See [Install and use Decrediton](../../user/wallets/decrediton.md) for the user view.
 
 ### Bison Wallet
 
@@ -163,7 +163,7 @@ Politeia is the off-chain proposal system behind `proposals.decred.org`. `polite
 
 ### DCRDEX server
 
-The DCRDEX server (binary `dcrdex`, in decred/dcrdex) hosts order books and matches orders in epochs, but never holds funds: trades settle by atomic swaps between the traders' wallets. It needs PostgreSQL and a full node or RPC endpoint for every asset it lists, connecting to `dcrd` over websocket JSON-RPC. Clients connect on port 7232; the admin API listens on 127.0.0.1:6542. See [Run a DCRDEX server](../operate/dex-server.md).
+The DCRDEX server (binary `dcrdex`, in decred/dcrdex) hosts order books and matches orders in epochs, but never holds funds: trades settle by atomic swaps between the traders' wallets. It needs PostgreSQL and a full node or RPC endpoint for every asset it lists, connecting to `dcrd` over websocket JSON-RPC. Clients connect on port 7232; the admin API listens on 127.0.0.1:6542 when started with `--adminsrvon`. See [Run a DCRDEX server](../operate/dex-server.md).
 
 ### dcrlnd
 
@@ -177,8 +177,8 @@ The DCRDEX server (binary `dcrdex`, in decred/dcrdex) hosts order books and matc
 
 See [Mining infrastructure](../operate/mining.md).
 
-!!! tip "Two daemons default to port 8080"
-    `dcrpool`'s web UI and `dcrlnd`'s REST server both default to port 8080. On one host, move one of them (`guilisten` in `dcrpool`, `restlisten` in `dcrlnd`) or turn off `dcrlnd`'s REST server with `norest`.
+!!! tip "Programs that default to port 8080"
+    `dcrpool`'s web UI, `dcrlnd`'s REST server, and standalone Docker Compose Decred Pulse (`DASHBOARD_PORT`) all default to port 8080. On one host, move the extra listeners (`guilisten` in `dcrpool`, `restlisten` or `norest` in `dcrlnd`, `DASHBOARD_PORT` in Decred Pulse).
 
 ## Repositories and Go modules
 
@@ -205,7 +205,7 @@ The maintained repositories, with the version these docs describe and the Go ver
 | [decred/vspd](https://github.com/decred/vspd) | `vspd`, `vspadmin` | `github.com/decred/vspd`, `client/v4`, `types/v3` | release-v1.5.0 (2026-08-24) | 1.25 (release notes: build with 1.26+) |
 | [decred/dcrlnd](https://github.com/decred/dcrlnd) | `dcrlnd`, `dcrlncli` | `github.com/decred/dcrlnd` | tag v0.8.1 (2025-12-08); newest release page v0.4.0 (2023-09-20) | 1.24 |
 | [decred/politeia](https://github.com/decred/politeia) | `politeiad`, `politeiawww`, `politeiavoter`, `politeiaverify`, `pictl` | `github.com/decred/politeia` | tag v1.5.0 (2024-06-29); newest release page v1.4.0 (2022-08-22) | 1.19 |
-| [decred/dcrdata](https://github.com/decred/dcrdata) | `dcrdata` | `github.com/decred/dcrdata/v8` (master) | last tag release-v6.1.0 (2022-06-22); newest release page release-v6.0 (2021-09-03) | 1.21 (master) |
+| [decred/dcrdata](https://github.com/decred/dcrdata) | `dcrdata` | `github.com/decred/dcrdata/v8` (master) | last tag release-v6.1.0 (2022-06-22); newest release page release-v6.0 (2021-09-03) | 1.21 (root), 1.22 (`cmd/dcrdata`, master) |
 | [decred/dcrpool](https://github.com/decred/dcrpool) | `dcrpool` | `github.com/decred/dcrpool` | release-v2.0.0 (2024-08-12) | 1.21 |
 | [decred/gominer](https://github.com/decred/gominer) | `gominer` | `github.com/decred/gominer` | tag release-v2.0.0 (2023-10-14), no release page; master 2.1.0-pre | 1.18 (release-v2.0.0 / master) |
 | [decred/decred-release](https://github.com/decred/decred-release) | `dcrinstall` | `github.com/decred/decred-release` | v2.1.7 (2026-10-14) | 1.17 |

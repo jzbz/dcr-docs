@@ -219,23 +219,22 @@ You do this once per computer. The same key has signed Decred releases for years
     sub   rsa4096 2016-01-27 [E]
     ```
 
-    The fingerprint on the second line must be exactly `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04`. Compare it with a second, independent source too: the "Verifying Binaries" section of the [decred-binaries README](https://github.com/decred/decred-binaries#verifying-binaries) on GitHub shows the same fingerprint and the signing subkey `F516 ADB7 A069 852C 7C28 A02D 6D89 7EDF 518A 031D`.
+    The fingerprint on the second line must be exactly `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04`. Compare it with a second source as well: the "Verifying Binaries" section of the [decred-binaries README](https://github.com/decred/decred-binaries#verifying-binaries) on GitHub shows the same fingerprint and signing subkey `F516 ADB7 A069 852C 7C28 A02D 6D89 7EDF 518A 031D`. Because that README lives in the same GitHub organization as the releases, also cross-check against a previously saved copy, `decred.org` or an earlier verified `dcrinstall` copy when you have one.
 
 !!! warning "The name proves nothing; the fingerprint does"
     Anyone can create a key named `Decred Release <release@decred.org>`. If the fingerprint differs by even one character, you have the wrong key: delete it with `gpg --delete-keys <FINGERPRINT>`, where `<FINGERPRINT>` is the fingerprint gpg printed with the spaces removed, and answer `y` when asked. Do not trust any signature it checks.
 
 ## Step 2: Verify the manifest signature
 
-Run `gpg --verify` on the `.asc` file of the manifest you downloaded. GnuPG finds the manifest next to it by dropping `.asc` from the name. For the command-line suite:
+Run `gpg --verify` passing **both** the `.asc` signature file and the manifest file explicitly. Naming both files forces detached-signature verification against the manifest on disk and prevents a clearsigned file from passing while leaving the manifest unchecked. For the command-line suite:
 
 ```bash
-gpg --verify decred-v2.1.7-manifest.txt.asc
+gpg --verify decred-v2.1.7-manifest.txt.asc decred-v2.1.7-manifest.txt
 ```
 
-For the others, use `decrediton-v2.1.7-manifest.txt.asc`, `bisonwallet-v1.0.6-manifest.txt.asc` or `dcrinstall-v2.1.7-manifest.txt.asc`.
+For the others, pass `decrediton-v2.1.7-manifest.txt.asc decrediton-v2.1.7-manifest.txt`, `bisonwallet-v1.0.6-manifest.txt.asc bisonwallet-v1.0.6-manifest.txt` or `dcrinstall-v2.1.7-manifest.txt.asc dcrinstall-v2.1.7-manifest.txt`.
 
 ```text title="Expected output"
-gpg: assuming signed data in 'decred-v2.1.7-manifest.txt'
 gpg: Signature made Wed 14 Oct 2026 09:15:15 AM EDT
 gpg:                using RSA key F516ADB7A069852C7C28A02D6D897EDF518A031D
 gpg: Good signature from "Decred Release <release@decred.org>" [unknown]
@@ -247,8 +246,9 @@ Primary key fingerprint: FD13 B683 5E24 8FAF 4BD1  838D 6DF6 34AA 7608 AF04
 
 The check passes when all of these hold:
 
-- The output says `Good signature from "Decred Release <release@decred.org>"`.
-- The `Primary key fingerprint` is `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04`.
+- Both the `.asc` signature and the `.txt` manifest were named on the command line (if you ever omit the second argument, confirm GnuPG prints `gpg: assuming signed data in '<MANIFEST>'`).
+- The output says `Good signature from "Decred Release <release@decred.org>"` and uses RSA key `F516ADB7A069852C7C28A02D6D897EDF518A031D`.
+- The `Primary key fingerprint` is `FD13 B683 5E24 8FAF 4BD1 838D 6DF6 34AA 7608 AF04` (note: if you previously certified or locally signed the key in your keyring, GnuPG omits the `WARNING` and `Primary key fingerprint` lines; confirm the fingerprint with `gpg --fingerprint release@decred.org` instead).
 - The signature was made on the v2.1.7 release day, 14 October 2026, at about 13:15 UTC. GnuPG shows it in your computer's time zone and date format, so far east of UTC it can read 15 October.
 
 The `WARNING: This key is not certified with a trusted signature!` lines are normal: you have not certified the key in GnuPG's web of trust, and your fingerprint check in step 1 replaces that.

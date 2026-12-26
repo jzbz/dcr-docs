@@ -388,12 +388,14 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
 	apitypes "github.com/decred/dcrdata/v8/api/types"
 )
 
 func main() {
-	resp, err := http.Get("https://dcrdata.decred.org/api/stake/diff")
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Get("https://dcrdata.decred.org/api/stake/diff")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -517,7 +519,9 @@ Then tune PostgreSQL for the workload by editing your existing `postgresql.conf`
 
 ```bash
 git clone https://github.com/decred/dcrdata
-cd dcrdata/cmd/dcrdata
+cd dcrdata
+git checkout 9c02e71
+cd cmd/dcrdata
 npm clean-install
 npm run build
 go build -v
@@ -582,7 +586,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7777/api/status/happy
 
 ### Put it behind a reverse proxy
 
-dcrdata can serve HTTPS itself (`apiproto`), but the README recommends a reverse proxy such as nginx, and `cmd/dcrdata/sample-nginx.conf` is a starting point. Forward websocket upgrades for `/ps` and `/insight/socket.io/`. Enable `userealip=true` only behind a trusted proxy that overwrites `X-Forwarded-For` or `X-Real-IP` (it runs `middleware.RealIP` on all routers to rewrite `RemoteAddr`). Even with `userealip=false`, the Insight rate limiter still checks `X-Forwarded-For` and `X-Real-IP` before `RemoteAddr`, so exposing dcrdata directly without a proxy that strips or overwrites those headers lets any client spoof its rate-limit IP. Exposing the instance publicly also exposes `POST /insight/api/tx/send` and the pubsub `sendtx` request, which broadcast transactions through your `dcrd` like any peer relay would.
+dcrdata can serve HTTPS itself (`apiproto`), but the README recommends a reverse proxy such as nginx, and `cmd/dcrdata/sample-nginx.conf` is a starting point. Forward websocket upgrades for `/ps` and `/insight/socket.io/`. Enable `userealip=true` only behind a trusted proxy that overwrites `X-Forwarded-For` and `X-Real-IP` with `$remote_addr` (`proxy_set_header X-Forwarded-For $remote_addr;` and `proxy_set_header X-Real-IP $remote_addr;`) — note that `sample-nginx.conf` currently sets `$proxy_add_x_forwarded_for`, which appends and preserves client-forged leftmost headers. Even with `userealip=false`, the Insight rate limiter still checks `X-Forwarded-For` and `X-Real-IP` before `RemoteAddr`, so exposing dcrdata directly or behind a proxy that appends headers lets any client spoof its rate-limit IP. Keep proxy rate limits and connection caps in front of heavy unauthenticated routes (`/api/stake/pool/full`, `/download/`, `/ps` and `/insight/socket.io/`). Exposing the instance publicly also exposes `POST /insight/api/tx/send` and the pubsub `sendtx` request, which broadcast transactions through your `dcrd` like any peer relay would.
 
 ### Docker
 
@@ -591,6 +595,7 @@ The repository's `Dockerfile` builds an image with the Go binary and the web ass
 ```bash
 git clone https://github.com/decred/dcrdata
 cd dcrdata
+git checkout 9c02e71
 docker build -t dcrdata:local .
 ```
 
@@ -620,7 +625,7 @@ docker run -d --name dcrdata --env-file dcrdata.env \
 
 `<DCRD_HOST>` and `<PG_HOST>` are addresses the container can reach; `localhost` inside the container is the container itself. `DCRDATA_LISTEN_URL` must name `0.0.0.0` because the default listen address, `localhost`, is unreachable through the published port. `dcrd`'s certificate must include `<DCRD_HOST>` among its names, and `dcrd` must listen on that address; [Run dcrd in production](../operate/production-node.md#make-the-certificate-match) explains how to regenerate the certificate for remote access. The named volume keeps the stake database across container restarts.
 
-PostgreSQL must also accept the container's connection. By default it listens only on `localhost`, so set `listen_addresses` in `postgresql.conf` to include an address the container can reach, and add a line such as `host dcrdata dcrdata <CONTAINER_SUBNET> scram-sha-256` to `pg_hba.conf`, then restart PostgreSQL. `<CONTAINER_SUBNET>` is the Docker network's subnet; `docker network inspect bridge` shows it for the default network. If the role's password was stored as MD5, the default before PostgreSQL 14, use `md5` instead of `scram-sha-256`.
+PostgreSQL must also accept the container's connection. By default it listens only on `localhost`, so set `listen_addresses` in `postgresql.conf` to an address on a dedicated Docker network (create one with `docker network create dcrdata-net` and pass `--network dcrdata-net` rather than opening PostgreSQL to every container on Docker's default `bridge` network), and add `host dcrdata dcrdata <CONTAINER_SUBNET> scram-sha-256` to `pg_hba.conf`, then restart PostgreSQL (`docker network inspect dcrdata-net` shows its subnet). Note that `dcrdata`'s PostgreSQL driver hardcodes `sslmode=disable`, so keep `<PG_HOST>` on the same host or over a private encrypted tunnel (such as WireGuard) rather than an untrusted network. If an older role's password was stored as MD5, re-hash it with `scram-sha-256` (`SET password_encryption = 'scram-sha-256'; ALTER USER dcrdata WITH PASSWORD '...';`) instead of weakening `pg_hba.conf` to `md5`. Note also that `--env-file` values remain visible to users with Docker daemon access via `docker inspect`.
 
 ### Upgrades
 

@@ -19,6 +19,7 @@ the PDF build of the same source.
 
 import argparse
 import html
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -30,6 +31,45 @@ PDF_NAME = "decred-whitepaper.pdf"
 HEADING = re.compile(r'<h([2-6])(?: id="([^"]+)")?>(.*?)</h\1>', re.S)
 
 MD_ACTIVE = re.compile(r"[\\`*_{}\[\]()#+\-.!|^~=:/<>]")
+
+STEM_RE = re.compile(r"^(?:(?:\d{2}|[A-Z][A-Z0-9]*)-[A-Za-z0-9][A-Za-z0-9_-]*|references)$")
+
+FORBIDDEN_TAGS = frozenset({
+    "script", "iframe", "object", "embed", "applet", "form", "input",
+    "button", "textarea", "select", "base", "meta", "link", "style",
+    "foreignobject", "portal", "template", "noscript", "animate", "set",
+})
+URL_ATTRS = frozenset({"href", "xlink:href", "src", "action", "formaction", "data"})
+UNSAFE_CSS_RE = re.compile(
+    r"@import\b|expression\s*\(|javascript\s*:|vbscript\s*:|url\s*\(\s*['\"]?\s*(?:https?:|//|javascript:|data:text/html)",
+    re.I,
+)
+
+
+class _SafeHTMLValidator(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in FORBIDDEN_TAGS:
+            fail(f"forbidden HTML element <{t}> in export")
+        for name, value in attrs:
+            n = name.lower()
+            if n.startswith("on"):
+                fail(f"forbidden event-handler attribute {n!r} on <{t}>")
+            if n in URL_ATTRS and value is not None:
+                norm = re.sub(r"[\x00-\x20]+", "", value).lower()
+                if norm.startswith(("javascript:", "vbscript:", "data:text/html", "data:image/svg")):
+                    fail(f"forbidden URL scheme in {n!r} on <{t}>")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+
+def validate_export(body, css_text):
+    parser = _SafeHTMLValidator()
+    parser.feed(body)
+    parser.close()
+    if UNSAFE_CSS_RE.search(css_text):
+        fail("forbidden construct in exported <style> block")
 
 
 def fail(message):
@@ -62,7 +102,10 @@ def page_name(chapter):
         return "references", title
     number = title.split(" ", 1)[0]
     prefix = f"{int(number):02d}" if number.isdigit() else number
-    return f"{prefix}-{label.split(':', 1)[-1]}", separated(title)
+    stem = f"{prefix}-{label.split(':', 1)[-1]}"
+    if not STEM_RE.match(stem):
+        fail(f"unsafe or invalid chapter file stem: {stem!r}")
+    return stem, separated(title)
 
 
 def md_text(fragment):
@@ -166,6 +209,7 @@ def main():
     style = re.search(r"<style>(.*?)</style>", doc, re.S)
     if style is None:
         fail("the export has no <style> element")
+    css_text = style.group(1).strip()
 
     # Typst wraps the reference list, <h2> included, in a <section>. Unwrap
     # it, so the split does not leave its start tag on the page before.
@@ -174,6 +218,7 @@ def main():
     )
 
     body = unlink_svg(body)
+    validate_export(body, css_text)
 
     front, *chapters = re.split(r"(?=<h2[ >])", body)
     if not chapters:
@@ -201,19 +246,33 @@ def main():
 
     # Which page each id is on. Ids that Typst repeats (glyphs of the inline
     # SVG diagrams) are only ever linked to from their own page.
-    ids = {stem: set(re.findall(r' id="([^"]+)"', ch)) for stem, _, ch in pages}
-    front_ids = set(re.findall(r' id="([^"]+)"', front))
+    ids = {
+        stem: {html.unescape(i) for i in re.findall(r' id="([^"]+)"', ch)}
+        for stem, _, ch in pages
+    }
+    front_ids = {html.unescape(i) for i in re.findall(r' id="([^"]+)"', front)}
     owner = {}
+    ambiguous = set()
+    for i in front_ids:
+        owner[i] = "index"
     for stem, _, _ in pages:
         for i in ids[stem]:
-            owner.setdefault(i, stem)
+            prev = owner.get(i)
+            if prev is None:
+                owner[i] = stem
+            elif prev != stem:
+                ambiguous.add(i)
 
     unresolved = []
+    ambiguous_refs = []
 
     def relink(stem, chunk):
         def sub(m):
             target = html.unescape(m.group(1))
             if target in ids.get(stem, front_ids):
+                return m.group(0)
+            if target in ambiguous:
+                ambiguous_refs.append(target)
                 return m.group(0)
             page = owner.get(target)
             if page is None:
@@ -226,15 +285,11 @@ def main():
         # Not xlink:href, which the SVG diagrams repeat next to href.
         return re.sub(r'(?<![\w:-])href="#([^"]+)"', sub, chunk)
 
-    os.makedirs(args.outdir, exist_ok=True)
-    wanted = {f"{stem}.md" for stem in stems} | {"index.md"}
-    for name in os.listdir(args.outdir):
-        if name.endswith(".md") and name not in wanted:
-            os.remove(os.path.join(args.outdir, name))
-
-    for stem, _, chapter in pages:
-        with open(os.path.join(args.outdir, f"{stem}.md"), "w", encoding="utf-8") as f:
-            f.write(to_markdown(relink(stem, chapter)))
+    # Render and validate everything in memory before mutating outdir or --css.
+    rendered = {
+        f"{stem}.md": to_markdown(relink(stem, chapter))
+        for stem, _, chapter in pages
+    }
 
     index = ["# Decred Technical Whitepaper\n"]
     block = raw_block(relink(None, front))
@@ -243,13 +298,10 @@ def main():
     index.append(f"[Download the PDF]({PDF_NAME}){{ .md-button }}\n")
     index.append("## Contents\n")
     index.append("".join(f"- [{title}]({stem}.md)\n" for stem, title, _ in pages))
-    with open(os.path.join(args.outdir, "index.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(index))
+    rendered["index.md"] = "\n".join(index)
 
-    os.makedirs(os.path.dirname(os.path.abspath(args.css)), exist_ok=True)
-    with open(args.css, "w", encoding="utf-8") as f:
-        f.write("/* Generated by scripts/html2zensical.py from Typst's HTML export. */\n")
-        f.write(style.group(1).strip() + "\n")
+    if ambiguous_refs:
+        fail(f"{len(ambiguous_refs)} cross-page links target duplicate ids, e.g. {sorted(set(ambiguous_refs))[:5]}")
 
     if unresolved:
         fail(f"{len(unresolved)} links have no target, e.g. {sorted(set(unresolved))[:5]}")
@@ -265,6 +317,27 @@ def main():
                 f'Set the "Whitepaper" entry of nav to:\n'
                 f'  {{ "Whitepaper" = [\n{lines}  ] }},'
             )
+
+    os.makedirs(args.outdir, exist_ok=True)
+    outdir_real = os.path.realpath(args.outdir)
+    for fname in rendered:
+        target = os.path.realpath(os.path.join(outdir_real, fname))
+        if os.path.commonpath([outdir_real, target]) != outdir_real:
+            fail(f"refusing to write outside outdir: {fname!r}")
+
+    wanted = set(rendered.keys())
+    for name in os.listdir(args.outdir):
+        if name.endswith(".md") and name not in wanted:
+            os.remove(os.path.join(args.outdir, name))
+
+    for fname, content in rendered.items():
+        with open(os.path.join(args.outdir, fname), "w", encoding="utf-8") as f:
+            f.write(content)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.css)), exist_ok=True)
+    with open(args.css, "w", encoding="utf-8") as f:
+        f.write("/* Generated by scripts/html2zensical.py from Typst's HTML export. */\n")
+        f.write(css_text + "\n")
 
     print(f"html2zensical: wrote {len(pages) + 1} pages to {args.outdir}")
 

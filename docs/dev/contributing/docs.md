@@ -7,7 +7,7 @@ description: "Edit and preview docs.dcr.pw, regenerate its whitepaper pages, and
 This guide shows how to change a page on this site, preview it, rebuild the whitepaper pages from their Typst source, and check facts the way every page here is checked. It is for anyone fixing a typo or writing a new page.
 
 !!! info "Applies to"
-    Zensical 0.1.2 (pinned in `uv.lock`), Typst 0.15.1 (pinned in `.typst-version`) and the `master` branches of jzbz/dcr-docs and jzbz/dcr-whitepaper. Checked November 2026.
+    Zensical 0.1.7 (pinned in `uv.lock`), Typst 0.15.1 (pinned in `.typst-version`) and the `master` branches of jzbz/dcr-docs and jzbz/dcr-whitepaper. Checked November 2026.
 
 ## Before you start
 
@@ -21,12 +21,12 @@ If you find an error but cannot fix it, open an issue at [jzbz/dcr-docs](https:/
 
 ## Fix a page from your browser
 
-Every page has an **Edit this page** button at the top, a document-and-pen icon. It opens the page's Markdown file from the `master` branch of [jzbz/dcr-docs](https://github.com/jzbz/dcr-docs) in GitHub's editor, which saves your change to a branch of your own fork and lets you open a pull request from it.
+Every non-whitepaper page shows an **Edit this page** button at the top, a document-and-pen icon. It opens the page's Markdown file from the `master` branch of [jzbz/dcr-docs](https://github.com/jzbz/dcr-docs) in GitHub's editor, which saves your change to a branch of your own fork and lets you open a pull request from it.
 
 Continuous integration (CI) builds every pull request with the strict build that deploys the site and keeps the result for 7 days as an artifact named `site-pr-<NUMBER>`, so reviewers can see the change as it will look.
 
 !!! note "Not for whitepaper pages"
-    Whitepaper pages are generated, so their **Edit this page** link leads to a file that does not exist. Change the Typst source instead, as described in [Change the whitepaper](#5-change-the-whitepaper).
+    Whitepaper pages are generated, so `docs/css/whitepaper.css` hides their **Edit this page** button (the underlying link would point to a file that is not committed). Change the Typst source instead, as described in [Change the whitepaper](#5-change-the-whitepaper).
 
 ## How the site is built
 
@@ -161,7 +161,7 @@ Every page ends with `## Next steps` (two to five links, the natural next task f
 | disapprove (the stakeholder block vote) | reject, invalidate |
 | mainnet, testnet, simnet, regnet; Decred Change Proposals (DCPs) as DCP-0013 | Mainnet, DCP 13 |
 
-Retired features (stakepools, the CSPP mixing server, manual revocation, ticket fees, `getblocktemplate`, the 60/30/10 split) appear only on [What changed](../../user/reference/whats-changed.md), the glossary's retired terms and one-line "formerly" notes.
+Retired features (stakepools, the CSPP mixing server, manual revocation, ticket fees, `getblocktemplate`, the 60/30/10 split) appear only on [What changed](../../user/reference/whats-changed.md), the glossary's retired terms, the single redirect entry in the [FAQ](../../user/reference/faq.md) and one-line "formerly" notes.
 
 ## 4. Link pages and the whitepaper
 
@@ -230,10 +230,13 @@ patch -p1 --merge < ../dcr-docs/scripts/whitepaper-web.patch
 In each file `patch` reports as `NOT MERGED`, edit the block between `<<<<<<<` and `>>>>>>>` so it keeps both the whitepaper's change and the patch's lines. Then:
 
 ```bash
-git diff > ../dcr-docs/scripts/whitepaper-web.patch
-git restore .
-find . -name '*.orig' -not -path './.git/*' -delete
-cd ../dcr-docs && scripts/build-whitepaper.sh
+tmp=$(mktemp) \
+  && git diff --no-ext-diff --src-prefix=a/ --dst-prefix=b/ > "$tmp" \
+  && test -s "$tmp" \
+  && mv "$tmp" ../dcr-docs/scripts/whitepaper-web.patch \
+  && git restore . \
+  && rm -f template.typ.orig chapters/14-parameters.typ.orig chapters/A2-rule-index.typ.orig \
+  && (cd ../dcr-docs && scripts/build-whitepaper.sh)
 ```
 
 !!! warning

@@ -38,7 +38,7 @@ Add `dcr-rs` from crates.io (or pin a signed Git tag; do not mix crates.io and G
 
 ```toml title="Cargo.toml"
 [dependencies]
-dcr-rs = "0.6"
+dcr-rs = "=0.6.3"
 ```
 
 Default features are `["std", "mnemonic", "airgap"]`. For bare-metal or embedded targets, disable defaults (`default-features = false`, requiring `alloc`) and add `[profile.release] overflow-checks = true` in your top-level `Cargo.toml`.
@@ -118,7 +118,7 @@ fn build_and_sign() -> Result<(String, Vec<u8>), Error> {
 Install from npm:
 
 ```bash
-npm install dcr-ts
+npm install --save-exact dcr-ts@0.6.1
 ```
 
 `dcr-ts` pins `@noble/curves`, `@noble/hashes` and `@scure/bip39` (all `2.4.0`), ships ESM and CommonJS entry points with TypeScript definitions and exports `DcrError` (with stable `.code` strings and cross-realm `isDcrError` / `hasErrorCode`).
@@ -141,6 +141,7 @@ import {
 const dest = decodeAddress("DsUZxxoHJSty8DCfwfartwTYbuhmVct7tJu", mainnet);
 const destScript = addressToScript(dest.address, mainnet);
 
+// PUBLIC TEST VECTOR — never send real funds to addresses derived from this mnemonic.
 // Derive m/44'/42'/0'/0/0 using dcrd's HD derivation variant.
 const master = mnemonicToMasterKey(
   "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
@@ -165,7 +166,7 @@ For multi-party computation (MPC), hardware security modules (HSMs) or hardware 
 
 ### Caveats for dcr-ts
 
-- **Check `output.version === 0` before trusting byte-only script helpers.** In Decred consensus, any output with `scriptVersion !== 0` executes as anyone-can-spend. `addressFromPkScript(pkScript, network, scriptVersion)` enforces version 0, whereas `classifyScript`, `extractHash160` and `isPayToPubKeyHash` take only script bytes.
+- **Check `output.version === 0` before trusting byte-only script helpers.** In Decred consensus, any output with `scriptVersion !== 0` skips script execution (acting as anyone-can-spend) whenever engine-construction checks pass; unparseable scripts remain unspendable. `addressFromPkScript(pkScript, network, scriptVersion)` enforces version 0, whereas `classifyScript`, `extractHash160` and `isPayToPubKeyHash` take only script bytes.
 - **Cap untrusted inputs before calling unbounded decoders.** `decodeAddress`, `decodeWif` and `ExtendedKey.fromString` enforce length limits, but raw `base58Decode`, `checkDecode` (quadratic) and `Transaction.fromBytes` do not; bound untrusted input lengths first (use `maxBase58Length(n)` for Base58).
 - **JavaScript memory cannot erase secrets.** Returned private key `Uint8Array`s and WIF / `dprv` strings remain in heap memory until garbage collection; treat process memory as sensitive.
 - **Same `dcrd` HD quirk:** `derive` and `derivePath` match `dcrd` by default; `deriveBip32Std` and `derivePathBip32Std` provide strict BIP-32 when specifically required.

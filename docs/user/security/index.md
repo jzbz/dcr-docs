@@ -121,8 +121,8 @@ If you die or become unable to act, your heirs need to reach your DCR without ex
 What your heirs need:
 
 - **The seed, and a way to find it.** Keep it somewhere secure that a trusted person knows about, such as a safe deposit box. A will is a poor place for it: many people read a will, and in some places it becomes public.
-- **A short letter, kept apart from the seed.** Say that the words are a Decred wallet seed, which app made it, and where to download that app. A Decrediton or `dcrwallet` seed has 33 words; a Bison Wallet app seed has 15 words (older Bison Wallet installations show a long hexadecimal string instead). These are not interchangeable, and neither works in BIP39 (Bitcoin Improvement Proposal 39) wallets, although Bison Wallet uses the same word list. A wrong app may show an error, or occasionally an empty wallet, and an heir may wrongly conclude the funds are gone. Point them to [Back up and restore your wallet](../wallets/back-up-and-restore.md).
-- **Any extra secret that is part of the key.** A private passphrase is not needed: the heir sets a new one when restoring. A Trezor passphrase is different: Decrediton warns that it cannot be changed and that losing it loses the funds.
+- **A short letter, kept apart from the seed.** Say that the words are a Decred wallet seed, which app made it, and where to download that app. A Decrediton or `dcrwallet` seed has 33 words; a Bison Wallet app seed has 15 words (older Bison Wallet installations show a long hexadecimal string instead). If you use Decrediton's **DEX** tab, record its separate 15-word **DEX Account Seed** too (under **Settings** > **View Application Seed** in the DEX tab; see [DCRDEX](../dex/index.md) for the Decrediton 2.1.7 backup note), and keep any exported Bison Wallet `.json` account file for pre-seed accounts or expired bonds. Standalone `dcrlnd` nodes use their own 24-word aezeed cipher seed. These formats are not interchangeable, and none works in BIP39 (Bitcoin Improvement Proposal 39) wallets, although Bison Wallet uses the same word list. A wrong app may show an error, or occasionally an empty wallet, and an heir may wrongly conclude the funds are gone. Point them to [Back up and restore your wallet](../wallets/back-up-and-restore.md).
+- **Any extra secret that is part of the key.** A Decrediton or `dcrwallet` private passphrase is not needed: the heir sets a new one when restoring. A Trezor passphrase and a standalone `dcrlnd` optional cipher seed passphrase are different: losing either makes the funds unrecoverable.
 - **The Lightning channel backup, if you use Lightning.** Funds in open channels cannot be recovered from the seed alone ([Back up and protect Lightning funds](../lightning/backups-and-watchtowers.md)).
 - **A list of accounts held elsewhere.** Each exchange releases balances through its own process, which starts with knowing the account exists.
 
@@ -155,11 +155,12 @@ First, on a device you trust, create the new wallet, write down its seed, and co
 
 === "Decrediton"
 
-    1. Create the new wallet from the launcher with **Create a New Wallet**, write down the seed, and copy an address from **On-chain Transactions** > **Receive**. Then use **Settings** > **Close Wallet** and open the old wallet.
+    1. Create the new wallet from the launcher with **Create a New Wallet**, write down the seed, and copy an address from **On-chain Transactions** > **Receive** (generate a fresh address per account if you are not racing an active theft and want to keep accounts separate). Then use **Settings** > **Close Wallet** and open the old wallet.
     2. Stop the mixer or automatic ticket buyer if either is running (Decrediton refuses to send while either runs): if privacy is enabled, open **Privacy and Security** > **Privacy** and choose **Stop Mixer** (or **Stop Auto Buyer**); otherwise, open **Staking** > **Purchase Tickets** and switch off **Automatic Ticket Purchases**.
     3. If privacy is enabled, turn on **Allow sending from unmixed accounts** in the same **Privacy** tab so that every account can be emptied.
     4. Open **On-chain Transactions** > **Send**. Choose an account from the account selector at the top, select **Send all funds from selected account**, paste the new address into **Send to** and check it, then choose **Send** and enter your private passphrase to confirm the transfer.
     5. Repeat for every account that still shows a balance.
+    6. If you also use Decrediton's **DEX** tab, follow the Bison Wallet tab's steps to cancel open orders, turn off **Auto Renew** on fidelity bonds, and move any other assets and future bond refunds to a new DEX seed.
 
 === "Bison Wallet"
 
@@ -172,19 +173,23 @@ First, on a device you trust, create the new wallet, write down its seed, and co
 
 === "Command line"
 
-    Restart `dcrwallet` with the ticket buyer and mixing off: drop `--enableticketbuyer` and `--mixing` from the command line, and comment out `enableticketbuyer` and `mixing` in `dcrwallet.conf`. Then sweep each account:
+    Restart `dcrwallet` with the ticket buyer and mixing off: drop `--enableticketbuyer` and `--mixing` from the command line, and comment out `enableticketbuyer` and `mixing` in `dcrwallet.conf`. Then list every account balance and sweep each account:
 
     ```bash
-    dcrctl --wallet listaccounts
+    dcrctl --wallet getbalance
     dcrctl --wallet sweepaccount default <NEW_ADDRESS>
     promptsecret | dcrctl --wallet walletpassphrase - 60
+    # If the account has its own passphrase (including wallets opened in Decrediton):
+    # promptsecret | dcrctl --wallet unlockaccount default -
     dcrctl --wallet signrawtransaction <UNSIGNED_TX>
     dcrctl --wallet sendrawtransaction <SIGNED_TX>
+    # If you unlocked the account separately:
+    # dcrctl --wallet lockaccount default
     ```
 
-    - `<NEW_ADDRESS>` is an address from the new wallet (`dcrwallet --create` on a clean machine).
+    - `<NEW_ADDRESS>` is a receiving address from the new wallet: create the wallet on a clean machine with `dcrwallet --create`, start it, and run `dcrctl --wallet getnewaddress` (use a fresh address per account if time permits so accounts are not linked on chain).
     - `<UNSIGNED_TX>` is the `unsignedtransaction` value that `sweepaccount` returns. It spends every output in the account with at least one confirmation.
-    - `promptsecret` reads your private passphrase without showing it; `walletpassphrase` then unlocks the wallet for 60 seconds.
+    - `promptsecret` reads your private passphrase without showing it; `walletpassphrase` unlocks the wallet for 60 seconds, and `unlockaccount` is needed for accounts with a per-account passphrase (set via `setaccountpassphrase` or Decrediton's account migration).
     - `<SIGNED_TX>` is the `hex` value from `signrawtransaction`; check that `complete` is `true`. `sendrawtransaction` prints the transaction hash.
 
     Repeat for each account with a balance, and sweep again later for funds that were still unconfirmed.

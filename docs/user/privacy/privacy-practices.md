@@ -93,7 +93,7 @@ Decrediton shows the key as **Extended Public Key** when you open an account und
 
 ## Hide your IP address with Tor
 
-The peer-to-peer protocol has no encryption ([transport](../../whitepaper/15-p2p.md#sec:p2p-transport)). Every peer sees your IP address, and a peer that hears your transaction or mix message first can guess it came from you ([mixing threat model](../../whitepaper/18-mixing.md#sec:mixing-threat)). With Tor, peers and services such as voting service providers (VSPs) and the servers of DCRDEX, Decred's decentralized exchange, see a Tor relay instead.
+The peer-to-peer protocol has no encryption ([transport](../../whitepaper/15-p2p.md#sec:p2p-transport)). Every peer sees your IP address, and a peer that hears your transaction or mix message first can guess it came from you ([mixing threat model](../../whitepaper/18-mixing.md#sec:mixing-threat)). With Tor, peers and (depending on the app and setting; see the table below) services such as voting service providers (VSPs) and the servers of DCRDEX, Decred's decentralized exchange, see a Tor relay instead.
 
 Wallets reach Tor through a SOCKS5 proxy, a standard relaying protocol: `127.0.0.1:9150` for Tor Browser while it is open, `127.0.0.1:9050` for the `tor` service.
 
@@ -105,7 +105,7 @@ Wallets reach Tor through a SOCKS5 proxy, a standard relaying protocol: `127.0.0
     4. Click **Save proxy settings**, then **Save** in the **Reset required** dialog. Decrediton returns to the launcher.
     5. Open your wallet again.
 
-    Only a **SOCKS5** proxy reaches `dcrd` and `dcrwallet`; with **HTTP**, **PAC** or **SOCKS4**, Decred network traffic stays direct.
+    Only a **SOCKS5** proxy reaches `dcrd` and `dcrwallet`; with **HTTP**, **PAC** or **SOCKS4**, Decred network traffic stays direct. Even with SOCKS5 set, Decrediton's proxy does **not** cover clearnet DCRDEX servers (its DEX client proxies `.onion` servers only, via `127.0.0.1:9050`) or its built-in Lightning node.
 
     Untick the web requests you do not need in **Settings** > **Privacy and Security**: **Network Information**, **Decred Block Explorer**, **VSP Listing**, **Politeia** and **Update Check**.
 
@@ -119,7 +119,7 @@ Wallets reach Tor through a SOCKS5 proxy, a standard relaying protocol: `127.0.0
     torisolation=true
     ```
 
-    The built-in Decred wallet still reaches peers and VSPs directly. So do its fee lookups at dcrdata, unless you untick **External fee rate estimates** under **Settings** in **Wallet** > **Decred**, and every source left ticked under **Settings** > **Fiat Exchange Rate Sources**. For Decred traffic over Tor, connect your own proxied `dcrwallet` on the **External** tab when you add the Decred wallet.
+    Use `127.0.0.1:9150` instead of `9050` if you route through Tor Browser rather than the `tor` service. The built-in Decred wallet still reaches peers and VSPs directly. So do its fee lookups at dcrdata, unless you untick **External fee rate estimates** under **Settings** in **Wallet** > **Decred**, and every source left ticked under **Settings** > **Fiat Exchange Rate Sources**. For Decred traffic over Tor, connect your own proxied `dcrwallet` on the **External** tab when you add the Decred wallet.
 
 === "Command line"
 
@@ -131,7 +131,7 @@ Wallets reach Tor through a SOCKS5 proxy, a standard relaying protocol: `127.0.0
     torisolation=1
     ```
 
-    `proxy` also covers Domain Name System (DNS) lookups. `torisolation` gives each connection its own Tor circuit, making them harder to correlate. With `proxy`, dcrd accepts no incoming connections, and dcrd 2.1.7 cannot run as an onion service ([Run a full node](../run/full-node.md)).
+    Use `127.0.0.1:9150` if you route through Tor Browser instead of the `tor` service. `proxy` also covers Domain Name System (DNS) lookups. `torisolation` gives each connection its own Tor circuit, making them harder to correlate. With `proxy`, dcrd accepts no incoming connections, and dcrd 2.1.7 cannot run as an onion service ([Run a full node](../run/full-node.md)).
 
     `dcrwallet` does not proxy `localhost` or loopback and private-network IP addresses (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ::1, fc00::/7). Name your own `dcrd` by such an address, not a host name, or set `nodcrdproxy=1` to reach the `rpcconnect` node directly.
 
@@ -181,7 +181,7 @@ For each ticket you register, a [VSP](../staking/vsps.md) receives the ticket an
 
 ### DCRDEX servers and trading partners
 
-A DCRDEX account is a key, not an identity, with no user name or password. Yet the server sees your [fidelity bond](../dex/index.md) transaction, every order (size, price and side), the coins funding each order with proof you own them, your receiving address, and your IP address unless Bison Wallet uses Tor. Both legs of a swap are ordinary on-chain transactions, so never fund a bond or trade from a coin you want kept apart from your trading history.
+A DCRDEX account is a key, not an identity, with no user name or password. Yet the server sees your [fidelity bond](../dex/index.md) transaction, every order (size, price and side), the coins funding each order with proof you own them, your receiving address, and your IP address unless Bison Wallet uses Tor. Both legs of a swap are ordinary on-chain transactions whose contracts publish the exact same secret hash, so any third-party observer watching both chains can permanently link the coins you sold to the coins you received even without access to the server; never fund a bond or trade from a coin you want kept apart from your trading history.
 
 ### Lightning channel peers
 
@@ -244,7 +244,7 @@ Tor is not running, or the port is wrong: 9150 for Tor Browser, 9050 for the `to
 
 ### `auditreuse` lists an address
 
-The link is on chain and permanent. Stop giving that address out. If the coins sit in your mixed account, treat them as unmixed and send them to your unmixed account to be mixed again.
+The link is on chain and permanent. Stop giving that address out. If the flagged outputs sit in your mixed account, spend **only** the exact `<TXID>:<VOUT>` outpoints listed by `auditreuse` (for example with `dcrctl --wallet spendoutputs` or coin control), sending the full value of each flagged output minus the fee to your unmixed account so no tainted change stays in `mixed` and the coins are mixed again. Do **not** use an ordinary account send (`sendfrom`), whose automatic coin selection can pull clean mixed outputs alongside the reused output and link them permanently.
 
 ## Next steps
 

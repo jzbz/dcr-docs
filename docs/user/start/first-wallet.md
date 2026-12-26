@@ -29,7 +29,7 @@ Fake wallet apps that steal coins are a common scam. Download only from the [Dec
 
 === "Decrediton"
 
-    Download the installer for your system, plus the file `decrediton-v2.1.7-manifest.txt`:
+    Download the installer for your system, plus `decrediton-v2.1.7-manifest.txt` and its signature `decrediton-v2.1.7-manifest.txt.asc`:
 
     | System | File |
     |---|---|
@@ -42,7 +42,7 @@ Fake wallet apps that steal coins are a common scam. Download only from the [Dec
 
 === "Bison Wallet"
 
-    Download the archive for your system, plus the file `bisonwallet-v1.0.6-manifest.txt`:
+    Download the archive for your system, plus `bisonwallet-v1.0.6-manifest.txt` and its signature `bisonwallet-v1.0.6-manifest.txt.asc`:
 
     | System | File |
     |---|---|
@@ -79,7 +79,7 @@ Open a terminal in the folder that holds your download and run the command for y
 
 The command prints a string of 64 letters and digits. Open the manifest in a text editor and find the line that ends with your file name. The two strings must match exactly. If they do not, delete the download and do not run it.
 
-This check proves your file matches the manifest, not that the manifest is genuine. Before you store real value, also check the manifest's signature: see [Verify your download](../security/verify-downloads.md).
+The hash check alone proves your file matches the manifest, not that the manifest came from the Decred project. Verify the manifest's `.asc` PGP signature before running the installer or storing funds: see [Verify your download](../security/verify-downloads.md).
 
 ## Step 3: Create a wallet and write down the seed
 
@@ -116,7 +116,7 @@ Your **seed** is a list of words that can recreate your whole wallet, with every
     6. Write the words down in order, numbering each one, and read your paper back against the screen. Then click **Done**.
 
     !!! note "If macOS blocks Bison Wallet"
-        macOS may refuse to open `bisonw` because Apple has not checked it. If your hash check in Step 2 passed, open **System Settings** > **Privacy & Security**, click **Open Anyway** (it is offered for about an hour after the blocked attempt), enter your login password, and run `./bisonw` again.
+        macOS may refuse to open `bisonw` because Apple has not checked it. Only after **both** the manifest's PGP signature check ([Verify your download](../security/verify-downloads.md)) and your SHA-256 hash check in Step 2 have passed, open **System Settings** > **Privacy & Security**, click **Open Anyway** (it is offered for about an hour after the blocked attempt), enter your login password, and run `./bisonw` again.
 
     The app seed restores Bison Wallet (its native wallets and DCRDEX accounts), not Decrediton. Note on the paper which app it belongs to.
 

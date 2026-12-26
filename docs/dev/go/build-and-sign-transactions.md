@@ -246,6 +246,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/decred/dcrd/chaincfg/chainhash"
 	"github.com/decred/dcrd/chaincfg/v3"
@@ -314,8 +315,15 @@ func newKey() error {
 	if err != nil {
 		return err // refuses to overwrite an existing key
 	}
-	defer f.Close()
 	if _, err := fmt.Fprintln(f, wif.String()); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
 		return err
 	}
 	addr, err := p2pkhAddress(priv.PubKey().SerializeCompressed())
@@ -367,6 +375,9 @@ func send(args []string) error {
 	if err != nil {
 		return err
 	}
+	if wif.DSA() != dcrec.STEcdsaSecp256k1 {
+		return fmt.Errorf("unsupported WIF signature type %v", wif.DSA())
+	}
 	ownAddr, err := p2pkhAddress(wif.PubKey())
 	if err != nil {
 		return err
@@ -374,14 +385,18 @@ func send(args []string) error {
 	ownVer, ownScript := ownAddr.PaymentScript()
 
 	// Connect to dcrd. Credentials come from the environment.
+	rpcUser, rpcPass := os.Getenv("DCRD_RPC_USER"), os.Getenv("DCRD_RPC_PASS")
+	if rpcUser == "" || rpcPass == "" {
+		return errors.New("DCRD_RPC_USER and DCRD_RPC_PASS must be set")
+	}
 	cert, err := os.ReadFile(*certFile)
 	if err != nil {
 		return err
 	}
 	client, err := rpcclient.New(&rpcclient.ConnConfig{
 		Host:         *server,
-		User:         os.Getenv("DCRD_RPC_USER"),
-		Pass:         os.Getenv("DCRD_RPC_PASS"),
+		User:         rpcUser,
+		Pass:         rpcPass,
 		Certificates: cert,
 		HTTPPostMode: true,
 	}, nil)
@@ -389,7 +404,8 @@ func send(args []string) error {
 		return err
 	}
 	defer client.Shutdown()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
 
 	// Step 3: find the unspent outputs of fundtx that pay the key and
 	// spend them, recording each amount in ValueIn.
@@ -423,7 +439,11 @@ func send(args []string) error {
 	}
 
 	// Payment output, then a change output back to the key's address.
-	tx.AddTxOut(&wire.TxOut{Value: int64(amount), Version: destVer, PkScript: destScript})
+	payOut := &wire.TxOut{Value: int64(amount), Version: destVer, PkScript: destScript}
+	if isDust(payOut) {
+		return fmt.Errorf("payment amount %v is below the dust limit", amount)
+	}
+	tx.AddTxOut(payOut)
 	change := &wire.TxOut{Version: ownVer, PkScript: ownScript}
 	tx.AddTxOut(change)
 
@@ -565,9 +585,12 @@ func deriveAddresses(xpub string, branch, from, n uint32, params *chaincfg.Param
 	if err != nil {
 		return nil, err
 	}
+	if from >= hdkeychain.HardenedKeyStart || n > hdkeychain.HardenedKeyStart-from {
+		return nil, fmt.Errorf("index range [%d, +%d) exceeds unhardened child space", from, n)
+	}
 	addrs := make([]stdaddr.Address, 0, n)
-	for i := from; i < from+n; i++ {
-		child, err := branchKey.Child(i)
+	for k := uint32(0); k < n; k++ {
+		child, err := branchKey.Child(from + k)
 		if errors.Is(err, hdkeychain.ErrInvalidChild) {
 			continue // less than 1 in 2^127: no key at this index, skip it
 		}

@@ -171,7 +171,7 @@ To send:
 
 Both are optional and live in the Decred wallet view; their how-tos cover the details.
 
-- **Privacy.** Flip the switch next to **Privacy off**; it changes to **Privacy active**. The wallet starts using its `mixed` and `dextrading` accounts and mixes your funds with StakeShuffle, Decred's peer-to-peer mixing protocol, while Bison Wallet runs and the wallet stays unlocked. Wallets mix only with peers that use the same mixing pairing version, so Bison Wallet 1.0.6 does not mix with Decrediton or `dcrwallet` 2.1.5 and later, only with other wallets on the older version. Turning privacy off moves all mixed funds back to the default account. See [Mix your DCR](../privacy/mix-your-dcr.md).
+- **Privacy.** Flip the switch next to **Privacy off**; it changes to **Privacy active**. The wallet starts using its `mixed` and `dextrading` accounts and mixes your funds with StakeShuffle, Decred's peer-to-peer mixing protocol, while Bison Wallet runs and the wallet stays unlocked. Note two important caveats for version 1.0.6: Bison Wallet 1.0.6 embeds `dcrwallet` 2.1.3 mixing code, so it lacks Decred 2.1.6's fix for a potential periodic deanonymization attack and 2.1.7's mixing denial-of-service fixes, and mixes only with peers on the older pairing version (not Decrediton or `dcrwallet` 2.1.5 and later); for stronger privacy, mix in Decrediton or `dcrwallet` 2.1.7 instead. Also, turning **Privacy off** consolidates all mixed funds back into the default account in a single transaction, permanently linking them on chain and undoing their mixing privacy. See [Mix your DCR](../privacy/mix-your-dcr.md).
 - **Staking.** In the **Staking** panel, click **Select a Voting Service Provider**, choose a VSP or enter a custom VSP URL, then click **Purchase Tickets**. **Set Votes** sets your choices on consensus agendas and treasury spends. A ticket locks its DCR until it votes, on average 8,192 blocks (about 28 days) after it matures, and cannot be cancelled. See [Stake with Decrediton or Bison Wallet](../staking/stake.md).
 
 ## Where Bison Wallet keeps its data
@@ -188,7 +188,7 @@ Everything lives in one data folder, named after the app's earlier name, `dexc`:
 
 Testnet uses `testnet/` instead of `mainnet/`. The database tracks swaps in progress, so never delete the folder while trades are active.
 
-Back up the app seed above all. Once you trade, also export your DCRDEX accounts, because some older accounts cannot be restored from the seed (see the [trading guide](../dex/trading-guide.md)). An external `dcrwallet` needs its own seed backed up.
+Back up the app seed above all. Once you trade, also export your DCRDEX accounts, because some older accounts cannot be restored from the seed (see the [trading guide](../dex/trading-guide.md)); the exported `.json` file contains your account's private key **unencrypted**, so store it offline or encrypted like a seed and delete extra copies from your Downloads folder. An external `dcrwallet` needs its own seed backed up.
 
 ## Upgrading
 
@@ -221,7 +221,7 @@ On the unlock screen, click **Forgot Password?**, enter a **New Password** twice
 
 ### Balance missing after a restore
 
-Wait for **Balance Discovery** to finish. If funds are still missing, choose **Rescan** under **Settings** in the Decred wallet panel, but not while trades are active.
+Wait for **Balance Discovery** to finish. If funds are still missing, choose **Rescan** under **Other Actions** in the Decred wallet's **Settings** panel, but not while trades are active. In Bison Wallet 1.0.6, **Rescan** scans from the wallet's birthday without re-running address discovery at a higher gap limit, and raising **Address Gap Limit** under **Settings** does not trigger discovery on an already-created wallet; see [Back up and restore your wallet](back-up-and-restore.md#funds-look-missing) to restore with a larger gap limit.
 
 ### The Decred wallet will not lock
 

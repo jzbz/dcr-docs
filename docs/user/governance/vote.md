@@ -91,7 +91,7 @@ As of November 2026 no agenda is being voted on: the newest, `maxtreasuryspend`,
     dcrctl --wallet setvotechoice <AGENDA_ID> <CHOICE_ID>
     ```
 
-    `<AGENDA_ID>` is an `agendaid` from the list and `<CHOICE_ID>` is `yes`, `no` or `abstain`. The command prints nothing when it succeeds. With a VSP, unlock the wallet first so the change can be sent (`promptsecret | dcrctl --wallet walletpassphrase - 300` unlocks it for 300 seconds without putting the passphrase on the command line).
+    `<AGENDA_ID>` is an `agendaid` from the list and `<CHOICE_ID>` is `yes`, `no` or `abstain`. The command prints nothing when it succeeds. With a VSP, unlock the wallet first so the change can be sent (`promptsecret | dcrctl --wallet walletpassphrase - 300` unlocks it for 300 seconds without putting the passphrase on the command line; for accounts with their own passphrase, including any wallet previously opened in Decrediton, also run `promptsecret | dcrctl --wallet unlockaccount <ACCOUNT> -` and `dcrctl --wallet lockaccount "*"` afterwards).
 
 ## Vote on treasury spends
 
@@ -168,7 +168,7 @@ The Politeia server looks up each ticket's largest commitment address, the addre
     1. In the sidebar, click **Governance**, then the **Proposals** tab. If you see "Politeia integration is disabled by privacy settings", click **Enable Politeia Integration** (or tick **Politeia** under **Settings** > **Privacy and Security**).
     2. Open the **Voting** tab and click a proposal. It shows **Tickets eligible for voting:** with your count.
     3. Under **My voting preference:**, select **Yes** or **No**.
-    4. Click **Cast Vote**. **Confirm Your Vote** says how many tickets will vote; enter your private passphrase and click **Continue**.
+    4. Click **Cast Vote** (note that Decrediton sends all eligible tickets in one request, linking those tickets together and revealing your IP address to the Politeia server unless routed through Tor; see the privacy warning below). **Confirm Your Vote** says how many tickets will vote; enter your private passphrase and click **Continue**.
 
     A **Voted** check mark appears and the choice is locked. "Voting is only available upon participation in Staking." means the wallet has no tickets; "You don't have tickets elligible for voting on this proposal" means none was live at the snapshot.
 
@@ -197,12 +197,16 @@ The Politeia server looks up each ticket's largest commitment address, the addre
     === "Linux"
 
         ```bash
-        mkdir -p ~/.politeiavoter
+        mkdir -p ~/.politeiavoter && chmod 700 ~/.politeiavoter
         gencerts ~/.politeiavoter/client.pem ~/.politeiavoter/client-key.pem
         cat ~/.politeiavoter/client.pem >> ~/.dcrwallet/clients.pem
+        chmod 600 ~/.dcrwallet/clients.pem
         ```
 
     Then restart `dcrwallet`; it starts its gRPC server only if `clients.pem` exists.
+
+    !!! warning "`clients.pem` grants full gRPC access"
+        Any client holding `client-key.pem` (created mode `0600` by `gencerts`) has unrestricted access to **every** `dcrwallet` gRPC method — including spending funds whenever the wallet is unlocked, not just signing Politeia ballots. Protect `client-key.pem` like a wallet credential, keep `clients.pem` mode `0600`, and keep gRPC port `9111` bound to `localhost`.
 
     List the proposals under vote, with your eligible tickets and the command for each choice:
 
@@ -229,7 +233,7 @@ The Politeia server looks up each ticket's largest commitment address, the addre
 Bison Wallet 1.0.6 cannot vote on proposals. Politeia voting arrives in Bison Wallet 1.1.0, which is not released; only release candidates (v1.1.0-rc2) are tagged.
 
 !!! warning "Your tickets can be linked to your IP address"
-    Decrediton always sends all of a wallet's votes in one request, and `politeiavoter` does so by default, so the Politeia server operator can see which IP address controls those tickets ([Privacy beyond mixing](../privacy/privacy-practices.md)). `politeiavoter` can instead send them one at a time, at random moments, through a local Tor proxy:
+    Decrediton always sends all of a wallet's votes in one request (even with Decrediton's SOCKS5 Tor proxy enabled, which hides your IP address but still links every ticket voted together), and `politeiavoter` does so by default, so the Politeia server operator can see which IP address controls those tickets ([Privacy beyond mixing](../privacy/privacy-practices.md)). `politeiavoter` can instead send them one at a time, at random moments, through a local Tor proxy (`127.0.0.1:9050` for the `tor` service, or `127.0.0.1:9150` for Tor Browser):
 
     ```bash
     politeiavoter --proxy=127.0.0.1:9050 --trickle vote <TOKEN> yes

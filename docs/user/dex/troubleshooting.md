@@ -30,7 +30,7 @@ A swap moves through fixed steps, and at each step one trader's wallet must act,
 | **Maker Swap Sent** | Confirmations on the maker's contract (the server sets how many), then the taker's contract. | Wait. A slow block on that chain is the usual cause. |
 | **Taker Swap Sent** | Confirmations on the taker's contract, then the maker's redemption. | Wait. |
 | **Maker Redeemed** | The taker to redeem, using the secret the maker revealed. | If you are the taker, keep the app running: your wallet redeems on its own. |
-| **Redemption Sent** | Your redemption transaction to confirm. | Wait. The coins are already yours. |
+| **Redemption Sent** | Your redemption transaction to confirm. | Keep the app running and wait for **Redemption Confirmed** (on Decred, a block can still be disapproved until the next block approves it; if you are the taker and a low-fee redemption stalls past the maker's 20-hour lock time, the maker could refund first). |
 | **Redemption Confirmed** | Nothing. The match is finished. | Nothing. |
 
 A status that starts with **Revoked** means one trader did not act in time and the server ended the match. The part after the dash says what happens next:
@@ -148,9 +148,9 @@ After reconnecting, the app compares its records with the server ("Orders reconc
 
 Look at the server's settings page (menu > **Settings** > the server under **Registered Dexes**) and at the notifications:
 
-- **Disconnected - Invalid Certificate**: the server changed its TLS certificate. Get the new certificate from the operator and click **Update TLS Certificate**. `dex.decred.org:7232` ships with Bison Wallet, certificate included.
+- **Disconnected - Invalid Certificate**: the server's TLS certificate does not match what your client pinned. An unexpected certificate change can indicate a man-in-the-middle attack or DNS hijacking, not just routine rotation — confirm the change and verify the new certificate's fingerprint through an independent official channel from the operator before clicking **Update TLS Certificate**. `dex.decred.org:7232` ships with Bison Wallet, certificate included.
 - **"Upgrade needed"**: the server runs a protocol version your client does not support. Bison Wallet 1.1 (tagged as a release candidate, not yet released) is protocol-incompatible with 1.0.x, and servers that upgrade to it revoke active 1.0.x swaps. Upgrade only when no swaps are active.
-- **The address changed**: use **Update DEX Host**.
+- **The address changed**: verify the new hostname through an independent official announcement from the operator (to avoid phishing or hijacked redirects) before using **Update DEX Host**.
 - **"Market suspended"**: the operator paused that market. If the notice says orders are purged, your booked orders are gone, but matches already made still settle.
 
 [Upgrading and mandatory releases](../run/upgrades.md) explains how to upgrade Bison Wallet without breaking a trade.
@@ -176,7 +176,7 @@ You can only enter a seed when the app is set up for the first time:
 
 === "Decrediton"
 
-    When you set the DEX passphrase, tick **I already have a DEX seed to recover.** and enter the seed. Decrediton keeps its DEX data separately for each wallet, so open the same Decrediton wallet you used before, or restore it first.
+    When you set the DEX passphrase, tick **I already have a DEX seed to recover.** and enter the seed. Decrediton keeps its DEX data separately for each wallet, so open the same Decrediton wallet you used before, or restore it first. Note that Decrediton 2.1.7's initial **Confirm DEX Account Seed** screen has a known bug that corrupts or blanks the 15-word mnemonic; if your backup came from that screen rather than **Settings** > **View Application Seed** inside **Launch DEX Window**, it will not restore the account.
 
 === "Bison Wallet"
 

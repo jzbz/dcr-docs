@@ -13,7 +13,7 @@ This guide takes you from creating a Lightning wallet to opening, using and clos
 
 - **A suitable wallet.** Decrediton offers **Lightning Transactions** only in ordinary software wallets, not in watching-only, Trezor or Ledger wallets. Both light wallets (SPV, simplified payment verification) and full-node wallets work. For the command line, get `dcrlnd` and `dcrlncli` from the [command-line bundle](../wallets/command-line.md) and [verify the download](../security/verify-downloads.md).
 - **Small amounts only.** Decrediton warns that Lightning "is still a work in progress and should be used with caution". A channel holds between 0.0002 DCR (20,000 atoms) and, by default, 10.73741823 DCR, and opening and closing it costs transaction fees.
-- **Time online.** Decrediton's Lightning node runs only while the Lightning wallet is started, and cannot watch your channels the rest of the time.
+- **Time online.** Decrediton's Lightning node runs only while the Lightning wallet is started, and cannot watch your channels the rest of the time (note that Decrediton 2.1.7's built-in watchtower client does not currently protect standard channels; see [Add a watchtower](backups-and-watchtowers.md#add-a-watchtower), and open the Lightning wallet periodically).
 - **A backup plan.** Your seed does not restore funds in open channels: [Back up and protect Lightning funds](backups-and-watchtowers.md) covers the channel backup file and watchtowers.
 - **A peer.** Get its address from its operator: `<NODE_PUBKEY>@<HOST>:<PORT>`, a 66-character hexadecimal public key, then the host and port (9735 by default).
 
@@ -73,9 +73,9 @@ The side that opens the channel owns its whole balance at first and pays its tra
         dcrlncli create
         ```
 
-        Enter a wallet password of at least 8 characters, twice. Answer `n` to create a new seed, optionally set a seed passphrase, and write down the 24 words printed between `BEGIN LND CIPHER SEED` and `END LND CIPHER SEED`. This seed is not a 33-word Decred wallet seed: Decrediton and `dcrwallet` cannot restore it.
+        Enter a wallet password of at least 8 characters, twice. Answer `n` to create a new seed, optionally set a seed passphrase, and write down the 24 words printed between `BEGIN LND CIPHER SEED` and `END LND CIPHER SEED` — they are shown only this once, and losing an optional cipher seed passphrase permanently makes both on-chain funds and any static channel backup unrecoverable. This seed is not a 33-word Decred wallet seed: Decrediton and `dcrwallet` cannot restore it.
 
-    4. After every restart of `dcrlnd`, run `dcrlncli unlock`.
+    4. After every restart of `dcrlnd`, run `dcrlncli unlock`. Once unlocked, wallet keys stay in memory until shutdown, and `admin.macaroon` grants full spending authority to any local user or process that can read it; keep `~/.dcrlnd` (and its macaroon files) restricted to your user (`chmod 700 ~/.dcrlnd`).
     5. Run `dcrlncli getinfo` and wait for `"synced_to_chain": true`.
 
     !!! note "Testnet"
@@ -119,6 +119,8 @@ The side that opens the channel owns its whole balance at first and pays its tra
     ```
 
     `<NODE_PUBKEY>`, `<HOST>` and `<PORT>` come from the peer's address. `<ATOMS>` is the amount to commit: 50000000 for 0.5 DCR. Follow progress with `dcrlncli pendingchannels`; once confirmed, `dcrlncli listchannels` shows the channel with `"active": true`.
+
+After every channel open (or close), save a fresh off-machine copy of your static channel backup: in Decrediton under **Lightning Transactions** > **Advanced** > **Backup**, or on the command line by copying `~/.dcrlnd/data/chain/decred/mainnet/channel.backup` (see [Back up and protect Lightning funds](backups-and-watchtowers.md)).
 
 ## 3. Pay an invoice
 

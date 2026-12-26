@@ -50,7 +50,7 @@ Every message is signed by an *identity*, a secp256k1 key made fresh for each PR
 | FP | `mixfactpoly` | Roots of the slot polynomial, from solvers | T0 + 120 s |
 | DC | `mixdcnet` | XOR DC-net vectors carrying the 20-byte output key hashes | T0 + 120 s |
 | CM | `mixconfirm` | The CoinJoin with the sender's input signatures | T0 + 150 s |
-| RS | `mixsecrets` | On failure only: the committed secrets | One τ later |
+| RS | `mixsecrets` | On failure only: the committed secrets | One τ after sending own RS (not after CM) |
 
 A clean run must finish by the CM deadline, 2.5 minutes after the boundary. Each stage moves on as soon as every peer's message has arrived, so a run in which all peers respond promptly can end well before that. The whitepaper specifies [every payload](../../whitepaper/18-mixing.md#sec:mixing-wire) and [every stage](../../whitepaper/18-mixing.md#sec:mixing-run) as in `dcrd` master, which adds one more τ for revealed secrets (CMs due at T0 + 180 s); 2.1.7 has the five deadlines above.
 
@@ -115,7 +115,7 @@ Observable misbehavior and timeouts
 Revealed secrets
 :   A failure public data cannot attribute, such as a ciphertext that will not decapsulate or a peer's own output missing. Every peer publishes its RS and replays the others' computations; the culprits are excluded and everyone generates fresh secrets.
 
-If fewer than 4 peers would remain, the session is abandoned. Since 2.1.0 nodes and wallets also run a mixpool *observer* that gives a *strike* to the coins of identities that sent a KE and a CT in an epoch but failed to complete ([exact rule](../../whitepaper/18-mixing.md#sec:mixing-observer)). Coins with **two or more strikes** are excluded from new sessions, `dcrd` withholds winning-ticket notifications for a block spending them, and since 2.1.7 its mempool rejects ordinary transactions spending them (`ErrMixingMisbehavior`). Strikes lapse once the latest is 24 hours old.
+If fewer than 4 peers would remain, the session is abandoned. Since 2.1.0 nodes and wallets also run a mixpool *observer* that gives a *strike* to the coins of identities that sent a KE and a CT in an epoch without completing — when another mix of that pairing completed, or when they were missing from a partially completed SR, DC or CM stage ([exact rule](../../whitepaper/18-mixing.md#sec:mixing-observer)). Coins with **two or more strikes** are excluded from new sessions, `dcrd` withholds winning-ticket notifications for a block spending them, and since 2.1.7 its mempool rejects ordinary transactions spending them (`ErrMixingMisbehavior`). Strikes lapse once the latest is 24 hours old.
 
 !!! warning "Honest wallets can be struck"
     A wallet closed, locked or disconnected mid-session looks like a disruptor; its coins can become unmixable, and unspendable through up-to-date nodes, for up to a day. Keep the wallet online and unlocked while PRs are pending, and stop mixing away from epoch boundaries.
@@ -132,7 +132,7 @@ A full node relays a mix message only after accepting it into its mixpool. This 
 | Limit | Value | Constant |
 | --- | --- | --- |
 | Peers in CT, SR, FP, DC, CM and RS messages | 64 | `mixing.MaxPeers` |
-| Mixed outputs per peer / per session | 16 / 1,024 | `mixing.MaxMcount`, `mixing.MaxMtot` |
+| Mixed outputs per peer / per session | 16 / 1,024 (effective wire cap: 512 total session messages in `mixslotres`, due to `MaxMixPeers = 512` in `wire/msgmixslotreserve.go`) | `mixing.MaxMcount`, `mixing.MaxMtot` |
 | CoinJoin size | 100,000 bytes | `mixing.MaxMixTxSerializeSize` |
 
 The remaining limits (PRs per KE, inputs per PR, the largest mix amount, orphan and message counts) are listed with the whitepaper's [mixing constants](../../whitepaper/18-mixing.md#sec:mixing-constants).

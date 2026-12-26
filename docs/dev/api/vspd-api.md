@@ -56,7 +56,7 @@ sequenceDiagram
 3. **Call `feeaddress`** with the ticket and its parent transaction. The ticket must be in the mempool, immature or live. The VSP relays the ticket and parent if its own `dcrd` has not seen them, then quotes a fee valid for one hour.
 4. **Build and sign a fee transaction** that pays at least `feeamount` to `feeaddress`. Do not broadcast it: the VSP broadcasts it only once the ticket has 6 confirmations, so a ticket that is never mined is never charged. Lock its inputs so nothing else spends them.
 5. **Call `payfee`** with the fee transaction, the wallet import format (WIF) private key of the ticket's voting address and the vote preferences.
-6. **Poll `ticketstatus`** until `feetxstatus` is `confirmed`. At that point the VSP has added the ticket to its reachable voting wallets; any wallet that was offline receives it at `vspd`'s next consistency check (every 30 minutes).
+6. **Poll `ticketstatus`** until `feetxstatus` is `confirmed`. At that point the VSP has added the ticket to its reachable voting wallets; any wallet that was offline receives it at `vspd`'s next consistency check (every 30 minutes). Note that the consistency check restores consensus agenda choices only, not treasury or TSPEND policies (the owner must send a `setvotechoices` update to push those to a wallet that was offline).
 7. **Call `setvotechoices`** whenever the owner changes a preference.
 
 ## Endpoints
@@ -374,7 +374,7 @@ go get github.com/decred/vspd/client/v4@v4.0.2 github.com/decred/vspd/types/v3@v
 go mod tidy
 ```
 
-Without `go mod tidy` the example below does not build: it also imports `dcrd` modules (`chaincfg/v3`, `chaincfg/chainhash`, `wire`, `dcrec/secp256k1/v4`) and `slog`, and `go mod tidy` records them all in `go.mod`.
+Without `go mod tidy` the example below does not build: it also imports `dcrd` modules (`chaincfg/v3`, `chaincfg/chainhash`, `wire`, `dcrec/secp256k1/v4`, `txscript/v4`) and `slog`, and `go mod tidy` records them all in `go.mod`.
 
 `client.Client` signs each `POST` body through your `Sign` callback, sends it, verifies the server signature against `PubKey` (also for `vspinfo`, so set `PubKey` first), checks that `request` echoes your body, and replaces nil preference maps with `{}`. Things to know:
 
@@ -480,7 +480,7 @@ Replace `keyFor` with a lookup into your own key store; as written it is nil and
 - **`dcrd` with `txindex=1`.** `vspd` refuses to use a node without the transaction index.
 - **At least one voting `dcrwallet`** (three on mainnet) connected to a full node, with `enablevoting=1` and `manualtickets=1`, unlocked. vspd 1.5.0 refuses voting wallets in light (SPV) mode, and both programs must be at least version 2.1.6.
 - **A fee extended public key** from an account of a separate wallet, exported with `dcrctl --wallet getmasterpubkey <ACCOUNT>`.
-- **A database and config**, created with `vspadmin --network simnet createdatabase <XPUB>` and `vspadmin --network simnet writeconfig`. Pass the network every time: `vspadmin` defaults to `mainnet`, while `vspd` defaults to `testnet`. Then set `network`, `dcrduser`, `dcrdpass`, `dcrdcert`, `wallethost`, `walletuser`, `walletpass`, `walletcert`, `adminpass` and `supportemail` in `vspd.conf` in `vspd`'s home directory (`~/.vspd` on Linux).
+- **A database and config**, created with `vspadmin --network simnet createdatabase <XPUB>` and `vspadmin --network simnet writeconfig`. Pass the network every time: `vspadmin` defaults to `mainnet`, while `vspd` defaults to `testnet`. Then set `network`, `listen = 127.0.0.1:8800` (otherwise `vspd` binds `:8800` on all interfaces over plain HTTP), `dcrduser`, `dcrdpass`, `dcrdcert`, `wallethost`, `walletuser`, `walletpass`, `walletcert`, `adminpass` and `supportemail` in `vspd.conf` in `vspd`'s home directory (`~/.vspd` on Linux), and run `chmod 600 ~/.vspd/vspd.conf`.
 
 Point your client at `http://127.0.0.1:8800`. To test against the reference client, set `vsp.url` to that address and `vsp.pubkey` to the `pubkey` from `vspinfo` in a second `dcrwallet` and buy a ticket. In vspd 1.5.0 the 6-confirmation waits apply on every network, so on simnet mine about a dozen blocks after the purchase before expecting `confirmed`. [Set up a private simnet](../environment/simnet.md) shows how to run the nodes, wallets and miner, and [Run a voting service provider](../operate/vsp.md) covers `vspd` deployment in full. The `vspd` repository also has `harness.sh`, a tmux script that sets up a testnet `vspd` with three voting wallets against an already synced testnet node.
 

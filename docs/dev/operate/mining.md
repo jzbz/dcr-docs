@@ -95,6 +95,8 @@ rpcuser=<RPCUSER_FROM_DCRD_CONF>
 rpcpass=<RPCPASS_FROM_DCRD_CONF>
 ```
 
+Restrict the file to the user running `gominer` (`chmod 600 ~/.gominer/gominer.conf`), since it holds `dcrd`'s admin RPC password.
+
 By default `gominer` connects to `localhost:9109` (`--testnet` 19109, `--simnet` 19556) and validates `dcrd`'s certificate from the default `dcrd` folder (`~/.dcrd/rpc.cert` on Linux). It always uses Transport Layer Security (TLS); the `notls` and `skipverify` options have no effect. To mine against a `dcrd` on another machine:
 
 1. On the node, add `rpclisten=<PRIVATE_IP>:9109` and `altdnsnames=<NODE_HOSTNAME>` to `dcrd.conf`. Setting `rpclisten` replaces `dcrd`'s default localhost listeners, so also add `rpclisten=127.0.0.1:9109` if a wallet, `dcrctl` or `dcrpool` on the node connects to it locally. Keep the private address on a private network or behind a firewall.
@@ -114,7 +116,7 @@ pool=stratum+tcp://<POOL_HOST>:5550
 pooluser=<ADDRESS>.<RIG_NAME>
 ```
 
-For a `dcrpool` public pool the username is your payout address and a rig name joined by a dot; a solo-mode `dcrpool` wants only the rig name. `dcrpool` ignores `poolpass`, which other stratum pools may require.
+For a `dcrpool` public pool the username is your payout address and a rig name joined by a dot; a solo-mode `dcrpool` wants only the rig name. `dcrpool` ignores `poolpass`, which other stratum pools may require (if you set `poolpass`, keep `gominer.conf` at `chmod 600`).
 
 ### Tuning and monitoring
 
@@ -175,9 +177,13 @@ dcrdrpchost=127.0.0.1:9109
 dcrdrpccert=/home/<USER>/.dcrd/rpc.cert
 adminpass=<ADMIN_PASSWORD>
 guidir=/opt/dcrpool-gui
+minerlisten=<PRIVATE_LAN_IP>:5550
+guilisten=127.0.0.1:8080
 ```
 
-`<USER>` is the account `dcrd` runs under, and `<ADMIN_PASSWORD>` protects the pool's admin page at `https://<POOL_HOST>:8080/admin`. A solo pool is complete at this point: start `dcrpool` and point your rigs at port 5550.
+Run `chmod 600 ~/.dcrpool/dcrpool.conf`: it holds both `dcrd`'s admin RPC password and `<ADMIN_PASSWORD>`. `<USER>` is the account `dcrd` runs under (copy `rpc.cert` into `dcrpool`'s own directory if they run under separate Unix users), and `<ADMIN_PASSWORD>` protects the pool's admin page at `/admin`.
+
+By default `dcrpool` binds both unauthenticated plaintext Stratum (`0.0.0.0:5550`) and its self-signed HTTPS web interface (`0.0.0.0:8080`) on all interfaces. For a solo pool, bind `minerlisten` to your private LAN address (firewalled to your mining rigs) and `guilisten` to `127.0.0.1:8080`, reaching `/admin` over an SSH tunnel (or enable `uselehttps` + `domain`, or `noguitls` behind a TLS reverse proxy, before exposing the web interface). Note that port `8080` collides with `dcrlnd`'s REST API and Decred Pulse if run on the same host. A solo pool is complete at this point: start `dcrpool` and point your rigs at `<PRIVATE_LAN_IP>:5550`.
 
 ### 3. Set up the wallet accounts (public pool)
 
@@ -227,7 +233,7 @@ Share difficulty is set per client type, not per device: `dcrpool` assumes about
 
 `dcrwallet` starts its gRPC server (port 9111) only when it has trusted client certificates, and then accepts only those clients.
 
-1. With the public pool settings above in `dcrpool.conf`, run `dcrpool --gencertsonly` once. It writes the client certificate `wallet.cert` and key `wallet.key` to its folder and exits with `generated needed certificates, terminating`.
+1. With the public pool settings above in `dcrpool.conf`, run `dcrpool --gencertsonly` once. It writes the client certificate `wallet.cert` and private key `wallet.key` (mode `0600`) to its folder and exits with `generated needed certificates, terminating`. Keep `wallet.key` readable only by the `dcrpool` user and never copy it off the pool host: it authenticates `dcrpool` to the pool wallet's gRPC server.
 2. In `dcrwallet.conf`, set `clientcafile=` to the full path of that `wallet.cert`. If other gRPC clients already use the wallet's `clients.pem`, append the certificate to that file instead.
 3. Restart `dcrwallet`.
 

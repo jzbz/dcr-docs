@@ -80,24 +80,28 @@ On every voting server, install and verify the command-line suite and start `dcr
 
 ## 2. Create the voting wallets
 
+For isolation, run `dcrwallet` under its own unprivileged Unix user (for example `dcrwallet`, created with `sudo useradd --system --create-home --home-dir /home/dcrwallet dcrwallet`) rather than sharing `dcrd`'s user, so a compromised internet-facing `dcrd` cannot read `wallet.db` or `dcrwallet.conf`. Run all wallet setup commands as that user (`sudo -u dcrwallet -H ...`) so files land under `/home/dcrwallet/.dcrwallet`.
+
 On the first voting server, create a new wallet. Its seed is the voting seed (seed V):
 
 ```bash
-dcrwallet --create
+sudo -u dcrwallet -H /home/dcrd/decred/dcrwallet --create
 ```
 
 Write the 33 words down and store them apart from your main seed. On every other voting server, run the same command, answer `yes` to "Do you have an existing wallet seed you want to use?", and type the voting seed.
 
-Then give each one a `dcrwallet.conf` (in `~/.dcrwallet`):
+Copy `dcrd`'s public TLS certificate so the `dcrwallet` user can verify it (`sudo install -o dcrwallet -g dcrwallet -m 0644 /home/dcrd/.dcrd/rpc.cert /home/dcrwallet/.dcrwallet/dcrd.cert`, recopied whenever `dcrd`'s certificate changes). Then give each voting wallet a `dcrwallet.conf` in `/home/dcrwallet/.dcrwallet` (`chmod 700 /home/dcrwallet/.dcrwallet` and `chmod 600 /home/dcrwallet/.dcrwallet/dcrwallet.conf`; keep `/home/dcrd/.dcrd` at `0700` and `dcrd.conf` at `0600` as well):
 
 ```ini title="dcrwallet.conf (voting server)"
 [Application Options]
 username=<RPCUSER>
 password=<RPCPASS>
+cafile=/home/dcrwallet/.dcrwallet/dcrd.cert
+nogrpc=1
 enablevoting=1
 ```
 
-`<RPCUSER>` and `<RPCPASS>` are the `rpcuser` and `rpcpass` from that server's `dcrd.conf`. Start the wallet once in a terminal with `dcrwallet --promptpass`, enter the private passphrase, and wait for `SYNC: Blockchain sync completed, wallet ready for general usage.` [Step 6](#6-run-the-voting-wallets-unattended) makes it start on its own.
+`<RPCUSER>` and `<RPCPASS>` are the `rpcuser` and `rpcpass` from that server's `dcrd.conf`. `nogrpc=1` keeps the gRPC server off even if you later add `clients.pem` for client-certificate JSON-RPC in step 7. Start the wallet once in a terminal with `sudo -u dcrwallet -H /home/dcrd/decred/dcrwallet --promptpass`, enter the private passphrase, and wait for `SYNC: Blockchain sync completed, wallet ready for general usage.` [Step 6](#6-run-the-voting-wallets-unattended) makes it start on its own.
 
 !!! danger "Never use a voting wallet as a normal wallet"
     Do not send funds to a voting wallet or create addresses in it for payments. It is unlocked all the time on a machine exposed to the internet.
@@ -192,7 +196,7 @@ pass=<PRIVATE PASSPHRASE>
 chmod 600 ~/.dcrwallet/dcrwallet.conf
 ```
 
-The passphrase is then stored in plain text: the sample config advises this only for voting-only wallets or wallets with minimal balances, which is what a separate voting seed gives you. Then run the wallet as a service. This systemd unit follows dcrd's shipped one and assumes both programs run as the `dcrd` user from `/home/dcrd/decred`, so the wallet finds `dcrd`'s `rpc.cert`. Adjust the paths to your install:
+The passphrase is then stored in plain text: the sample config advises this only for voting-only wallets or wallets with minimal balances, which is what a separate voting seed gives you. Then run the wallet as a service under its own `dcrwallet` user (using `Restart=on-failure` so systemd retries if `dcrd` RPC is not yet ready at boot, and `UMask=0077`; you can also add `InaccessiblePaths=/home/dcrwallet` to `dcrd.service`). Adjust the paths to your install:
 
 ```ini title="/etc/systemd/system/dcrwallet.service"
 [Unit]
@@ -202,15 +206,16 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=dcrd
-Group=dcrd
+User=dcrwallet
+Group=dcrwallet
 ExecStart=/home/dcrd/decred/dcrwallet
-Restart=on-abnormal
+Restart=on-failure
 RestartSec=10s
+UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/home/dcrd/.dcrwallet/
+ReadWritePaths=/home/dcrwallet/.dcrwallet/
 
 [Install]
 WantedBy=multi-user.target
@@ -241,8 +246,8 @@ Run the second command in another terminal, with the server's `rpcuser` and `rpc
 
 To expose the wallet's RPC server directly, do it only on a private network or virtual private network (VPN), and require client certificates:
 
-1. On the server, with the wallet stopped, move the old `rpc.cert` and `rpc.key` aside and make a certificate for the name or private IP address you will connect to: `gencerts -L -H <SERVER NAME> ~/.dcrwallet/rpc.cert ~/.dcrwallet/rpc.key`. Copy the new `rpc.cert` to your computer.
-2. On your computer, make a client certificate: `gencerts ~/.dcrctl/client.pem ~/.dcrctl/client-key.pem`. Append `client.pem` to the server's `~/.dcrwallet/clients.pem`.
+1. On the server (as the `dcrwallet` user), with the wallet stopped, move the old `rpc.cert` and `rpc.key` aside and make a certificate for the name or private IP address you will connect to: `gencerts -L -H <SERVER NAME> ~/.dcrwallet/rpc.cert ~/.dcrwallet/rpc.key` (`gencerts` creates `rpc.key` with mode `0600`). Copy the new `rpc.cert` to your computer.
+2. On your computer, create the directory and make a client certificate: `mkdir -p ~/.dcrctl && chmod 700 ~/.dcrctl && gencerts ~/.dcrctl/client.pem ~/.dcrctl/client-key.pem` (`gencerts` creates `client-key.pem` with mode `0600`). Append `client.pem` to the server's `~/.dcrwallet/clients.pem` and run `chmod 600 ~/.dcrwallet/clients.pem`.
 3. In the server's `dcrwallet.conf`, set `rpclisten=<PRIVATE IP>:9110`, `rpclisten=127.0.0.1:9110` and `jsonrpcauthtype=clientcert`. Setting any `rpclisten` replaces the localhost default, hence the second line.
 4. From then on, `dcrctl --wallet` on the server needs a client certificate too, for unlocking and for the checks below. Make one there the same way, append that `client.pem` to `~/.dcrwallet/clients.pem` as well, and add `--authtype=clientcert` to every `dcrctl --wallet` command on the server. Do not set `authtype=clientcert` in its `dcrctl.conf`: that would also apply to calls to `dcrd`, which still uses the username and password. Then start the wallet again.
 5. From your computer, connect with `dcrctl --wallet --walletrpcserver=<SERVER NAME> --rpccert=<CERT FILE> --authtype=clientcert walletinfo`.

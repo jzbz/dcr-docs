@@ -7,7 +7,7 @@ description: "Set up and maintain BTCPay Server with the Decred plugin: Docker s
 This guide is for merchants and system administrators adding Decred (DCR) checkout to a self-hosted [BTCPay Server](https://btcpayserver.org/) instance using the [BTCPay Server Decred plugin](https://github.com/jzbz/btcpayserver-decred-plugin) ([BTCPay Plugin Builder listing](https://plugin-builder.btcpayserver.org/public/plugins/decred)). It covers initial wallet creation, hardened Docker deployment, plugin installation, multi-store configuration, confirmation policy, backups, upgrades and troubleshooting.
 
 !!! info "Applies to"
-    `BTCPayServer.Plugins.Decred` 1.2.0 ([jzbz/btcpayserver-decred-plugin](https://github.com/jzbz/btcpayserver-decred-plugin)), BTCPay Server 2.5.1 or later, `dcrwallet` and `dcrctl` 2.1.7 (`ghcr.io/jzbz/decred:2.1.7`), and `btcpayserver-docker`. Checked December 2026.
+    `BTCPayServer.Plugins.Decred` 1.2.0 or later ([jzbz/btcpayserver-decred-plugin](https://github.com/jzbz/btcpayserver-decred-plugin), latest checked tag `v1.2.2`), BTCPay Server 2.5.1 or later, community-maintained `dcrwallet` and `dcrctl` 2.1.7 container image (`ghcr.io/jzbz/decred:2.1.7`), and `btcpayserver-docker`. Checked December 2026.
 
 ## Before you start
 
@@ -61,13 +61,16 @@ Follow the prompts:
 !!! warning "Do not use stock btcpayserver-docker's built-in decred fragment"
     Do not enable Decred with `BTCPAYGEN_CRYPTO*=dcr`. Stock `btcpayserver-docker`'s built-in `decred.yml` still pins `ghcr.io/bisoncraft/decred:2.1.5` (below the mandatory Decred 2.1.6 consensus release), hardcodes `btcpay` / `btcpay` RPC credentials and omits `--gaplimit=200`. If your server previously enabled upstream `dcr`, remove it from `BTCPAYGEN_CRYPTO*` or run `btcpay-fragments exclude decred` before adding `decred.custom`.
 
-1. **Install the custom Compose fragment** as `decred.custom.yml`. `btcpayserver-docker` git-ignores `docker-compose-generator/docker-fragments/*.custom.yml`, so `btcpay-update.sh` (`git pull --force`) will not overwrite or conflict with it:
+1. **Install the custom Compose fragment** as `decred.custom.yml`. `btcpayserver-docker` git-ignores `docker-compose-generator/docker-fragments/*.custom.yml`, so `btcpay-update.sh` (`git pull --force`) will not overwrite or conflict with it. Fetch from a release tag (check [releases](https://github.com/jzbz/btcpayserver-decred-plugin/releases) for the latest tag) and inspect the YAML before enabling it as `root`:
 
     ```bash
     cd "$BTCPAY_BASE_DIRECTORY/btcpayserver-docker"
-    curl -fsSL https://raw.githubusercontent.com/jzbz/btcpayserver-decred-plugin/master/docker-fragment/decred.yml \
+    curl -fsSL https://raw.githubusercontent.com/jzbz/btcpayserver-decred-plugin/v1.2.2/docker-fragment/decred.yml \
       -o docker-compose-generator/docker-fragments/decred.custom.yml
+    less docker-compose-generator/docker-fragments/decred.custom.yml
     ```
+
+    `decred.yml` defaults to the community-maintained image `ghcr.io/jzbz/decred:2.1.7` (whose Dockerfile is in the plugin repository and verifies official Decred release checksums and PGP signatures at build time). To pin an immutable digest instead of a mutable tag, set `BTCPAY_DCR_IMAGE=ghcr.io/jzbz/decred:2.1.7@sha256:<DIGEST>` in `$BTCPAY_BASE_DIRECTORY/.env` (or build the image locally from the repository Dockerfile).
 
 2. **Create the two `0600` credential files** next to `$BTCPAY_BASE_DIRECTORY/.env`. Keeping them outside `.env` prevents `btcpay-setup.sh` and `btcpay-update.sh` from stripping them when rewriting `.env`, and keeps the wallet passphrase out of the `btcpayserver` container:
 
@@ -101,7 +104,7 @@ Follow the prompts:
     . ./btcpay-setup.sh -i
     ```
 
-    This starts `btcpayserver_dcrwallet` running `ghcr.io/jzbz/decred:2.1.7` with `--spv --rpclisten=0.0.0.0:9110 --gaplimit=200` and sets `BTCPAY_DCR_WALLET_URI=https://dcrwallet:9110` on `btcpayserver`.
+    This starts `btcpayserver_dcrwallet` running `ghcr.io/jzbz/decred:2.1.7` with `--spv --rpclisten=0.0.0.0:9110 --gaplimit=200` and sets `BTCPAY_DCR_WALLET_URI=https://dcrwallet:9110` on `btcpayserver`. Port `9110` is exposed only on the internal Docker Compose network (not published to host interfaces). Because the default fragment does not set `BTCPAY_DCR_RPC_CERT`, the plugin accepts `dcrwallet`'s self-signed TLS certificate across that internal Docker network; if you want strict certificate pinning inside Docker too, mount the `dcr_wallet` volume's `rpc.cert` read-only into `btcpayserver` and set `BTCPAY_DCR_RPC_CERT` to its container path (as in [Manual deployment](#5-manual-deployment-without-btcpayserver-docker)).
 
     To expose port `9110` on host loopback (`127.0.0.1:9110`) for local debugging, you can optionally install `docker-fragment/opt-decred-expose.yml` as `opt-decred-expose.custom.yml` and enable it with `btcpay-fragments add opt-decred-expose.custom`. Never bind port `9110` to a public interface.
 
@@ -286,16 +289,17 @@ Because `decred.custom.yml` is git-ignored and `.env.decred-rpc` and `.env.decre
 
 ### Upgrade the dcrwallet container image
 
-`ghcr.io/jzbz/decred:<VERSION>` packages official `dcrwallet` and `dcrctl` binaries (verified against Decred's release PGP key and SHA-256 manifest at build time) on Decred's own release schedule, independent of the plugin version. Watch [decred-binaries releases](https://github.com/decred/decred-binaries/releases) and follow [Upgrading and mandatory releases](../../user/run/upgrades.md) — never run a `dcrwallet` older than 2.1.6 on mainnet.
+`ghcr.io/jzbz/decred:<VERSION>` is a community-maintained image (not an official Decred project build) that packages official `dcrwallet` and `dcrctl` binaries verified against Decred's release PGP key and SHA-256 manifest at build time. It updates on Decred's own release schedule, independent of the plugin version. Watch [decred-binaries releases](https://github.com/decred/decred-binaries/releases) and follow [Upgrading and mandatory releases](../../user/run/upgrades.md) — never run a `dcrwallet` older than 2.1.6 on mainnet.
 
 When a new Decred release ships:
 
-1. Refresh `decred.custom.yml` (or bump the `image:` version tag inside it):
+1. Refresh `decred.custom.yml` from the latest verified plugin release tag (replacing `<TAG>` below), inspect the changes, and update any pinned `BTCPAY_DCR_IMAGE` digest if you use one:
 
     ```bash
     cd "$BTCPAY_BASE_DIRECTORY/btcpayserver-docker"
-    curl -fsSL https://raw.githubusercontent.com/jzbz/btcpayserver-decred-plugin/master/docker-fragment/decred.yml \
+    curl -fsSL "https://raw.githubusercontent.com/jzbz/btcpayserver-decred-plugin/<TAG>/docker-fragment/decred.yml" \
       -o docker-compose-generator/docker-fragments/decred.custom.yml
+    less docker-compose-generator/docker-fragments/decred.custom.yml
     ```
 
 2. Pull the new image, regenerate Compose and recreate the container:

@@ -28,6 +28,9 @@ Decrediton's **DEX** tab runs the same client code as Bison Wallet 1.0.6, so eve
 
     Click **DEX** in the sidebar. The first visit walks you through **Enable DEX**, **Set DEX Passphrase**, **Confirm DEX Account Seed**, **Create DEX Account** (or **Select an existing account**) and **Connect DCR Wallet**. Once initial setup finishes, later visits open straight to **Launch DEX Window**; click it and unlock inside that window with your DEX passphrase if prompted (Decrediton shows a login prompt on the **DEX** tab only if initial setup was interrupted). Everything below happens in that window.
 
+    !!! warning "Decrediton 2.1.7 seed display bug"
+        Decrediton 2.1.7's initial **Confirm DEX Account Seed** screen corrupts or blanks the 15-word mnemonic. Once **Launch DEX Window** opens, back up the real 15 words from **Settings** > **View Application Seed** before creating native wallets or posting a bond.
+
     Decrediton trades DCR from the account you connected, and itself suggests "using a separate DEX wallet". Each Decrediton wallet keeps its own DEX accounts, and Trezor and Ledger wallets have no **DEX** tab.
 
 ## Read the markets view
@@ -180,7 +183,7 @@ Failed swaps, missed preimages and early cancels lower your **Score**, and a sco
 **Export:** in **Settings** > **Registered Dexes**, click the server, then **Export Account**. The app downloads a `.json` file named `dcrAccount-` followed by the server address. Store it privately, and export again from time to time: it holds only the bonds that existed when you saved it.
 
 !!! warning "The exported file holds a private key"
-    It contains your account's private key unencrypted, plus your bond records and their backup refund transactions. Anyone with the file can act as your account on that server. Guard it like a seed backup.
+    It contains your account's private key unencrypted, plus your bond records and their backup refund transactions. Anyone with the file can act as your account on that server. Guard it like a seed backup: move it out of your browser's `Downloads` folder into encrypted or offline storage (not cloud-synced folders), then delete the original from `Downloads` and empty Trash.
 
 **Restore on a new computer:**
 
@@ -204,7 +207,7 @@ Bison Wallet can run bots that keep orders on both sides of a market: **Market M
 Before allocating funds:
 
 - **Bots can lose money.** They trade even when the market moves against them, and fees on thin markets can exceed the spread.
-- **Exchange keys are stored in plain text**, in `mm_cfg.json` in the Bison Wallet data folder. Anyone who copies a key allowed to withdraw can move your exchange funds, and funds on an exchange are in its custody.
+- **Exchange keys are stored in plain text**, in `<NET>/mm_cfg.json` (for example `mainnet/mm_cfg.json`) inside the Bison Wallet data folder. Use trade-only API keys with withdrawals disabled (and IP-restricted if the exchange supports it), restrict the file to your user (`chmod 600`), and remember that funds held on an exchange are in its custody.
 - **Bots follow your account's rules.** They need Bison Wallet running, use your trading limit and reputation, and block manual orders on their market. Matches a bot made must still settle after it stops.
 
 ## Upgrade without breaking a trade

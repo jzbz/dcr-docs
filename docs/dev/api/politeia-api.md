@@ -97,7 +97,7 @@ Retry only 5xx and network errors. A 400 repeats on every retry.
 Submitting proposals and comments, voting on comments and authorizing votes need an account, and administrator routes need an administrator account. The server uses the double-submit-cookie method:
 
 1. `GET /api/v1/version`. The reply carries an `X-CSRF-Token` header and sets a CSRF cookie.
-2. `POST /api/v1/login` with `{"email": "...", "password": "<HEX SHA3-256 OF THE PASSWORD>"}`, sending the header and the cookie. An account that uses a time-based one-time password (TOTP) also sends `code`. The server sets a `session` cookie, valid for one day (86,400 seconds), as is the CSRF cookie. politeiagui and `pictl` hash the password with SHA3-256 before sending it (politeiagui also lowercases the email), so a client must do the same to log in to accounts created through them.
+2. `POST /api/v1/login` with `{"email": "...", "password": "<HEX SHA3-256 OF THE PASSWORD>"}`, sending the header and the cookie. An account that uses a time-based one-time password (TOTP) also sends `code`. The server sets a `session` cookie, valid for one day (86,400 seconds), as is the CSRF cookie. politeiagui and `pictl` hash the password with SHA3-256 before sending it (politeiagui also lowercases the email), so a client must do the same to log in to accounts created through them. Treat that unsalted SHA3-256 hex digest as a password-equivalent credential: never log or persist it, and transmit it only over verified HTTPS.
 3. Send both cookies and the `X-CSRF-Token` header on every authenticated request.
 
 Each user-submitted payload also carries an Ed25519 `publickey` and `signature` from the user's identity key, the key politeiagui generates in the browser at registration. The server checks the key against the account's active identity, so a session alone cannot sign for a user. The account flows (registration, the paywall, identity updates) live in the www v1 API (`politeiawww/api/www/v1/api.md`); `pictl` implements all of them.
@@ -344,7 +344,7 @@ Then subtract the tickets already in `results`, and POST the votes for one recor
 Check each receipt against the server key and keep it: it is your proof that the server accepted the vote. A vote cannot be changed once accepted.
 
 !!! warning "Votes link tickets to an IP address"
-    Each vote is public with its ticket and choice, and one ballot from one Internet Protocol (IP) address tells the server operator that those tickets share an owner. `politeiavoter --trickle` sends votes one by one at random times through a SOCKS proxy such as Tor; reuse it rather than writing your own. [Vote with your tickets](../../user/governance/vote.md) shows the commands.
+    Each vote is public with its ticket and choice, and one ballot from one Internet Protocol (IP) address tells the server operator that those tickets share an owner. `politeiavoter --proxy=127.0.0.1:9050 --trickle` sends votes one by one at random times through a SOCKS proxy such as Tor (`--trickle` requires `--proxy`); reuse it rather than writing your own. [Vote with your tickets](../../user/governance/vote.md) shows the commands.
 
 ## Command-line clients
 

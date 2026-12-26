@@ -204,9 +204,9 @@ A transaction can be valid by consensus and still not relay. Mainnet dcrd nodes 
 |---|---|---|
 | Transaction size | ≤ 393,216 bytes (`MaxTxSize`) | ≤ 100,000 bytes (`MaxStandardTxSize`) |
 | Minimum fee | none | 0.0001 DCR/kB |
-| Signature scripts | any that execute | push-only, ≤ 1,650 bytes |
+| Signature scripts | any that execute | push-only, ≤ 1,650 bytes (except treasury spends) |
 | Output scripts | any parseable script, except regular and coinbase transactions may not use stake opcodes (`ErrRegTxCreateStakeOut`) or fail script tokenization (`ErrScriptMalformed`); zero-value outputs, `OP_RETURN` outputs and scripts over 16,384 bytes (`MaxScriptSize`) are unspendable | standard types only; bare multisig ≤ 3 keys |
-| Null-data (`OP_RETURN`) outputs | any | one push of ≤ 256 bytes; ≤ 4 per regular transaction |
+| Null-data (`OP_RETURN`) outputs | any | `OP_RETURN` alone, or one canonical push of ≤ 256 bytes; ≤ 4 per regular transaction |
 | Dust outputs | allowed | not allowed in regular transactions |
 
 The rest, including transaction and script versions, signature-operation limits and the checks on the outputs being spent, is in the whitepaper's [standard transactions](../../whitepaper/17-policy.md#sec:policy-standard) section.

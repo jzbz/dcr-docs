@@ -11,7 +11,7 @@ This page shows how to keep Decrediton, Bison Wallet and the command-line suite 
 
 ## Where releases are announced
 
-Every release is published on GitHub with signed checksums and release notes. Only download from these pages or from [decred.org/wallets](https://decred.org/wallets/), never from a link someone sends you.
+Every release is published on GitHub with signed checksums and release notes. Only download from these pages or from [decred.org/wallets](https://decred.org/wallets/) (note that Bison Wallet 1.0.6 binaries are on `decred-binaries` below — the Bison Wallet button on decred.org opens an empty source tag), never from a link someone sends you.
 
 | Software | Release page | Current version |
 |---|---|---|
@@ -69,7 +69,7 @@ The whitepaper defines exactly when an agenda becomes [active for a block](../..
 
 ## Before you start
 
-- **Find your seed.** An upgrade does not touch your wallet, but the seed is your way back if anything goes wrong. Decrediton and `dcrwallet` show it only at wallet creation, so check you still have your written copy. Bison Wallet shows it again under **Settings** > **View Application Seed**. See [Back up and restore your wallet](../wallets/back-up-and-restore.md).
+- **Find your seed (and export DCRDEX accounts).** An upgrade does not touch your wallet, but the seed is your way back if anything goes wrong. Decrediton and `dcrwallet` show it only at wallet creation, so check you still have your written copy. Bison Wallet shows its app seed again under **Settings** > **View Application Seed**; if you trade on DCRDEX, also export each server account (`.json`) and store it encrypted or offline before upgrading. See [Back up and restore your wallet](../wallets/back-up-and-restore.md).
 - **Finish your decentralized exchange (DEX) trades.** Do not stop Bison Wallet, or Decrediton with its **DEX** tab in use, while orders or swaps are active: a swap can fail and count against your account. As a quick check, Bison Wallet's **Sign Out** refuses with "cannot log out with active orders" while any are active.
 - **Solo voters: plan a rolling upgrade**, one voting wallet at a time (see [Upgrade order](#upgrade-order)).
 - **Allow a few minutes.** The first start after an upgrade can take longer while `dcrd` or `dcrwallet` upgrades its database.
@@ -97,7 +97,7 @@ Whatever you install, [verify the download](../security/verify-downloads.md) fir
 === "Bison Wallet"
 
     1. Make sure no orders or swaps are active, then **Sign Out**.
-    2. Stop Bison Wallet: press ++ctrl+c++ in the terminal running `bisonw`, or on Windows choose **Quit** from its system tray icon.
+    2. Stop Bison Wallet: press ++ctrl+c++ in the terminal running `bisonw`, or on Windows choose **Quit** from its system tray icon (unlike ++ctrl+c++, the Windows tray **Quit** exits without warning about active orders, so always **Sign Out** first).
     3. Download the archive for your system, such as `bisonwallet-windows-amd64-v1.0.6.zip` or `bisonwallet-linux-amd64-v1.0.6.tar.gz`, from the [v2.1.7 release](https://github.com/decred/decred-binaries/releases/tag/v2.1.7) and verify it against `bisonwallet-v1.0.6-manifest.txt`.
     4. Extract the archive and replace your old `bisonw` and `bwctl` with the new ones.
     5. Start `bisonw` and open the web interface. On the **Unlock** screen, enter your app password and choose **Submit**. Your data in `~/.dexc`, `~/Library/Application Support/Dexc` or `%LOCALAPPDATA%\Dexc` carries over.
@@ -189,9 +189,9 @@ In response to what its notes call "the previous inflation bug", 2.1.7 added che
 
 - **What you see.** `dcrd` exits, and its last log entries include a critical line marked `[CRT] CHAN:` describing the problem. In Decrediton's full-node mode the wallet loses its node and stops syncing. Light wallets do not run `dcrd`, so the check does not stop them.
 - **Your coins are not affected.** A stopped node moves no funds. Until it runs again, a wallet that depends on it cannot sync, send or vote, and solo-voted tickets may miss.
-- **Keep the log**: `dcrd.log` in `logs/mainnet` under the `dcrd` folder (`~/.dcrd`, `~/Library/Application Support/Dcrd` or `%LOCALAPPDATA%\Dcrd`), or in Decrediton **Settings** > **Logs**.
+- **Keep the log and `stderr` output**: `dcrd.log` in `logs/mainnet` under the `dcrd` folder (`~/.dcrd`, `~/Library/Application Support/Dcrd` or `%LOCALAPPDATA%\Dcrd`), or in Decrediton **Settings** > **Logs**, plus the process's standard error (`journalctl -u dcrd` on Linux systemd, `stderr.log` on macOS, or terminal output), where Go writes the panic stack trace.
 - **Do not downgrade to get running again.** Older versions lack the safeguard.
-- **Report it.** Send the critical log line through the channels on [Get help and join the community](../reference/index.md) and watch the [dcrd releases](https://github.com/decred/dcrd/releases). If the node stops again after a restart, leave it stopped until you have advice.
+- **Report it and leave the node stopped.** Send the critical log line and panic trace through the channels on [Get help and join the community](../reference/index.md) and watch the [dcrd releases](https://github.com/decred/dcrd/releases). Do not keep restarting the node until you have advice.
 
 ## Downgrading and database versions
 
@@ -202,6 +202,7 @@ Some upgrades convert your data to a newer format the first time they start, and
 | Reinstall the same version | Yes. |
 | Run an older `dcrd` on data a newer one has upgraded | No. Move `data/mainnet` in the `dcrd` folder (`~/.dcrd`, `~/Library/Application Support/Dcrd` or `%LOCALAPPDATA%\Dcrd`) aside and let the older version sync from scratch, which takes hours. |
 | Run an older `dcrwallet` or Decrediton on an upgraded wallet | No. Restore your seed into a new wallet with the older version instead. |
+| Run an older Bison Wallet on upgraded data | No. Wait until no swaps are active, move the `Dexc` / `.dexc` folder aside, and restore from your 15-word app seed and exported account `.json` files. |
 
 If a new release causes you a problem, report it rather than going back.
 

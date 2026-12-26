@@ -77,11 +77,13 @@ The removed options `pooladdress`, `poolfees` and `ticketbuyer.votingaddress` no
 
 Manual buying suits occasional purchases.
 
-1. Unlock the wallet without the passphrase showing on screen. The `0` keeps it unlocked until you lock it:
+1. Unlock the wallet without the passphrase showing on screen. Pass a finite timeout in seconds (such as `3600` for an hour, long enough for the VSP fee flow) so the wallet relocks automatically:
 
     ```bash
-    promptsecret | dcrctl --wallet walletpassphrase - 0
+    promptsecret | dcrctl --wallet walletpassphrase - 3600
     ```
+
+    Using `0` instead keeps the wallet unlocked until you call `walletlock` or stop `dcrwallet` (and subsequent timed `walletpassphrase` calls will not shorten an indefinite unlock). If the wallet has per-account passphrases (for example, any wallet previously opened in Decrediton), also unlock the account with `promptsecret | dcrctl --wallet unlockaccount <ACCOUNT> -` and lock it afterwards with `dcrctl --wallet lockaccount "*"`.
 
 2. Check that no price change is imminent. The price changes at every block height that is a multiple of 144 (about every 12 hours), and a ticket must pay at least the price of the window it is mined in. If `blockheight` from `dcrctl --wallet getstakeinfo` is a block or two below the next multiple of 144, wait for the new price (or pass an `expiry` block height to `purchaseticket`).
 3. Buy:
@@ -180,15 +182,18 @@ Each mixed purchase (one ticket) waits for a mix, which runs every 10 minutes on
 
 You do not need to install the separate `csppsolver` program. Without it, `dcrwallet` logs `Unable to start csppsolver; must rely on other peers publishing results` and keeps mixing, as long as some other participant in each mix runs a solver.
 
+!!! danger "Keep staking account extended public keys (`dpub`) private"
+    Never share the extended public key (`dpub`) of `purchaseaccount`, `mixed` or `ticketbuyer.votingaccount`: anyone holding an account's `dpub` plus any single VSP voting key derived from that account can compute every private key in the account.
+
 ## Check that it worked
 
 | Command | What it shows |
 |---|---|
 | `dcrctl --wallet getstakeinfo` | Counts: `ownmempooltix` (unmined), `immature`, `live`, `voted`, `missed`, `expired`, and `totalsubsidy`, the DCR earned from votes. A light wallet has no `live`, `missed` or `expired` counts and counts mature tickets as `unspent`. |
 | `dcrctl --wallet gettickets true` | The hashes of your live tickets; `true` adds immature ones. In light (SPV) mode, `gettickets` cannot query the live pool and only lists immature tickets when given `true`; use `ticketinfo` instead. |
-| `dcrctl --wallet ticketinfo` | One entry per ticket with `status`, `blockheight`, the `vote` or `revocation` that spent it, its vote `choices` and `vsphost`. |
+| `dcrctl --wallet ticketinfo` | One entry per ticket with `status`, `blockheight`, the `vote` or `revocation` that spent it, its vote `choices` and `vsphost`. Note that `ticketinfo` reports mature live tickets as `"unspent"` (never `"live"`). |
 
-In `ticketinfo`, an unmined ticket shows as `immature` with `blockheight` -1, and every ticket bought through a VSP should list it in `vsphost`. To follow a ticket on the block explorer, see [Use the block explorer](../wallets/block-explorer.md).
+In `ticketinfo`, an unmined ticket shows as `immature` with `blockheight` -1, a mature live ticket shows as `unspent`, and every ticket bought through a VSP should list it in `vsphost`. To follow a ticket on the block explorer, see [Use the block explorer](../wallets/block-explorer.md).
 
 ## Set vote choices
 
@@ -214,7 +219,7 @@ dcrctl --wallet settspendpolicy <TSPEND_HASH> <POLICY>
 
 The signs: `VSP requires fee` with no `Successfully processed` after it, an error such as `Ticket <TICKET_HASH>: reconcile payment: server fee amount too high: <FEE> > <MAXFEE>`, or a wallet stopped or locked before `Successfully processed`. Until the fee is paid, no VSP votes the ticket, and it will be missed when drawn.
 
-1. If the error says `server fee amount too high`, the VSP asks more than `vsp.maxfee`. Raise `vsp.maxfee` if you accept that fee.
+1. If the error says `server fee amount too high`, the VSP asks more than `vsp.maxfee`. Check the VSP's fee percentage against the current vote reward (roughly 0.89 DCR in late 2026 — so the default `0.2 DCR` limit is already more than 20% of a vote reward) before deciding whether to raise `vsp.maxfee` or switch to another VSP.
 2. Restart `dcrwallet` so that it is unlocked at startup: start it with `--promptpass` (it asks for the private passphrase), or with the ticket buyer enabled. With `vsp.sync=1` it then asks the VSP about every ticket whose fee is not yet confirmed and retries the payment within about an hour. Unlocking later with `walletpassphrase` does not trigger this check.
 3. To retry at once, or for a ticket the VSP never heard of, link it by hand:
 

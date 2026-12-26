@@ -58,12 +58,10 @@ trap 'rm -rf "$work"' EXIT
 # result depends only on the fonts in the source tree and built into typst.
 flags() { printf '%s\n' --root "$1" --font-path "$1/fonts" --ignore-system-fonts; }
 
-mkdir -p "$out"
-
 echo "whitepaper: $(git -C "$src" rev-parse --short HEAD 2>/dev/null || echo "$src")"
 
 mapfile -t pdf_flags < <(flags "$src")
-typst compile "${pdf_flags[@]}" "$src/main.typ" "$out/decred-whitepaper.pdf"
+typst compile "${pdf_flags[@]}" "$src/main.typ" "$work/decred-whitepaper.pdf"
 
 # What the PDF build contains, for html2zensical.py to hold the web build to.
 typst eval "${pdf_flags[@]}" --in "$src/main.typ" '(
@@ -76,8 +74,7 @@ typst eval "${pdf_flags[@]}" --in "$src/main.typ" '(
 )' >"$work/expect.json"
 
 mkdir "$work/web"
-cp -R "$src/." "$work/web/"
-rm -rf "$work/web/.git"
+tar -C "$src" --exclude=.git -cf - . | tar -C "$work/web" -xf -
 patch -d "$work/web" -p1 --quiet --batch --forward --fuzz=0 <"$repo/scripts/whitepaper-web.patch" ||
 	die "scripts/whitepaper-web.patch does not apply to $src"
 
@@ -88,5 +85,9 @@ typst compile "${web_flags[@]}" --features html --format html --input web=1 \
 	"$work/web/main.typ" "$work/whitepaper.html" ||
 	die "the HTML export failed"
 
+# html2zensical.py validates everything in memory before mutating $out or $css;
+# the PDF is staged in $work and moved into place only after conversion succeeds.
 uv run --locked --project "$repo" python "$repo/scripts/html2zensical.py" "$work/whitepaper.html" "$out" \
 	--css "$css" --nav "$repo/zensical.toml" --expect "$work/expect.json"
+
+mv -f "$work/decred-whitepaper.pdf" "$out/decred-whitepaper.pdf"

@@ -24,7 +24,7 @@ For each app, one written secret restores almost everything:
 |---|---|---|
 | **Seed**: 33 words, or the same seed as 64 hexadecimal characters | Decrediton, `dcrwallet` | Every key, account, address, coin and ticket of the wallet |
 | **App seed**: 15 words (older versions: 128 hexadecimal characters) | Bison Wallet | The built-in wallets for every asset, including DCR, and most DCRDEX accounts |
-| **Exported account file** (`.json`) | Bison Wallet, once you trade | A DCRDEX account and its fidelity bonds, including older accounts the app seed cannot restore |
+| **Exported account file** (`.json`) | Bison Wallet, once you trade | A DCRDEX account and its fidelity bonds, including older accounts the app seed cannot restore. Contains your account private key **unencrypted** — store offline or encrypted like a seed |
 | **DEX Account Seed** | Decrediton's DEX window (**Settings** > **View Application Seed**) | DCRDEX accounts and native wallets for other assets; not connected external wallets or accounts from older versions. Its DCR is in a Decrediton account, covered by the seed. (In Decrediton 2.1.7, the initial **Confirm DEX Account Seed** screen corrupts or blanks the 15-word mnemonic; read it from **Settings** > **View Application Seed** inside **Launch DEX Window** instead.) |
 | **Channel backup file** (static channel backup, SCB) | Lightning in Decrediton or `dcrlnd` | The funds in open channels, together with the seed |
 | **Device recovery phrase** | Trezor or Ledger | Everything on the device; see [Use a hardware wallet](hardware-wallets.md) |
@@ -127,21 +127,22 @@ Both gap limits are wallet defaults, not network rules: unused addresses and acc
 
     To discover addresses with a larger gap limit once you have no active orders or swaps:
 
-    1. Export any DCRDEX accounts you need from **Settings**, then quit Bison Wallet and move its data directory aside (see [Bison Wallet](bison-wallet.md)).
+    1. Export any DCRDEX accounts you need from **Settings** (store the `.json` file encrypted or offline — it holds your account's private key unencrypted), then quit Bison Wallet and move its data directory aside (see [Bison Wallet](bison-wallet.md)).
     2. Start Bison Wallet, restore from your app seed as above, and uncheck **Decred** in **Quick Configuration** before clicking **Submit**.
     3. On the **Wallet** page, select **Decred**, click **Create a Decred Wallet**, click **show additional settings**, raise **Address Gap Limit**, and click **Create!**.
 
 === "Command line"
 
-    Unlock the wallet if it is locked (`promptsecret` reads the passphrase without echoing it), discover addresses and accounts from the genesis block with a larger gap limit, and rescan:
+    Unlock the wallet if it is locked (`promptsecret` reads the passphrase without echoing it), discover addresses and accounts from the genesis block with a larger gap limit, relock the wallet, and rescan:
 
     ```bash
     promptsecret | dcrctl --wallet walletpassphrase - 0
     dcrctl --wallet discoverusage 298e5cc3d985bfe7f81dc135f360abe089edd4396b86d2de66b0cef42b21d980 true 100
+    dcrctl --wallet walletlock
     dcrctl --wallet rescanwallet 0
     ```
 
-    The long hexadecimal value is the mainnet genesis block; on testnet, use the output of `dcrctl --wallet getblockhash 0`. `true` adds account discovery, which uses the `accountgaplimit` set in `dcrwallet.conf`. When the rescan finishes, restart `dcrwallet` so it watches the newly found addresses.
+    The long hexadecimal value is the mainnet genesis block; on testnet, use the output of `dcrctl --wallet getblockhash 0`. `true` adds account discovery, which uses the `accountgaplimit` set in `dcrwallet.conf`. When the rescan finishes, restart `dcrwallet` so it watches the newly found addresses (note that `dcrwallet` stays unlocked after restart only if `promptpass=1` or `pass=` is set in `dcrwallet.conf`).
 
 ## Tickets after a restore
 
@@ -169,14 +170,18 @@ Relinking rebuilds that record. Link each ticket only to the VSP you bought it t
     vsp.sync=1
     ```
 
-    List your live and immature tickets, then link each one:
+    List your live and immature tickets, then link each one. In full-node mode, `gettickets true` lists both live and immature tickets; in light mode (`--spv`), `gettickets true` returns only immature tickets, so use `ticketinfo` to list mature live (`unspent`) tickets as well:
 
     ```bash
+    # Full-node mode:
     dcrctl --wallet gettickets true
+    # Light mode (--spv) — includes mature unspent tickets:
+    dcrctl --wallet ticketinfo
+    # Link each unlinked ticket hash:
     dcrctl --wallet processunmanagedticket <TICKET HASH>
     ```
 
-    `<TICKET HASH>` is one hash from the `gettickets` list. If the ticket's fee was never paid, the command pays it, provided the VSP's fee is no higher than `vsp.maxfee` (default 0.2 DCR). If the VSP already has the fee, the command returns an error saying so, but the ticket is now linked.
+    `<TICKET HASH>` is one hash from `gettickets` or `ticketinfo` (for entries with `"status": "immature"` or `"unspent"`). If the ticket's fee was never paid, the command pays it, provided the VSP's fee is no higher than `vsp.maxfee` (default 0.2 DCR). If the VSP already has the fee, the command returns an error saying so, but the ticket is now linked.
 
     When you have processed every ticket, restart `dcrwallet` with `--promptpass` again and enter your private passphrase. With `vsp.sync=1` and the wallet unlocked, each start asks the VSP for the status of linked tickets whose fee is not yet confirmed, and records it.
 

@@ -275,6 +275,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"time"
 
 	"github.com/decred/dcrd/chaincfg/chainhash"
 	"github.com/decred/dcrd/dcrutil/v4"
@@ -314,13 +315,19 @@ func main() {
 			}
 			fmt.Printf("block %d connected: %s, %d votes\n",
 				h.Height, h.BlockHash(), h.Voters)
-			newBlocks <- h.BlockHash()
+			select {
+			case newBlocks <- h.BlockHash():
+			default:
+				log.Printf("dropping block notification %s: buffer full", h.BlockHash())
+			}
 		},
 		OnBlockDisconnected: func(header []byte) {
 			var h wire.BlockHeader
-			if err := h.FromBytes(header); err == nil {
-				fmt.Printf("block %d disconnected: %s\n", h.Height, h.BlockHash())
+			if err := h.FromBytes(header); err != nil {
+				log.Print(err)
+				return
 			}
+			fmt.Printf("block %d disconnected: %s\n", h.Height, h.BlockHash())
 		},
 		OnWinningTickets: func(block *chainhash.Hash, height int64, tickets []*chainhash.Hash) {
 			fmt.Printf("block %d: %d tickets chosen to vote on it\n",
@@ -328,9 +335,11 @@ func main() {
 		},
 		OnTSpend: func(tspend []byte) {
 			var tx wire.MsgTx
-			if err := tx.FromBytes(tspend); err == nil {
-				fmt.Printf("treasury spend in mempool: %s\n", tx.TxHash())
+			if err := tx.FromBytes(tspend); err != nil {
+				log.Print(err)
+				return
 			}
+			fmt.Printf("treasury spend in mempool: %s\n", tx.TxHash())
 		},
 	}
 
@@ -368,7 +377,9 @@ func main() {
 		case <-ctx.Done():
 			return
 		case hash := <-newBlocks:
-			sdiff, err := client.GetStakeDifficulty(ctx)
+			callCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+			sdiff, err := client.GetStakeDifficulty(callCtx)
+			cancel()
 			if err != nil {
 				log.Print(err)
 				continue
@@ -568,7 +579,7 @@ sequenceDiagram
 
     ```bash
     gencerts client.pem client-key.pem
-    cat client.pem >> ~/dcrdsimnetnodes/wallet1/data/clients.pem
+    (printf '\n'; cat client.pem) >> ~/dcrdsimnetnodes/wallet1/data/clients.pem
     ```
 
     If you already made `client.pem` in step 2, `gencerts` refuses to overwrite it: skip that line and append the existing certificate.
@@ -687,7 +698,11 @@ sequenceDiagram
     				b.Height, len(b.Transactions))
     		}
     		for _, tx := range n.UnminedTransactions {
-    			h, _ := chainhash.NewHash(tx.Hash)
+    			h, err := chainhash.NewHash(tx.Hash)
+    			if err != nil {
+    				log.Printf("invalid tx hash: %v", err)
+    				continue
+    			}
     			fmt.Printf("unmined wallet transaction %s\n", h)
     		}
     	}

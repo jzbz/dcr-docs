@@ -155,7 +155,7 @@ rpcuser=<RPCUSER_FROM_DCRD_CONF>
 rpcpass=<RPCPASS_FROM_DCRD_CONF>
 ```
 
-`<MINING_ADDRESS>` is the `Ds…` address from your wallet; the other two values are copied exactly from `dcrd.conf`. On Linux the files are `~/.dcrd/dcrd.conf` and `~/.gominer/gominer.conf`.
+`<MINING_ADDRESS>` is the `Ds…` address from your wallet; the other two values are copied exactly from `dcrd.conf`. On Linux the files are `~/.dcrd/dcrd.conf` and `~/.gominer/gominer.conf`. Restrict `gominer.conf` to your user (`chmod 600 ~/.gominer/gominer.conf`), since it holds `dcrd`'s admin RPC credentials.
 
 Start `gominer` with no arguments. It subscribes to new work from `dcrd`, logs each device's hashrate, and logs `Submitted work successfully: block hash …` when it finds a block. Expect a short pause in new work after each block while `dcrd` waits for its votes; this is mining policy, not a consensus rule.
 
@@ -176,7 +176,7 @@ For pools running `dcrpool`, Decred's own pool software, the username is your pa
 gominer --pool stratum+tcp://<POOL_HOST>:<PORT> --pooluser <ADDRESS>.<RIG_NAME>
 ```
 
-`<POOL_HOST>` and `<PORT>` come from the pool (`dcrpool` listens on port 5550 by default). `<ADDRESS>` is a `Ds…` address from your wallet, and `<RIG_NAME>` is any short name for this machine. Other stratum pools may also want `--poolpass`.
+`<POOL_HOST>` and `<PORT>` come from the pool (`dcrpool` listens on port 5550 by default). `<ADDRESS>` is a `Ds…` address from your wallet, and `<RIG_NAME>` is any short name for this machine. Note that `gominer` supports only unencrypted `stratum+tcp://` without TLS — pool credentials, payout addresses and shares travel in plain text, so tunnel over SSH or a VPN on untrusted networks. If a pool requires a password, put `poolpass=<PASSWORD>` in a `chmod 600` `gominer.conf` rather than passing `--poolpass` on the command line (where it appears in process lists and shell history).
 
 How `dcrpool`-based pools pay:
 
