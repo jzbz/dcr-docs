@@ -187,21 +187,7 @@
          } else {
 --- a/chapters/A2-rule-index.typ
 +++ b/chapters/A2-rule-index.typ
-@@ -18,7 +18,12 @@
-   let chapters = query(heading.where(level: 1)).filter(h => h.numbering != none)
- 
-   // The chapter a location belongs to is the last chapter heading before it.
--  let chapter-of(loc) = {
-+  let chapter-of(loc) = if web {
-+    // No pages in HTML: the chapter is the last level-1 heading whose
-+    // location precedes this one in document order.
-+    let before = query(heading.where(level: 1).before(loc)).filter(h => h.numbering != none)
-+    if before.len() == 0 { none } else { before.last() }
-+  } else {
-     let before = chapters.filter(h => {
-       let hl = h.location()
-       hl.page() < loc.page() or (hl.page() == loc.page() and hl.position().y <= loc.position().y)
-@@ -53,6 +58,11 @@
+@@ -50,6 +50,11 @@
  
    for key in order {
      let g = groups.at(key)
