@@ -6,31 +6,31 @@ description: "Build on Decred in Rust with dcr-rs or in TypeScript and JavaScrip
 
 For applications outside Go, two community libraries implement Decred's consensus-critical encodings, addresses, hierarchical deterministic (HD) key derivation and transaction signing, tested byte-for-byte against `dcrd`:
 
-- **[`dcr-rs`](https://github.com/jzbz/dcr-rs)** (`0.6.3` on [crates.io](https://crates.io/crates/dcr-rs)) — `#![no_std]` + `alloc` Rust crate (`#![forbid(unsafe_code)]`, Rust 1.85+, ISC license).
+- **[`dcr-rs`](https://github.com/jzbz/dcr-rs)** (`0.7.0` on [crates.io](https://crates.io/crates/dcr-rs)) — `#![no_std]` + `alloc` Rust crate (`#![forbid(unsafe_code)]`, Rust 1.85+, ISC license).
 - **[`dcr-ts`](https://github.com/jzbz/dcr-ts)** (`0.6.1` on [npm](https://www.npmjs.com/package/dcr-ts)) — dual ESM and CommonJS TypeScript library for Node.js 20.19+ and ES2022 browsers (ISC license).
 
 !!! info "Applies to"
-    `dcr-rs` 0.6.3 and `dcr-ts` 0.6.1. Checked December 2026.
+    `dcr-rs` 0.7.0 and `dcr-ts` 0.6.1. Checked December 2026.
 
 !!! warning "Not independently audited"
     Both libraries are pre-1.0 community packages and have not undergone an independent security audit. Their byte formats are pinned against `dcrd` test vectors, which checks wire compatibility but does not rule out logic, validation or side-channel bugs. Review each repository's `SECURITY.md` before signing mainnet transactions.
 
 ## Feature comparison
 
-| Capability | `dcr-rs` 0.6.3 (Rust) | `dcr-ts` 0.6.1 (TypeScript / JS) |
+| Capability | `dcr-rs` 0.7.0 (Rust) | `dcr-ts` 0.6.1 (TypeScript / JS) |
 |---|---|---|
 | Environment | Rust 1.85+, `#![no_std]` + `alloc` (embedded/firmware ready) | Node.js `>=20.19.0`, ES2022 browsers, zero Node-only imports |
 | BLAKE-256 (14-round), `HASH160`, Base58Check | Yes | Yes |
 | Networks (`mainnet`, `testnet3`, `simnet`, `regnet`) | Yes | Yes |
-| Addresses and output scripts (v0) | P2PKH (secp256k1) and P2SH | All 7 v0 address types (ECDSA, Ed25519, Schnorr, P2SH, P2PK) plus `OP_RETURN` |
+| Addresses and output scripts (v0) | P2PKH (secp256k1), P2SH, stake-tagged scripts (`OP_SSTX`, `OP_SSGEN`, `OP_SSRTX`, `OP_SSTXCHANGE`), `SStx` commitments and `OP_RETURN` | All 7 v0 address types (ECDSA, Ed25519, Schnorr, P2SH, P2PK) plus `OP_RETURN` |
 | WIF private keys (single BLAKE-256 checksum) | No | Yes (`Ecdsa`, `Ed25519`, `SchnorrSecp256k1`) |
 | HD keys (`dprv`/`dpub`, `dcrd` leading-zero quirk + strict BIP-32) | Yes | Yes |
 | Mnemonic seeds | BIP-39 (`mnemonic` feature); no 33-word PGP seeds | BIP-39 (`@scure/bip39`); no 33-word PGP seeds |
 | Transaction wire serialization and parsing | Prefix, witness, full; `tx_hash()` | Prefix, witness, full; `txid()`, `witnessTxid()`, `fullTxid()` |
 | Signature hashes | `SigHashAll` only | All types (`All`, `None`, `Single`, `AnyOneCanPay`) |
-| Signing (RFC 6979 low-S ECDSA P2PKH) | Yes (`libsecp256k1` via `secp256k1` 0.29) | Yes (`@noble/curves` 2.4.0), plus batched signing and 64-byte compact signature assembly |
-| Air-gapped CBOR v3 sign requests (KeyOS / Keystone) | Yes (`airgap` feature, `minicbor` 0.24) | No |
-| Script VM, staking, mixing, RPC or coin selection | No | No |
+| Signing (RFC 6979 low-S ECDSA P2PKH) | Yes (`libsecp256k1` via `secp256k1` 0.29), plus compact recoverable Decred message signing | Yes (`@noble/curves` 2.4.0), plus batched signing and 64-byte compact signature assembly |
+| Air-gapped CBOR v3 sign requests (KeyOS / Keystone) | Yes (`airgap` feature, `minicbor` 0.24): regular spends, `SStx` ticket purchases, mature stake-tree spends and message signing | No |
+| Script VM, VSP/mixing protocols, RPC or coin selection | No (`SStx` and mature stake-tree signing only) | No |
 
 ## dcr-rs (Rust)
 
@@ -38,20 +38,20 @@ Add `dcr-rs` from crates.io (or pin a signed Git tag; do not mix crates.io and G
 
 ```toml title="Cargo.toml"
 [dependencies]
-dcr-rs = "=0.6.3"
+dcr-rs = "=0.7.0"
 ```
 
-Default features are `["std", "mnemonic", "airgap"]`. For bare-metal or embedded targets, disable defaults (`default-features = false`, requiring `alloc`) and add `[profile.release] overflow-checks = true` in your top-level `Cargo.toml`.
+Default features are `["std", "mnemonic", "airgap", "digest-011"]`. For bare-metal or embedded targets, disable defaults (`default-features = false`, requiring `alloc`), enable one digest backend (`digest-011` by default for zeroize-on-drop HMAC/SHA-512 state, or legacy `digest-010` for workspaces pinned to older digest crates), and add `[profile.release] overflow-checks = true` in your top-level `Cargo.toml`.
 
 ### Modules
 
 | Module | Contents |
 |---|---|
 | `blake256`, `hashing` | `Blake256`, `sum256`, `sum256d`, `hash160`, `check_encode`, `check_decode` (128-character limit) |
-| `network`, `address` | `Network` (all 4 networks), `Address` (`decode`, `decode_for`, `from_pubkey`, `from_script`, `pk_script`), `p2pkh_script`, `p2sh_script` |
-| `hd` | `ExtPrivKey` (`master_from_seed`, `from_phrase`, `from_entropy`, `account_key`, `address_key`, `derive_child`, `derive_child_bip32_std`, `neuter`) and `ExtPubKey` |
-| `tx`, `sighash`, `sign`, `amount` | `MsgTx`, `TxIn`, `TxOut`, `OutPoint`, `prefix_hash_all`, `signature_hash_all_cached`, `sign_p2pkh_input`, `format_amount` |
-| `airgap` (optional) | CBOR `FORMAT_VERSION = 3` (`SignRequest`, `InputMeta`, `OutputMeta`, `ReviewSummary`, `encode_sign_request`, `decode_sign_request`, `sign_request`); requires `prev_tx_prefix` on every input to verify amounts against `blake256(prev_tx_prefix)` and rejects v1/v2 packages, stake-tree inputs (`tree != 0`) and excessive fees |
+| `network`, `address` | `Network` (all 4 networks), `Address` (`decode`, `decode_for`, `from_pubkey`, `from_script`, `pk_script`), `p2pkh_script`, `p2sh_script`, stake-tagged and `SStx` commitment script helpers |
+| `hd` | `ExtPrivKey` (`master_from_seed`, `from_phrase`, `from_entropy`, `account_key`, `address_key`, `derive_child`, `derive_child_bip32_std`, `neuter`), `ExtPubKey`, `PrivBranchDeriver`, `PubBranchDeriver`, `EphemeralSecret` |
+| `tx`, `sighash`, `sign`, `message`, `amount` | `MsgTx`, `TxIn`, `TxOut`, `OutPoint`, `prefix_hash_all`, `signature_hash_all_cached`, `sign_p2pkh_input`, `sign_message`, `verify_message`, `format_amount` |
+| `airgap` (optional) | CBOR `FORMAT_VERSION = 3` (`SignRequest`, `InputMeta`, `OutputMeta`, `ReviewSummary`, `TicketPurchaseSummary`, `MessageSignRequest`, `encode_sign_request`, `decode_sign_request`, `sign_request`, `sign_message_request`); verifies every input against `blake256(prev_tx_prefix)`, supports regular spends, `SStx` ticket purchases (with `reward_is_own` verification), mature stake-tree P2PKH spends and optional wire `network` binding, and rejects v1/v2 packages, invalid scripts and excessive fees |
 
 ### Example: Decode an address, derive a key and sign
 
@@ -111,7 +111,7 @@ fn build_and_sign() -> Result<(String, Vec<u8>), Error> {
 
 - **Derive hardened children from the seed, not a parsed `dprv`.** Matching `dcrd`'s `hdkeychain.Child`, leading zero bytes stripped from a derived private key (~1 in 256) are restored when serialized to `dprv` and parsed back with `from_base58`, which changes hardened descendants.
 - **Check `.network` on parsed extended keys.** `ExtPrivKey::from_base58` and `ExtPubKey::from_base58` detect the network from the 4-byte prefix rather than taking an expected `Network`. Prefer `Address::decode_for` over `Address::decode` when the network is known.
-- **Memory hygiene:** `ExtPrivKey`, `Blake256`, HMAC/SHA-512 state and decode buffers zeroize on drop, but callers must still wipe any `String` returned by `to_base58()`, and `secp256k1::SecretKey` is `Copy`.
+- **Memory hygiene:** `ExtPrivKey`, `EphemeralSecret`, `Blake256`, HMAC/SHA-512 state (under default `digest-011`; not under legacy `digest-010`) and decode buffers zeroize on drop, but callers must still wipe any `String` returned by `to_base58()`, and `secp256k1::SecretKey` is `Copy`.
 
 ## dcr-ts (TypeScript and JavaScript)
 

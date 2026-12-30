@@ -29,7 +29,7 @@ The `dcrd` repository publishes its building blocks as 29 separately versioned G
 
     ---
 
-    Community `dcr-rs` (`0.6.3`, `#![no_std]` Rust) and `dcr-ts` (`0.6.1`, Node.js and browsers) for non-Go projects.
+    Community `dcr-rs` (`0.7.0`, `#![no_std]` Rust) and `dcr-ts` (`0.6.1`, Node.js and browsers) for non-Go projects.
 
 </div>
 

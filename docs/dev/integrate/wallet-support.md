@@ -15,7 +15,7 @@ This guide is for teams adding DCR to a software wallet, a multi-coin wallet or 
 - Have a private [simnet](../environment/simnet.md) ready for the final checks.
 - Decide which features you need. Receiving and sending are the minimum. Staking, mixing and governance votes are optional, and each adds a long-running process to your wallet.
 - In Go, use dcrd's modules (`wire`, `txscript/v4`, `hdkeychain/v3`, `gcs/v4`, `blockchain/stake/v5`), not ports of Bitcoin libraries.
-- In Rust or TypeScript / JavaScript, see [Rust and TypeScript libraries](../libraries/rust-and-typescript.md) for the community `dcr-rs` (`0.6.3`, `#![no_std]` + `alloc` with optional CBOR v3 `airgap` signing) and `dcr-ts` (`0.6.1`) packages (both pre-1.0 and unaudited).
+- In Rust or TypeScript / JavaScript, see [Rust and TypeScript libraries](../libraries/rust-and-typescript.md) for the community `dcr-rs` (`0.7.0`, `#![no_std]` + `alloc` with optional CBOR v3 `airgap` signing) and `dcr-ts` (`0.6.1`) packages (both pre-1.0 and unaudited).
 
 ## 1. Choose an architecture
 
